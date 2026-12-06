@@ -125,7 +125,7 @@ This is only a suggestion. **It only takes effect when the user's Chrome Style s
 |---|---|---|
 | `titlebar` | `docked` / `overlay_hover` / `hidden` | Title bar: always shown / appears on hover / hidden |
 | `dock` | `docked` / `floating_auto_hide` / `bottom_hover` / `hidden` | Dock: always shown / floating and auto-hiding / appears at the bottom on hover / hidden |
-| `hide_dividers` | boolean | Hide layout dividers |
+| `hide_dividers` | boolean | Hide divider lines: titlebar and dock borders, sidebar section lines and edges, and the vertical lines between button groups in the dock. Spacing stays the same |
 | `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | Where entries such as Settings go in the sidebar. `auto` puts them at the bottom of the sidebar when the title bar is hidden, and nowhere otherwise |
 | `viewport_drag_window` | boolean | Whether dragging the video moves the window |
 | `sidebar_width` | number | Suggested sidebar width, clamped to 160–640. Only applies to the current run, and a width the user set by dragging wins |
@@ -134,7 +134,6 @@ This is only a suggestion. **It only takes effect when the user's Chrome Style s
 
 The ranges checked when validating are `sidebar_width` 0–1024, `floating_dock_max_width` 0–4096 and `dock_margin` 0–128. A value outside them makes the theme fail validation.
 
-Known issue: in v0.0.14, `hide_dividers` doesn't hide the vertical lines between button groups in the dock ([Alpenl/iris#154](https://github.com/Alpenl/iris/issues/154)). This is fixed in the next release.
 
 ## Icons
 
@@ -155,12 +154,15 @@ Any other valid ID as a key defines a new custom icon, which the plugin's button
 SVG limits:
 
 - at most 128 icons, each at most 16 KiB;
-- must start with `<svg` and end with `</svg>`, with 2–128 tags in total;
-- only these tags: `svg` `g` `path` `circle` `ellipse` `rect` `line` `polyline` `polygon`;
-- no `on*` event attributes, and no `href`, `style`, `filter`, `clip-path`, `mask` or `src` attributes;
-- none of `<!`, `<?`, `javascript:`, `vbscript:`, `data:`, `url(`, `@import` or `xlink:href`.
+- must start with `<svg` and end with `</svg>`, with a single outer `svg` element and no nested `svg`; 2–128 tags in total;
+- only these tags, in lower case: `svg` `g` `path` `circle` `ellipse` `rect` `line` `polyline` `polygon`;
+- the outer `svg` must state its size: either `viewBox`, or both `width` and `height`, or `viewBox` plus one of them. The resulting width and height must each be 1–1024 pixels, with an aspect ratio of at most 64:1. The `viewBox` width and height must also be 1–1024;
+- `width` and `height` may have no unit or one of `px` `pt` `pc` `in` `cm` `mm` `q`; relative units such as `%`, `em`, `rem` and `vw` aren't allowed. Spell these three attribute names exactly `width`, `height` and `viewBox`: `WIDTH` or `viewbox` is refused;
+- every attribute must be written as `name="value"` (single quotes also work), separated by spaces, with no repeated attribute names on one element;
+- no `on*` event attributes, no attributes whose name ends in `:href`, and no `href`, `style`, `filter`, `clip-path`, `mask` or `src` attributes;
+- none of `<!`, `<?`, `&#`, `javascript:`, `vbscript:`, `data:`, `url(`, `@import`, `xlink:href` or `xmlns:xlink`.
 
-If any icon breaks these rules, the whole theme fails validation.
+If any icon breaks these rules, the whole theme fails validation and the plugin is refused at install. SVG exported from design tools often has an `<?xml` declaration, `<!-- -->` comments, `style` attributes or `xmlns:xlink`; remove them first.
 
 ## Full example
 

@@ -125,7 +125,7 @@ import VersionNote from '../../../components/VersionNote.astro';
 |---|---|---|
 | `titlebar` | `docked` / `overlay_hover` / `hidden` | 标题栏：固定 / 悬停浮出 / 隐藏 |
 | `dock` | `docked` / `floating_auto_hide` / `bottom_hover` / `hidden` | 底栏：固定 / 悬浮自动隐藏 / 底部悬停出现 / 隐藏 |
-| `hide_dividers` | 布尔 | 隐藏布局分隔线 |
+| `hide_dividers` | 布尔 | 隐藏分隔线：标题栏和底栏的边框、侧栏的分区线和边线、底栏按钮分组之间的竖线。间距不变 |
 | `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | 设置等入口在侧栏的位置。`auto` 表示标题栏隐藏时放在侧栏底部，否则不放 |
 | `viewport_drag_window` | 布尔 | 拖动画面是否移动窗口 |
 | `sidebar_width` | 数字 | 侧栏宽度建议，实际取 160–640。只在本次运行有效，用户拖动调整过则以用户为准 |
@@ -134,7 +134,6 @@ import VersionNote from '../../../components/VersionNote.astro';
 
 写入时的校验范围：`sidebar_width` 0–1024、`floating_dock_max_width` 0–4096、`dock_margin` 0–128，超出则主题校验失败。
 
-已知问题：在 v0.0.14 里，`hide_dividers` 隐藏不了底栏里按钮分组之间的竖线（[Alpenl/iris#154](https://github.com/Alpenl/iris/issues/154)），下一个版本修复。
 
 ## 图标
 
@@ -155,12 +154,15 @@ import VersionNote from '../../../components/VersionNote.astro';
 SVG 的限制：
 
 - 最多 128 个图标，每个最多 16 KiB；
-- 必须以 `<svg` 开头、`</svg>` 结尾，标签总数 2–128 个；
-- 只允许这些标签：`svg` `g` `path` `circle` `ellipse` `rect` `line` `polyline` `polygon`；
-- 不允许 `on*` 事件属性，以及 `href`、`style`、`filter`、`clip-path`、`mask`、`src` 属性；
-- 不允许出现 `<!`、`<?`、`javascript:`、`vbscript:`、`data:`、`url(`、`@import`、`xlink:href`。
+- 以 `<svg` 开头、`</svg>` 结尾，只有最外层一个 `svg` 元素，不能嵌套；标签总数 2–128 个；
+- 只允许这些标签，必须小写：`svg` `g` `path` `circle` `ellipse` `rect` `line` `polyline` `polygon`；
+- 最外层的 `svg` 必须写明尺寸：写 `viewBox`，或者同时写 `width` 和 `height`，也可以 `viewBox` 加其中一个。算出来的宽和高都要在 1–1024 像素之间，长宽比不超过 64:1；`viewBox` 自身的宽高也要在 1–1024 之间；
+- `width`、`height` 可以不带单位，或用 `px` `pt` `pc` `in` `cm` `mm` `q`；不能用 `%`、`em`、`rem`、`vw` 这类相对单位。这三个属性名要严格写成 `width`、`height`、`viewBox`，写成 `WIDTH`、`viewbox` 会被拒绝；
+- 每个属性都要写成 `名字="值"`（单引号也行），属性之间用空格隔开，同一个元素里不能有重名属性；
+- 不允许 `on*` 事件属性、名字以 `:href` 结尾的属性，以及 `href`、`style`、`filter`、`clip-path`、`mask`、`src` 属性；
+- 不允许出现 `<!`、`<?`、`&#`、`javascript:`、`vbscript:`、`data:`、`url(`、`@import`、`xlink:href`、`xmlns:xlink`。
 
-任何一个图标不合规，整个主题校验失败。
+任何一个图标不合规，整个主题校验失败，插件会被拒绝安装。从设计工具导出的 SVG 常带 `<?xml` 声明、`<!-- -->` 注释、`style` 属性或 `xmlns:xlink`，要先删掉。
 
 ## 完整示例
 

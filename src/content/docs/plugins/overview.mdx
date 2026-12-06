@@ -46,13 +46,16 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 插件协议版本（`protocol: 2`、`abi: 2`）相同，**不代表**所有字段在每个 Iris 版本上都能用。清单里没有「最低 Iris 版本」字段，旧版本遇到不认识的字段时，多数情况下会直接拒绝安装。
 
-| 功能 | Iris v0.0.13 | Iris v0.0.14 及以后 |
-|---|---|---|
-| 协议 2 / ABI 2 基本功能 | 支持 | 支持 |
-| `preferred_chrome_style: "minimal"` | 不认识，拒绝安装 | 支持 |
-| 主题的 `shell`、`accent_text`、`corner_radius_md`、`corner_radius_sm` | 不认识，拒绝安装 | 支持 |
-| 主题里写了宿主不认识的字段 | 拒绝安装 | 忽略该字段 |
-| 清单的 `subscribe_events`、`settings_command_id` | 不认识，拒绝安装 | 支持 |
-| 清单顶层写了宿主不认识的字段 | 拒绝安装 | 仍然拒绝安装 |
+| 功能 | v0.0.13 | v0.0.14、v0.0.15 | v0.0.16 及以后 |
+|---|---|---|---|
+| 协议 2 / ABI 2 基本功能 | 支持 | 支持 | 支持 |
+| `preferred_chrome_style: "minimal"` | 不认识，拒绝安装 | 支持 | 支持 |
+| 主题的 `shell`、`accent_text`、`corner_radius_md`、`corner_radius_sm` | 不认识，拒绝安装 | 支持 | 支持 |
+| 主题里写了宿主不认识的字段 | 拒绝安装 | 忽略该字段 | 忽略该字段 |
+| 清单的 `subscribe_events`、`settings_command_id` | 不认识，拒绝安装 | 支持 | 支持 |
+| 清单顶层写了宿主不认识的字段 | 拒绝安装 | 仍然拒绝安装 | 仍然拒绝安装 |
+| 图标 SVG 没写尺寸（`viewBox`，或 `width` 加 `height`） | 接受 | 接受 | 拒绝安装 |
 
-用了第一行以外的功能，就在插件 README 里写明需要 Iris v0.0.14 或更新版本；提交到社区目录时，把 `min_iris_version` 设为 `"0.0.14"`（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)）。想让插件在 v0.0.13 上也能装，就只用上表第一行的功能。
+v0.0.16 没有新增插件字段，只把图标 SVG 的规则收紧了（见[主题参考](/iris-website/reference/theme/#图标)）。按 v0.0.16 规则写的插件，在 v0.0.14 和 v0.0.15 上也能装；反过来，旧版本接受的图标在 v0.0.16 上可能被拒。
+
+本站文档按 v0.0.16 编写和实测。提交到社区目录时，把 `min_iris_version` 设为 `"0.0.16"`（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)）。只有在更早的版本上实际试过，才把它调低。

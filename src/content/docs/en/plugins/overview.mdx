@@ -46,13 +46,16 @@ Plugins cannot change the following, so the user can always get the UI back:
 
 The same plugin protocol (`protocol: 2`, `abi: 2`) **does not mean** every field works in every Iris version. The manifest has no "minimum Iris version" field, and an older Iris usually refuses to install a plugin that uses a field it doesn't know.
 
-| Feature | Iris v0.0.13 | Iris v0.0.14 and later |
-|---|---|---|
-| Basic protocol 2 / ABI 2 | Supported | Supported |
-| `preferred_chrome_style: "minimal"` | Unknown, install refused | Supported |
-| Theme `shell`, `accent_text`, `corner_radius_md`, `corner_radius_sm` | Unknown, install refused | Supported |
-| A theme field the host doesn't know | Install refused | Field ignored |
-| Manifest `subscribe_events`, `settings_command_id` | Unknown, install refused | Supported |
-| A top-level manifest field the host doesn't know | Install refused | Still refused |
+| Feature | v0.0.13 | v0.0.14, v0.0.15 | v0.0.16 and later |
+|---|---|---|---|
+| Basic protocol 2 / ABI 2 | Supported | Supported | Supported |
+| `preferred_chrome_style: "minimal"` | Unknown, install refused | Supported | Supported |
+| Theme `shell`, `accent_text`, `corner_radius_md`, `corner_radius_sm` | Unknown, install refused | Supported | Supported |
+| A theme field the host doesn't know | Install refused | Field ignored | Field ignored |
+| Manifest `subscribe_events`, `settings_command_id` | Unknown, install refused | Supported | Supported |
+| A top-level manifest field the host doesn't know | Install refused | Still refused | Still refused |
+| Icon SVG without a size (`viewBox`, or `width` plus `height`) | Accepted | Accepted | Install refused |
 
-If you use anything beyond the first row, say in your plugin's README that it needs Iris v0.0.14 or later, and set `min_iris_version` to `"0.0.14"` when you submit it to the community directory (see [Package and publish](/iris-website/en/plugins/publish/#submit-to-the-community-directory)). If your plugin should also install on v0.0.13, only use the features in the first row of the table.
+v0.0.16 adds no plugin fields. It only makes the icon SVG rules stricter (see [Theme reference](/iris-website/en/reference/theme/#icons)). A plugin written to the v0.0.16 rules also installs on v0.0.14 and v0.0.15. The reverse isn't true: an icon an older version accepted may be refused by v0.0.16.
+
+These docs are written for and tested on v0.0.16. When you submit to the community directory, set `min_iris_version` to `"0.0.16"` (see [Package and publish](/iris-website/en/plugins/publish/#submit-to-the-community-directory)). Lower it only if you have actually tried the plugin on an earlier version.
