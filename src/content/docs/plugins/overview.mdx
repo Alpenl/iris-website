@@ -46,7 +46,7 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 插件协议版本（`protocol: 2`、`abi: 2`）相同，**不代表**所有字段在每个 Iris 版本上都能用。清单里没有「最低 Iris 版本」字段，旧版本遇到不认识的字段时，多数情况下会直接拒绝安装。
 
-| 功能 | Iris v0.0.13 | 提交 `6d86ccb` 及以后 |
+| 功能 | Iris v0.0.13 | Iris v0.0.14 及以后 |
 |---|---|---|
 | 协议 2 / ABI 2 基本功能 | 支持 | 支持 |
 | `preferred_chrome_style: "minimal"` | 不认识，拒绝安装 | 支持 |
@@ -55,16 +55,4 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 | 清单的 `subscribe_events`、`settings_command_id` | 不认识，拒绝安装 | 支持 |
 | 清单顶层写了宿主不认识的字段 | 拒绝安装 | 仍然拒绝安装 |
 
-这些新功能还没有进入正式版。要在发版前开发和测试，需要自己从源码构建这个提交的 Iris：
-
-```bash
-git clone https://github.com/Alpenl/iris.git
-cd iris
-git checkout 6d86ccb534e976032881610690d3fd1adab98ad8
-cargo build --release
-./target/release/iris
-```
-
-macOS 需要先 `brew install mpv`；Windows 的准备步骤见 [iris README](https://github.com/Alpenl/iris#building-from-source)。
-
-想让插件在 v0.0.13 上也能装，就只用上表第一行的功能。可以在插件 README 里写清楚需要哪个版本的 Iris。
+用了第一行以外的功能，就在插件 README 里写明需要 Iris v0.0.14 或更新版本；提交到社区目录时，把 `min_iris_version` 设为 `"0.0.14"`（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)）。想让插件在 v0.0.13 上也能装，就只用上表第一行的功能。

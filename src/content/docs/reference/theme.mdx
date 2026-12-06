@@ -13,12 +13,12 @@ import VersionNote from '../../../components/VersionNote.astro';
 
 ## 前向兼容
 
-和清单顶层不同，`theme` 和 `theme.shell` 对未知内容比较宽容（提交 `6d86ccb` 起）：
+和清单顶层不同，`theme` 和 `theme.shell` 对未知内容比较宽容（Iris v0.0.14 起）：
 
 - 不认识的字段直接忽略；
 - 枚举字段（如 `mode`、`preferred_chrome_style`）写了不认识的字符串，当作没写；但写成数字、布尔值等非字符串会报错。
 
-所以你可以为新版本 Iris 写新字段，旧一点的开发构建会忽略它们。Iris v0.0.13 不在此列，它遇到任何未知字段都会拒绝。
+所以你可以为以后的 Iris 版本写新字段，v0.0.14 及以后的版本会忽略它们不认识的部分。Iris v0.0.13 不在此列，它遇到任何未知字段都会拒绝。
 
 ## 基本信息
 
@@ -134,7 +134,7 @@ import VersionNote from '../../../components/VersionNote.astro';
 
 写入时的校验范围：`sidebar_width` 0–1024、`floating_dock_max_width` 0–4096、`dock_margin` 0–128，超出则主题校验失败。
 
-已知问题：`hide_dividers` 目前隐藏不了底栏里按钮分组之间的竖线（[Alpenl/iris#154](https://github.com/Alpenl/iris/issues/154)）。
+已知问题：在 v0.0.14 里，`hide_dividers` 隐藏不了底栏里按钮分组之间的竖线（[Alpenl/iris#154](https://github.com/Alpenl/iris/issues/154)），下一个版本修复。
 
 ## 图标
 

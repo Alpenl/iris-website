@@ -13,12 +13,12 @@ A theme goes in the `theme` object of `plugin.json`, and the plugin needs the `u
 
 ## Forward compatibility
 
-Unlike the top level of the manifest, `theme` and `theme.shell` are lenient about content they don't know (from commit `6d86ccb`):
+Unlike the top level of the manifest, `theme` and `theme.shell` are lenient about content they don't know (from Iris v0.0.14):
 
 - Unknown fields are ignored.
 - An enum field (such as `mode` or `preferred_chrome_style`) with a string Iris doesn't know is treated as not set. A number, boolean or other non-string value is still an error.
 
-So you can write fields for newer versions of Iris, and somewhat older development builds will ignore them. Iris v0.0.13 is not one of them: it refuses any unknown field.
+So you can write fields meant for later versions of Iris, and v0.0.14 and later ignore what they don't know. Iris v0.0.13 is different: it refuses any unknown field.
 
 ## Basic fields
 
@@ -134,7 +134,7 @@ This is only a suggestion. **It only takes effect when the user's Chrome Style s
 
 The ranges checked when validating are `sidebar_width` 0–1024, `floating_dock_max_width` 0–4096 and `dock_margin` 0–128. A value outside them makes the theme fail validation.
 
-Known issue: `hide_dividers` doesn't hide the vertical lines between button groups in the dock yet ([Alpenl/iris#154](https://github.com/Alpenl/iris/issues/154)).
+Known issue: in v0.0.14, `hide_dividers` doesn't hide the vertical lines between button groups in the dock ([Alpenl/iris#154](https://github.com/Alpenl/iris/issues/154)). This is fixed in the next release.
 
 ## Icons
 

@@ -31,15 +31,14 @@ npm run check
 
 ## Which Iris version the docs describe
 
-`src/iris-pin.ts` records the Iris commit the docs were checked against. While `release` is `null`, every page that uses `<VersionNote />` says these are development docs and links to the compatibility table.
+`src/iris-pin.ts` records the Iris commit the docs were checked against (`commit`) and the release that contains it (`release`). Every page that uses `<VersionNote />` shows that version. If `release` is `null`, the note instead says the page describes an unreleased commit and links to the compatibility table.
 
-When an Iris release contains the pinned commit:
+The docs describe the latest release, not iris `main`. When an iris PR changes the plugin API, update the pages once a release contains it:
 
-1. Set `release` to that tag (for example `'v0.0.14'`) and update `latestRelease` and `checkedOn`.
-2. Replace `rev = "…"` with `tag = "v…"` in the Rust quick start, and update the compatibility tables in `plugins/overview`.
-3. Build, check, and open a PR.
-
-When an iris PR changes the plugin API, update the affected pages here and move `commit` in `src/iris-pin.ts` to the commit you checked.
+1. Check the changed fields, limits and defaults against the release tag.
+2. Update the pages in both languages, including the compatibility table in `plugins/overview` and the SDK `tag` in the Rust quick start.
+3. Set `commit`, `release`, `latestRelease` and `checkedOn` in `src/iris-pin.ts`.
+4. Build, check, and open a PR.
 
 ## Deploy
 

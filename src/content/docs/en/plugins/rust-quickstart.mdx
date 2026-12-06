@@ -12,9 +12,9 @@ This page uses the scaffold in the iris repository to generate a minimal plugin.
 
 ## What you need
 
-- An Iris build that supports these features. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- Iris v0.0.14 or later. Earlier versions can't install the examples here; see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 - [rustup](https://rustup.rs). The `rust-toolchain.toml` the scaffold writes pins Rust 1.100.0 and the `wasm32-unknown-unknown` target, and rustup installs them for you.
-- Python 3.11 or later.
+- Python 3.11 or later. The `python3` that comes with macOS is 3.9 and fails with `No module named 'tomllib'`, so install a newer one (for example `brew install python`).
 - A copy of the iris repository, to run the scaffold script:
 
   ```bash
@@ -37,20 +37,19 @@ This page uses the scaffold in the iris repository to generate a minimal plugin.
    ```text
    hello-iris/
    ├── .github/workflows/release.yml   # packages and publishes a Release when you push a v* tag
+   ├── .gitignore
    ├── Cargo.toml
    ├── plugin.json
    ├── rust-toolchain.toml
    └── src/lib.rs
    ```
 
-2. Change the SDK dependency. When the scaffold runs from the iris repository, it points the SDK at a relative local path. Change that line in `Cargo.toml` to a pinned git dependency so the project builds without your local iris checkout:
+2. Change the SDK dependency. When the scaffold runs from the iris repository, it points the SDK at a relative local path. Change that line in `Cargo.toml` to a git dependency pinned to a release so the project builds without your local iris checkout:
 
    ```toml title="Cargo.toml"
    [dependencies]
-   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", rev = "6d86ccb534e976032881610690d3fd1adab98ad8" }
+   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", tag = "v0.0.14" }
    ```
-
-   Once an Iris release includes these features, you can replace `rev = "..."` with `tag = "v<version>"`.
 
 3. Run the unit tests. The SDK comes with `MockHost`, so the tests run on your machine without Iris:
 
@@ -107,7 +106,7 @@ HostEvent::Window { window, generation, body } => Ok(self
 
 ## Hot reload during development
 
-A normal release build of Iris only installs packages. With a debug build, or a build with `--features devtools`, you can click Dev Folder… in Settings → Plugins → Discover to load an unpacked plugin directory. After changing the code, package it again and click Hot Reload on the plugin's detail page. There's no need to reinstall.
+The Iris you download only installs packages. If you build Iris from source with developer tools (`cargo build --release --features iris/devtools`), you can click Dev Folder… in Settings → Plugins → Discover to load an unpacked plugin directory. After changing the code, package it again and click Hot Reload on the plugin's detail page. There's no need to reinstall.
 
 ```bash
 python3 ../iris/scripts/iris-plugin.py pack . --dev-dir ./dist/dev

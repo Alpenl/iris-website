@@ -12,9 +12,9 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## 准备
 
-- 一个能运行这些功能的 Iris，见[兼容性](/iris-website/plugins/overview/#兼容性)。
+- Iris v0.0.14 或更新版本。更早的版本装不上这里的示例，见[兼容性](/iris-website/plugins/overview/#兼容性)。
 - [rustup](https://rustup.rs)。脚手架生成的 `rust-toolchain.toml` 固定了 Rust 1.100.0 和 `wasm32-unknown-unknown` 目标，rustup 会自动安装。
-- Python 3.11 及以上。
+- Python 3.11 及以上。macOS 自带的 `python3` 是 3.9，运行脚本会报 `No module named 'tomllib'`，需要另装新版（比如 `brew install python`）。
 - 一份 iris 仓库，用来运行脚手架脚本：
 
   ```bash
@@ -37,20 +37,19 @@ import { Steps } from '@astrojs/starlight/components';
    ```text
    hello-iris/
    ├── .github/workflows/release.yml   # 推送 v* 标签时自动打包并发布 Release
+   ├── .gitignore
    ├── Cargo.toml
    ├── plugin.json
    ├── rust-toolchain.toml
    └── src/lib.rs
    ```
 
-2. 改 SDK 依赖。脚手架在 iris 仓库里运行时，会把 SDK 写成指向本地的相对路径。把 `Cargo.toml` 里这一行改成固定的 git 依赖，项目才能脱离本地的 iris 仓库单独构建：
+2. 改 SDK 依赖。脚手架在 iris 仓库里运行时，会把 SDK 写成指向本地的相对路径。把 `Cargo.toml` 里这一行改成固定版本的 git 依赖，项目才能脱离本地的 iris 仓库单独构建：
 
    ```toml title="Cargo.toml"
    [dependencies]
-   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", rev = "6d86ccb534e976032881610690d3fd1adab98ad8" }
+   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", tag = "v0.0.14" }
    ```
-
-   等包含这些功能的 Iris 正式发版后，可以把 `rev = "..."` 换成 `tag = "v<版本>"`。
 
 3. 运行单元测试。SDK 自带 `MockHost`，测试在本机直接跑，不需要 Iris：
 
@@ -107,7 +106,7 @@ HostEvent::Window { window, generation, body } => Ok(self
 
 ## 开发时热重载
 
-普通发布版的 Iris 只能通过安装包安装。如果你用 debug 构建或带 `--features devtools` 的构建，可以在「设置 → 插件 → 发现」点「开发目录…」，直接加载一个解压的插件目录；之后改了代码，重新打包并在插件详情页点「热重载」即可，不用重装。
+下载的正式版 Iris 只能通过安装包安装。从源码构建一个带开发工具的版本（`cargo build --release --features iris/devtools`）后，可以在「设置 → 插件 → 发现」点「开发目录…」，直接加载一个解压的插件目录；之后改了代码，重新打包并在插件详情页点「热重载」即可，不用重装。
 
 ```bash
 python3 ../iris/scripts/iris-plugin.py pack . --dev-dir ./dist/dev

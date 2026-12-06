@@ -46,7 +46,7 @@ Plugins cannot change the following, so the user can always get the UI back:
 
 The same plugin protocol (`protocol: 2`, `abi: 2`) **does not mean** every field works in every Iris version. The manifest has no "minimum Iris version" field, and an older Iris usually refuses to install a plugin that uses a field it doesn't know.
 
-| Feature | Iris v0.0.13 | Commit `6d86ccb` and later |
+| Feature | Iris v0.0.13 | Iris v0.0.14 and later |
 |---|---|---|
 | Basic protocol 2 / ABI 2 | Supported | Supported |
 | `preferred_chrome_style: "minimal"` | Unknown, install refused | Supported |
@@ -55,16 +55,4 @@ The same plugin protocol (`protocol: 2`, `abi: 2`) **does not mean** every field
 | Manifest `subscribe_events`, `settings_command_id` | Unknown, install refused | Supported |
 | A top-level manifest field the host doesn't know | Install refused | Still refused |
 
-These features are not in a release yet. To develop and test with them before the next release, build Iris at this commit yourself:
-
-```bash
-git clone https://github.com/Alpenl/iris.git
-cd iris
-git checkout 6d86ccb534e976032881610690d3fd1adab98ad8
-cargo build --release
-./target/release/iris
-```
-
-On macOS, run `brew install mpv` first. For Windows setup, see the [iris README](https://github.com/Alpenl/iris#building-from-source).
-
-If your plugin should also install on v0.0.13, only use the features in the first row of the table. You can say in your plugin's README which Iris version it needs.
+If you use anything beyond the first row, say in your plugin's README that it needs Iris v0.0.14 or later, and set `min_iris_version` to `"0.0.14"` when you submit it to the community directory (see [Package and publish](/iris-website/en/plugins/publish/#submit-to-the-community-directory)). If your plugin should also install on v0.0.13, only use the features in the first row of the table.
