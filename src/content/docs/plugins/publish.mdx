@@ -1,0 +1,112 @@
+---
+title: 打包与发布
+description: 把插件发布到 GitHub Releases，让用户用 owner/repo 安装和自动更新，以及提交到社区目录。
+---
+
+import VersionNote from '../../../components/VersionNote.astro';
+
+<VersionNote />
+
+用户安装插件最方便的方式，是在 Iris 里输入你的 GitHub 仓库地址。为此，你需要在仓库的 GitHub Release 里放两样东西：`.irisplugin` 安装包和 `SHA256SUMS`。
+
+## 安装包格式
+
+`.irisplugin` 是一个 ZIP 文件：
+
+```text
+plugin.json        必需，清单
+plugin.wasm        Wasm 插件必需；纯主题不能有
+assets/            可选，插件自带的资源
+```
+
+宿主会拒绝：路径穿越（`..`）、符号链接、重复路径、ZIP64、超出大小限制的条目。主要限制：
+
+| 项目 | 上限 |
+|---|---|
+| `plugin.json` | 64 KiB |
+| `plugin.wasm` | 16 MiB |
+| 安装包文件 | 32 MiB |
+| 解压后总大小 | 64 MiB |
+
+`iris-plugin.py pack` 会检查这些限制，并生成确定性的包：文件按名字排序、时间戳固定，同样的输入总是得到同样的字节。
+
+## 文件命名
+
+推荐的文件名是 `<插件 id>-v<版本>.irisplugin`，比如 `yourname.midnight-v0.1.0.irisplugin`。Iris 从这个名字里读出版本号，用于判断有没有更新。
+
+文件名只能包含字母、数字和 `-`、`_`、`.`、`+`，最长 160 个字符。
+
+一个 Release 里最好只放一个插件。如果有多个内容不同的 `.irisplugin`，用户用 `owner/repo` 安装时会报错，必须贴具体文件的链接。
+
+## SHA256SUMS
+
+`SHA256SUMS` 每行一个文件，格式和 `sha256sum` 命令的输出一致：
+
+```text
+3b0c4…（64 位十六进制）  yourname.midnight-v0.1.0.irisplugin
+```
+
+Iris 先从 `https://github.com/<owner>/<repo>/releases/latest/download/SHA256SUMS`（固定版本时是 `releases/download/<tag>/SHA256SUMS`）读取摘要，找不到再查 GitHub API 里资产的 `digest`。下载 `.irisplugin` 时边下边算 SHA-256，对不上就中止安装。
+
+SHA-256 只保证用户拿到的文件和 Release 里的一致，不能证明作者身份，也不能证明插件安全。
+
+## 用 GitHub Actions 自动发布
+
+`iris-plugin.py init` 生成的项目里已经有 `.github/workflows/release.yml`：推送 `v*` 标签时，它会构建（Wasm 插件还会先跑 `cargo test`）、打包，并把 `.irisplugin` 和 `SHA256SUMS` 上传到 Release。
+
+发布一个新版本：
+
+1. 把 `plugin.json` 的 `version` 改成新版本（Rust 插件同时改 `Cargo.toml` 的 `version`）。
+2. 提交并推送。
+3. 打标签并推送：
+
+   ```bash
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
+
+标签名建议和 `version` 一致，前面加 `v`。用户输入 `owner/repo#0.1.1` 时，Iris 会先找 `v0.1.1`，再找 `0.1.1`。
+
+## 用户怎样安装和更新
+
+| 用户输入 | 行为 |
+|---|---|
+| `owner/repo` | 安装最新**正式** Release（草稿和预发布不算），之后在后台检查更新 |
+| `owner/repo#v0.1.1` | 固定在这个版本，不自动更新 |
+
+所以要让用户收到更新，发布时不要勾选「预发布」。
+
+在 README 里写上安装方法，比如：
+
+```text
+Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，填入 yourname/iris-plugin-midnight
+```
+
+审核框里显示的「包摘要 (SHA-256)」是按包内文件算的，和 `SHA256SUMS` 里的值不同。如果想让用户核对，在发布说明里写出审核框应该显示的值（自己装一次就能看到）。
+
+## 提交到社区目录
+
+「设置 → 插件 → 发现」里的社区目录来自 iris 仓库的 [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json)。想收录你的插件，向 iris 仓库提一个 PR，在 `entries` 里加一条：
+
+```json
+{
+  "id": "yourname.midnight",
+  "name": "Midnight",
+  "name_en": "Midnight",
+  "summary": "深蓝色主题，推荐极简界面样式。",
+  "summary_en": "A deep blue theme that suggests the Minimal chrome style.",
+  "kind": "theme",
+  "github_spec": "yourname/iris-plugin-midnight",
+  "author": "Your Name",
+  "tags": ["theme", "dark"],
+  "homepage": "https://github.com/yourname/iris-plugin-midnight",
+  "permissions_hint": ["ui_theme"]
+}
+```
+
+- `kind` 是 `theme`、`source` 或 `tool`。
+- `github_spec` 的写法和用户手动安装时一样。
+- `min_iris_version`（可选）：宿主版本低于它时不允许安装。用了新版本才有的字段时记得填。
+- `permissions_hint` 只是浏览时的提示，实际权限以包里的 `plugin.json` 和审核框为准。
+
+完整字段和长度限制见 iris 仓库的 [社区目录规范](https://github.com/Alpenl/iris/blob/main/docs/PLUGIN_REGISTRY.md)。

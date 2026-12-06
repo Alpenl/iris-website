@@ -1,0 +1,29 @@
+---
+import { Aside } from '@astrojs/starlight/components';
+import { IRIS_PIN } from '../iris-pin';
+
+const isEn = Astro.currentLocale === 'en';
+const short = IRIS_PIN.commit.slice(0, 7);
+const commitUrl = `https://github.com/Alpenl/iris/commit/${IRIS_PIN.commit}`;
+const compatUrl = isEn
+	? `${import.meta.env.BASE_URL}en/plugins/overview/#compatibility`
+	: `${import.meta.env.BASE_URL}plugins/overview/#兼容性`;
+---
+
+{IRIS_PIN.release ? (
+	<Aside type="note" title={isEn ? 'Version' : '适用版本'}>
+		{isEn ? (
+			<>This page applies to Iris {IRIS_PIN.release} and later (checked against commit <a href={commitUrl}><code>{short}</code></a>).</>
+		) : (
+			<>本页适用于 Iris {IRIS_PIN.release} 及更高版本（按提交 <a href={commitUrl}><code>{short}</code></a> 核对）。</>
+		)}
+	</Aside>
+) : (
+	<Aside type="caution" title={isEn ? 'Development docs' : '开发版文档'}>
+		{isEn ? (
+			<>This page describes Iris at commit <a href={commitUrl}><code>{short}</code></a>, which is not in a release yet. The latest release, {IRIS_PIN.latestRelease}, does not have everything described here. See <a href={compatUrl}>Compatibility</a> for how to get a matching build.</>
+		) : (
+			<>本页对应 Iris 提交 <a href={commitUrl}><code>{short}</code></a>，这个提交还没有正式发布。最新正式版 {IRIS_PIN.latestRelease} 不包含这里写的全部内容。怎样拿到匹配的构建，见<a href={compatUrl}>兼容性</a>。</>
+		)}
+	</Aside>
+)}

@@ -1,0 +1,50 @@
+---
+title: Iris
+description: 基于 mpv 的跨平台照片、视频与音频播放器，支持 Wasm 沙箱插件。
+template: splash
+hero:
+  tagline: 基于 mpv 的照片、视频与音频播放器，支持 macOS 与 Windows。界面原生，插件跑在 Wasm 沙箱里。
+  actions:
+    - text: 下载
+      link: https://github.com/Alpenl/iris/releases/latest
+      icon: external
+      variant: primary
+    - text: 安装说明
+      link: /iris-website/guide/install/
+      icon: right-arrow
+      variant: secondary
+    - text: 插件开发
+      link: /iris-website/plugins/overview/
+      icon: puzzle
+      variant: minimal
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="早期开发阶段">
+Iris 还在早期开发阶段，版本之间可能有不兼容的改动。安装包没有签名和公证，首次打开时系统会拦截，处理方法见[安装说明](/iris-website/guide/install/)。
+</Aside>
+
+<CardGrid>
+	<Card title="mpv 播放" icon="rocket">
+		播放交给 libmpv，支持硬件解码（macOS 用 VideoToolbox，Windows 用 D3D11VA）、章节、A-B 循环、0.25×–4× 变速、字幕样式和网络流。
+	</Card>
+	<Card title="原生界面" icon="laptop">
+		界面用 Rust 和 GPUI 编写，不是网页套壳。支持中英文界面、自定义快捷键和鼠标手势，以及工作区预设。
+	</Card>
+	<Card title="照片" icon="seti:image">
+		支持广色域照片、内嵌 ICC、EXIF 和 HEIC 方向，可以按光标缩放、平移和幻灯片播放。远程照片按需分段读取。
+	</Card>
+	<Card title="沙箱插件" icon="puzzle">
+		插件是 WebAssembly 模块，运行在 Wasmtime 沙箱里，只能做用户授予的权限范围内的事。可以添加数据源、侧栏面板、画面叠层和主题。
+	</Card>
+</CardGrid>
+
+## 插件能做什么
+
+- **主题**：改配色、圆角、栏高、字体和图标，或者推荐一种界面样式，比如隐藏标题栏的「极简」样式。纯主题不需要写代码，一个 `plugin.json` 就够了。
+- **数据源**：接入网盘、NAS 或视频网站，在侧栏浏览和搜索，播放时由宿主按插件的网络授权拉流。
+- **界面扩展**：在侧栏、弹窗、底栏状态区、工具栏和画面叠层里放控件。
+- **安装与更新**：用户在「设置 → 插件」里输入 GitHub 仓库地址即可安装，Iris 校验 SHA-256 摘要并弹出权限审核，之后在后台检查更新。
+
+从[插件开发概览](/iris-website/plugins/overview/)开始。

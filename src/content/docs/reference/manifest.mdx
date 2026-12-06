@@ -1,0 +1,189 @@
+---
+title: 清单与权限
+description: plugin.json 全部字段、取值限制和 17 项权限的说明。
+---
+
+import VersionNote from '../../../components/VersionNote.astro';
+
+<VersionNote />
+
+每个插件包的根目录都有一个 `plugin.json`。它是严格校验的 JSON：**顶层出现不认识的字段，整个插件会被拒绝安装**。`theme` 内部是个例外，见[主题参考](/iris-website/reference/theme/#前向兼容)。
+
+## 最小示例
+
+```json title="Wasm 插件"
+{
+  "id": "yourname.hello",
+  "name": "Hello Iris",
+  "version": "0.1.0",
+  "protocol": 2,
+  "abi": 2,
+  "entry": "plugin.wasm",
+  "permissions": ["ui_status"]
+}
+```
+
+```json title="纯主题"
+{
+  "id": "yourname.midnight",
+  "name": "Midnight",
+  "version": "0.1.0",
+  "protocol": 2,
+  "abi": 2,
+  "entry": null,
+  "permissions": ["ui_theme"],
+  "theme": { "name": "Midnight", "window_bg": "#0F1420" }
+}
+```
+
+## 字段
+
+| 字段 | 类型 | 必填 | 说明与限制 |
+|---|---|---|---|
+| `id` | 字符串 | 是 | 插件的唯一标识，见下方 [ID 规则](#id-规则)。`iris.` 开头的 ID 留给官方插件 |
+| `name` | 字符串 | 是 | 显示名，单行，不能为空，最多 256 字节 |
+| `version` | 字符串 | 是 | 版本号，单行，最多 64 字节。建议用 SemVer，如 `0.1.0` |
+| `protocol` | 数字 | 是 | 固定为 `2` |
+| `abi` | 数字 | 是 | 固定为 `2` |
+| `author` | 字符串 | 否 | 作者，最多 256 字节 |
+| `description` | 字符串 | 否 | 简介，最多 2048 字节 |
+| `entry` | 字符串或 `null` | 是 | Wasm 插件写 `"plugin.wasm"`（只能是这个值），纯主题写 `null`。`entry` 和 `theme` 至少要有一个 |
+| `permissions` | 字符串数组 | 否 | 申请的权限，见[权限](#权限)。不能重复 |
+| `network` | 对象 | 否 | 网络访问范围，见[网络声明](#网络声明) |
+| `commands` | 数组 | 否 | 命令，见[命令](#命令)。最多 256 条 |
+| `sources` | 数组 | 否 | 数据源，见[数据源](#数据源)。需要 `media_source` 权限才有意义。最多 256 个 |
+| `source_provider` | 对象 | 否 | 让用户能「添加连接」的数据源，见[数据源](#数据源) |
+| `theme` | 对象 | 否 | 主题，见[主题参考](/iris-website/reference/theme/)。需要 `ui_theme` 权限 |
+| `url_patterns` | 字符串数组 | 否 | `url_resolver` 插件能处理的网页地址，见[地址匹配](#地址匹配)。最多 64 条 |
+| `sensitive_keys` | 字符串数组 | 否 | 插件特有的敏感参数名（如 Cookie 名），宿主写日志时会把它们的值打码。最多 64 个，每个 3–128 字节，只能含字母、数字、`_`、`-`，不区分大小写去重 |
+| `subscribe_events` | 字符串数组 | 否 | 额外订阅的宿主事件：`media_closed`、`media_ended`、`seeked`、`workspace_changed`、`queue_changed`。不订阅就收不到。不能重复，最多 64 个 |
+| `settings_command_id` | 字符串 | 否 | 在插件详情页显示「插件设置」按钮，点击时执行这条命令。必须是 `commands` 里声明过的 ID |
+
+`subscribe_events` 和 `settings_command_id` 在 Iris v0.0.13 上会导致安装失败，见[兼容性](/iris-website/plugins/overview/#兼容性)。
+
+已经移除的 `chrome` 字段会被拒绝，界面样式改用 `theme.preferred_chrome_style`。
+
+### ID 规则
+
+`id`，以及命令、数据源、图标等处的 ID，都遵守同一套规则：
+
+- 1–64 个字节；
+- 只能包含 ASCII 字母、数字和 `.`、`-`、`_`；
+- 首尾必须是字母或数字；
+- 不能出现 `..`；
+- 用 `.` 分开的每一段都不能是 Windows 保留名（`CON`、`PRN`、`AUX`、`NUL`、`COM1`–`COM9`、`LPT1`–`LPT9` 等）。
+
+插件 ID 建议用「作者.插件名」，比如 `yourname.midnight`。
+
+## 命令
+
+命令会出现在命令面板（<kbd>⌘</kbd><kbd>P</kbd> / <kbd>Ctrl</kbd><kbd>P</kbd>）里，用户也可以给它绑定快捷键。用户执行命令时，插件收到 `Command` 事件。
+
+```json
+"commands": [
+  { "id": "refresh", "title": "刷新列表", "subtitle": "重新加载当前目录", "context_menu": true }
+]
+```
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` | 是 | 符合 ID 规则，插件内唯一 |
+| `title` | 是 | 显示名，不能为空，最多 256 字节 |
+| `subtitle` | 否 | 副标题，最多 512 字节 |
+| `shortcut_hint` | 否 | 显示用的快捷键提示，最多 64 字节。只是文字，不会真的绑定快捷键 |
+| `context_menu` | 否 | 为 `true` 时也显示在画面的右键菜单里。每个插件最多 16 条 |
+
+右键菜单里的命令不会因此拿到选中文件或额外权限。
+
+## 数据源
+
+`sources` 声明插件提供的数据源，会出现在侧栏的「来源」里。
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` | 是 | 符合 ID 规则，插件内唯一 |
+| `name` | 是 | 显示名，不能为空，最多 256 字节 |
+| `subtitle` | 否 | 最多 256 字节 |
+| `icon` | 否 | 宿主图标名（见[图标名](/iris-website/reference/theme/#图标)），不能是 URL 或文件路径 |
+| `badge` | 否 | 短标签，如 `"WebDAV"`，最多 24 字节 |
+| `supports_search` | 否 | 是否支持搜索 |
+| `requires_auth` | 否 | 是否需要登录 |
+| `auth_command_id` | 否 | 登录时执行的命令 ID |
+| `configurable` | 否 | 是否显示「配置」操作 |
+| `removable` | 否 | 是否显示「移除」操作 |
+
+`source_provider` 用于用户可以添加多个连接的情况（比如多个 WebDAV 服务器）：
+
+```json
+"source_provider": { "label": "WebDAV 服务器", "add_command_id": "add_server" }
+```
+
+`label` 不能为空，`add_command_id` 必须是 `commands` 里声明过的命令。
+
+## 地址匹配
+
+`url_patterns` 告诉宿主，哪些网页地址可以交给这个插件解析成可播放的流（需要 `url_resolver` 权限）。格式是 `协议://主机/路径`：
+
+- 协议：`http`、`https` 或 `*`；
+- 主机：精确域名、`*.example.com`（匹配子域名）或 `*`；
+- 路径：以 `*` 结尾表示前缀匹配，其他位置不能有 `*`；不能带 `?` 或 `#`。
+
+```json
+"url_patterns": ["https://www.example.com/video/*", "https://*.example.com/v/*"]
+```
+
+## 网络声明
+
+插件要访问网络，需要**同时**满足两个条件：
+
+1. 在 `permissions` 里有对应的传输权限：`net_http`（HTTP/HTTPS）、`net_ws`（WebSocket）或 `net_tcp`（原始 TCP/TLS）。三者互不包含。
+2. 在 `network` 里声明了目的地，或者用户在运行时确认了某个地址。
+
+```json
+"network": {
+  "net_hosts": [
+    { "host": "api.example.com", "schemes": ["https"], "ports": [443] },
+    { "host": "*.cdn.example.com", "schemes": ["https"], "ports": [443] }
+  ],
+  "net_public": false,
+  "public_ports": [],
+  "tcp_targets": []
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `net_hosts` | 允许访问的公网主机，最多 128 条。`host` 写精确域名，或 `*.example.com`（只匹配子域名，不匹配 `example.com` 本身）。`schemes` 取 `http`、`https`、`ws`、`wss`，1–4 个；`ports` 1–32 个，不能为 0 |
+| `net_public` | 为 `true` 时允许访问任意**公网**地址（默认端口 80/443）。不包括局域网和本机 |
+| `public_ports` | `net_public` 额外允许的端口，最多 32 个 |
+| `tcp_targets` | `net_tcp` 允许连接的目标，最多 32 条。`schemes` 取 `tcp` 或 `tls`，不能用通配符主机 |
+
+声明本身不等于授权：审核框会把这些地址展示给用户。每次重定向、DNS 解析后的实际地址也都按同样的规则检查，公网授权不能借道访问局域网。
+
+访问 NAS 等局域网服务时，插件通过宿主弹窗请用户确认具体地址，不能在清单里预先声明。
+
+## 权限
+
+| 权限 | 允许做什么 | 不包括 |
+|---|---|---|
+| `read_state` | 读取当前播放状态快照（进度、轨道、画面尺寸等）和当前媒体的指纹 | 读取任意文件 |
+| `control_playback` | 播放、暂停、跳转、变速、音量、切换字幕和音轨、截图、全屏等 | 任意 mpv 命令或选项 |
+| `media_source` | 提供数据源：目录、搜索和可播放的流 | 网络访问（另需网络权限） |
+| `url_resolver` | 把匹配 `url_patterns` 的网页地址解析成流 | 网络访问、播放控制 |
+| `media_enhance` | 为当前媒体提供字幕、音轨、调色 LUT、章节和跳过区间等时间轴数据 | 网络访问、读本地文件 |
+| `annotations` | 读写用户选定媒体在 Iris 里的标记、评分和颜色标签 | 修改媒体文件本身 |
+| `secrets` | 在系统钥匙串 / 凭据管理器里保存本插件的凭据 | 其他插件的凭据 |
+| `notifications` | 弹出提示 | |
+| `ui_sidebar` | 在侧栏放面板 | |
+| `ui_status` | 在底栏放状态徽标 | |
+| `ui_overlay` | 在画面上绘制叠层 | 文件路径和完整播放快照 |
+| `ui_toolbar` | 在工具栏放按钮 | |
+| `ui_modal` | 弹出对话框 | |
+| `ui_theme` | 提供主题、在运行时修改主题 | |
+| `net_http` | 发 HTTP/HTTPS 请求 | 目的地授权（见[网络声明](#网络声明)） |
+| `net_ws` | WebSocket 连接 | 同上 |
+| `net_tcp` | 原始 TCP / TLS 连接 | 同上 |
+
+不需要任何权限就能做的事：通过 `Log` 命令写日志（宿主限流到每秒 20 条，并统一脱敏）。
+
+多个插件同时往底栏放东西时，宿主限制可见数量：状态徽标最多 2 个，工具栏按钮最多 4 个，多出来的收进溢出菜单。

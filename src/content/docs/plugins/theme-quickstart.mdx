@@ -1,0 +1,93 @@
+---
+title: 快速开始：主题
+description: 不写代码，只用一个 plugin.json 做一个 Iris 主题，打包并安装。
+---
+
+import VersionNote from '../../../components/VersionNote.astro';
+import { Steps } from '@astrojs/starlight/components';
+
+<VersionNote />
+
+纯主题插件只有一个 `plugin.json`，不含 Wasm 代码。这一页从零做一个深色主题，打包成 `.irisplugin`，再装进 Iris。
+
+## 准备
+
+- 一个能运行这些功能的 Iris，见[兼容性](/iris-website/plugins/overview/#兼容性)。
+- 一个文本编辑器。
+- 打包工具二选一：Python 3.11 及以上（用 iris 仓库里的 `iris-plugin.py`），或者系统自带的 `zip` 命令。
+
+## 步骤
+
+<Steps>
+
+1. 新建一个目录，在里面创建 `plugin.json`：
+
+   ```json title="plugin.json"
+   {
+     "id": "yourname.midnight",
+     "name": "Midnight",
+     "version": "0.1.0",
+     "protocol": 2,
+     "abi": 2,
+     "author": "Your Name",
+     "description": "一个深蓝色的 Iris 主题。",
+     "entry": null,
+     "permissions": ["ui_theme"],
+     "theme": {
+       "name": "Midnight",
+       "mode": "dark",
+       "window_bg": "#0F1420",
+       "panel": "#161D2E",
+       "accent": "#7AA2F7",
+       "text": "#E6EAF2",
+       "dock_bg": "#141B2BEB",
+       "corner_radius": 8,
+       "preferred_chrome_style": "minimal"
+     }
+   }
+   ```
+
+   要点：
+   - `id` 全局唯一，建议用「你的名字.主题名」。不能以 `iris.` 开头，这是官方插件保留的前缀。
+   - `entry` 写 `null`，表示没有 Wasm 模块。
+   - `permissions` 必须包含 `ui_theme`，否则主题不会出现在设置里。
+   - `theme` 里没写的字段沿用 Iris 默认主题。全部字段见[主题参考](/iris-website/reference/theme/)。
+
+2. 打包。
+
+   **方法一：用 `iris-plugin.py`。** 它会先检查清单，再生成确定性的安装包和 `SHA256SUMS`：
+
+   ```bash
+   git clone https://github.com/Alpenl/iris.git
+   python3 iris/scripts/iris-plugin.py pack ./midnight
+   ```
+
+   输出在 `./midnight/dist/yourname.midnight-v0.1.0.irisplugin`。
+
+   **方法二：直接压缩。** 安装包就是一个 ZIP，`plugin.json` 放在根目录：
+
+   ```bash
+   cd midnight
+   zip -X ../yourname.midnight-v0.1.0.irisplugin plugin.json
+   ```
+
+   这种方法不检查清单，写错了要到安装时才会报错。
+
+3. 安装。打开 Iris 的「设置 → 插件 → 发现」，在「手动安装」里点「本地安装包…」，选刚才生成的文件，在审核框里批准。
+
+4. 选用。打开「设置 → 外观 → 主题与字体」，选择「Midnight」。「界面样式」保持「跟随主题」，就会用上主题推荐的「极简」样式：标题栏隐藏，底栏只在指针移到画面底部时出现，按 <kbd>Tab</kbd> 打开侧栏。
+
+</Steps>
+
+## 修改和重新安装
+
+改完 `plugin.json` 后，把 `version` 调高（比如 `0.1.1`），重新打包，再按第 3 步安装一次。
+
+如果界面被改得没法操作，按 <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd>（Windows 上是 <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd>）恢复默认外观。
+
+## 参考示例
+
+- [Alpenl/iris-plugin-slate](https://github.com/Alpenl/iris-plugin-slate)：一个完整的纯主题仓库，带自动发布流程。
+- iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/main/examples/plugins)：`daylight-studio`、`nordic-glass`、`pot-studio`、`cinema-ui` 四个主题示例，其中有自定义 SVG 图标的写法。
+
+准备发给别人用时，见[打包与发布](/iris-website/plugins/publish/)。

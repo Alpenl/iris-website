@@ -1,0 +1,120 @@
+---
+title: 快速开始：Rust 插件
+description: 用脚手架生成一个 Rust Wasm 插件，构建、测试、打包并装进 Iris。
+---
+
+import VersionNote from '../../../components/VersionNote.astro';
+import { Steps } from '@astrojs/starlight/components';
+
+<VersionNote />
+
+这一页用 iris 仓库自带的脚手架生成一个最小插件：它在底栏显示一个状态徽标，提供一条命令，每执行一次计数加一并弹出提示。
+
+## 准备
+
+- 一个能运行这些功能的 Iris，见[兼容性](/iris-website/plugins/overview/#兼容性)。
+- [rustup](https://rustup.rs)。脚手架生成的 `rust-toolchain.toml` 固定了 Rust 1.100.0 和 `wasm32-unknown-unknown` 目标，rustup 会自动安装。
+- Python 3.11 及以上。
+- 一份 iris 仓库，用来运行脚手架脚本：
+
+  ```bash
+  git clone https://github.com/Alpenl/iris.git
+  ```
+
+## 步骤
+
+<Steps>
+
+1. 生成项目。插件目录放在 iris 仓库**外面**：
+
+   ```bash
+   python3 iris/scripts/iris-plugin.py init ./hello-iris \
+     --id yourname.hello --name "Hello Iris" --template basic
+   ```
+
+   `--template` 可选 `basic`（本页用的状态徽标和命令）、`source`（虚拟数据源）或 `theme`（纯主题）。生成的内容：
+
+   ```text
+   hello-iris/
+   ├── .github/workflows/release.yml   # 推送 v* 标签时自动打包并发布 Release
+   ├── Cargo.toml
+   ├── plugin.json
+   ├── rust-toolchain.toml
+   └── src/lib.rs
+   ```
+
+2. 改 SDK 依赖。脚手架在 iris 仓库里运行时，会把 SDK 写成指向本地的相对路径。把 `Cargo.toml` 里这一行改成固定的 git 依赖，项目才能脱离本地的 iris 仓库单独构建：
+
+   ```toml title="Cargo.toml"
+   [dependencies]
+   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", rev = "6d86ccb534e976032881610690d3fd1adab98ad8" }
+   ```
+
+   等包含这些功能的 Iris 正式发版后，可以把 `rev = "..."` 换成 `tag = "v<版本>"`。
+
+3. 运行单元测试。SDK 自带 `MockHost`，测试在本机直接跑，不需要 Iris：
+
+   ```bash
+   cd hello-iris
+   cargo test
+   ```
+
+4. 构建并打包。`pack` 会先用 `cargo build --release --target wasm32-unknown-unknown` 编译，再打成安装包：
+
+   ```bash
+   python3 ../iris/scripts/iris-plugin.py pack .
+   ```
+
+   输出 `dist/yourname.hello-v0.1.0.irisplugin` 和 `dist/SHA256SUMS`。
+
+5. 安装。在 Iris 的「设置 → 插件 → 发现 → 手动安装」里点「本地安装包…」，选上一步的文件。审核框会列出这个插件申请的三个权限：`read_state`、`ui_status`、`notifications`。批准。
+
+6. 试用。打开一个视频，底栏出现「Hello Iris · 0」徽标。点它，或者按 <kbd>⌘</kbd><kbd>P</kbd>（Windows 上是 <kbd>Ctrl</kbd><kbd>P</kbd>）打开命令面板，执行「Hello Iris：触发示例命令」，计数加一，同时弹出提示。这条命令也在画面的右键菜单里。
+
+</Steps>
+
+## 代码在做什么
+
+`src/lib.rs` 的核心是一个 `on_event` 函数：宿主发来事件，插件返回要执行的命令。
+
+```rust title="src/lib.rs（节选）"
+HostEvent::Window { window, generation, body } => Ok(self
+    .windows
+    .route(
+        window,
+        generation,
+        |state, _old, _new| state.clicks = 0,   // 换了媒体：清零
+        |state| match *body {
+            HostEvent::WindowOpened { .. } | HostEvent::MediaOpened { .. } => {
+                vec![render_badge(state.clicks)]
+            }
+            HostEvent::Command { id, .. } | HostEvent::Action { id, .. } if id == "ping" => {
+                state.clicks = state.clicks.saturating_add(1);
+                vec![render_badge(state.clicks), toast(/* ... */)]
+            }
+            _ => Vec::new(),
+        },
+    )
+    .unwrap_or_default()),
+```
+
+- 大多数事件包在 `HostEvent::Window` 里，带着窗口 ID 和代次（generation）。`WindowMap::route` 按窗口找到状态；代次变了（比如换了一个媒体）就先调用第一个闭包重置状态。
+- `Command` 是用户执行了 `plugin.json` 里声明的命令，`Action` 是用户点了插件放在界面上的控件。两者用同一个 `id` 即可同等处理。
+- 返回的 `HostCommand` 由宿主执行。`StatusBadgeBuilder` 生成 `SetStatus` 命令（需要 `ui_status` 权限），`toast` 生成提示（需要 `notifications` 权限）。
+- 文件末尾的 `export_typed_plugin!` 生成 Wasm 导出函数，负责和宿主之间的消息编解码。
+
+## 开发时热重载
+
+普通发布版的 Iris 只能通过安装包安装。如果你用 debug 构建或带 `--features devtools` 的构建，可以在「设置 → 插件 → 发现」点「开发目录…」，直接加载一个解压的插件目录；之后改了代码，重新打包并在插件详情页点「热重载」即可，不用重装。
+
+```bash
+python3 ../iris/scripts/iris-plugin.py pack . --dev-dir ./dist/dev
+```
+
+权限和网络声明没有扩大时，热重载会保留插件的状态和凭据；扩大了则重新弹出审核框。
+
+## 下一步
+
+- 清单里每个字段的含义：[清单与权限参考](/iris-website/reference/manifest/)
+- 发给别人用：[打包与发布](/iris-website/plugins/publish/)
+- 更完整的例子：iris 仓库里的 [`examples/plugins/watch-stats`](https://github.com/Alpenl/iris/tree/main/examples/plugins/watch-stats) 和 [`virtual-audio`](https://github.com/Alpenl/iris/tree/main/examples/plugins/virtual-audio)，以及官方 WebDAV 插件 [`crates/iris-plugin-webdav`](https://github.com/Alpenl/iris/tree/main/crates/iris-plugin-webdav)。

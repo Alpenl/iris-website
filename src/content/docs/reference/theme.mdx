@@ -1,0 +1,195 @@
+---
+title: 主题
+description: plugin.json 里 theme 对象的全部字段、默认值、取值范围，以及界面样式和 shell 布局。
+---
+
+import VersionNote from '../../../components/VersionNote.astro';
+
+<VersionNote />
+
+主题写在 `plugin.json` 的 `theme` 对象里，插件需要 `ui_theme` 权限。Wasm 插件也可以在运行时用 `SetTheme` 命令替换或清除自己的主题。
+
+**所有字段都是可选的。** 没写的颜色和尺寸沿用 Iris 的默认主题（深色的 Graphite）。
+
+## 前向兼容
+
+和清单顶层不同，`theme` 和 `theme.shell` 对未知内容比较宽容（提交 `6d86ccb` 起）：
+
+- 不认识的字段直接忽略；
+- 枚举字段（如 `mode`、`preferred_chrome_style`）写了不认识的字符串，当作没写；但写成数字、布尔值等非字符串会报错。
+
+所以你可以为新版本 Iris 写新字段，旧一点的开发构建会忽略它们。Iris v0.0.13 不在此列，它遇到任何未知字段都会拒绝。
+
+## 基本信息
+
+| 字段 | 取值 | 说明 |
+|---|---|---|
+| `name` | 字符串，最多 128 字节 | 主题在设置里显示的名字 |
+| `mode` | `dark` / `light` | 明暗基调，默认 `dark`。写 `light` 时，没写的颜色从内置浅色主题取 |
+| `ui_font` | 字符串，单行，最多 128 字节 | 界面字体名 |
+| `mono_font` | 字符串，单行，最多 128 字节 | 等宽字体名（时间码等处） |
+
+用户在「设置 → 外观 → 主题与字体」里自己选了字体时，以用户的选择为准，主题的字体不生效。
+
+## 颜色
+
+颜色写成 `#RRGGBB` 或 `#RRGGBBAA`（带透明度），大小写都可以。格式不对会导致主题校验失败。
+
+### 基础色
+
+| 字段 | 用途 |
+|---|---|
+| `window_bg` | 窗口背景。**总是被强制为不透明**，透明度部分会被忽略 |
+| `panel` | 面板、侧栏等次级表面 |
+| `hover` | 悬停高亮 |
+| `selected` | 选中高亮 |
+| `line` | 分隔线 |
+| `line_strong` | 较强的分隔线、边框 |
+| `text` | 主要文字 |
+| `text_muted` | 次要文字 |
+| `text_dim` | 更淡的文字 |
+| `text_faint` | 最淡的文字（占位、禁用） |
+| `accent` | 强调色（按钮、进度、选中标记） |
+| `accent_text` | 强调色上的文字 |
+| `danger` | 危险操作、错误 |
+| `overlay` | 浮层背景 |
+| `scrim` | 遮罩 |
+
+### 组件色
+
+没写时，从基础色推导：
+
+| 字段 | 用途 | 默认 |
+|---|---|---|
+| `accent_text` | 强调色上的文字 | `window_bg` |
+| `titlebar_bg` | 标题栏背景 | `window_bg` |
+| `dock_bg` | 底栏背景（可以半透明） | `window_bg` |
+| `sidebar_bg` | 侧栏背景 | `panel` |
+| `card_bg` | 卡片背景 | `window_bg` |
+| `timeline_track` | 进度条底轨 | `line` |
+| `timeline_buffer` | 已缓冲部分 | `line_strong` |
+| `timeline_fill` | 已播放部分 | `accent` |
+| `timeline_ab` | A-B 循环区间 | `text` |
+| `timeline_marker` | 章节等标记 | `accent` |
+
+推导时用的是**已经套用了你的覆盖值**的基础色。比如只写了 `accent`，进度条的已播放部分也会跟着变。
+
+宿主不再自动调整文字对比度（只强制 `window_bg` 不透明），文字是否清晰由主题作者负责。建议正文文字和背景的对比度至少 4.5:1。
+
+## 尺寸
+
+单位是逻辑像素。超出范围的值会被截到范围内。
+
+| 字段 | 默认 | 有效范围 | 说明 |
+|---|---|---|---|
+| `titlebar_height` | 36 | 20–96 | 标题栏高度 |
+| `dock_height` | 36 | 28–120 | 底栏高度 |
+| `row_height` | 28 | 18–72 | 列表行高 |
+| `corner_radius` | 0 | 0–32 | 大圆角 |
+| `corner_radius_md` | `corner_radius` × 0.65 | 0–32 | 中圆角 |
+| `corner_radius_sm` | `corner_radius` × 0.40 | 0–32 | 小圆角 |
+| `density` | `standard` | `compact` / `standard` / `comfortable` | 控件密度，高度分别乘 0.90 / 1.0 / 1.12 |
+
+写入的数值必须是 0–512 之间的有限数，否则主题校验失败。实际显示的高度还会乘上用户设置的界面缩放（85%–135%），并保证至少能放下文字。
+
+## 界面样式
+
+`preferred_chrome_style` 推荐一种界面样式：
+
+| 值 | 设置里的名字 | 标题栏 | 底栏 |
+|---|---|---|---|
+| `standard` | 标准停靠 | 固定显示 | 固定显示 |
+| `dual_row` | 双行工作台 | 固定显示 | 固定显示（双行布局） |
+| `floating` | 悬浮沉浸 | 悬停时浮出 | 悬浮，自动隐藏 |
+| `minimal` | 极简 | 隐藏 | 指针移到画面底部时出现 |
+
+`floating` 和 `minimal` 还允许拖动画面移动窗口；`minimal` 另外隐藏布局分隔线，标题栏里的入口移到侧栏底部。
+
+这只是推荐。**只有用户把「界面样式」设为「跟随主题」时才生效**，用户手动选了样式就以用户为准。
+
+## shell 布局
+
+`shell` 在推荐样式的基础上逐项调整布局，同样只在「跟随主题」时生效：
+
+```json
+"theme": {
+  "preferred_chrome_style": "floating",
+  "shell": {
+    "dock": "bottom_hover",
+    "hide_dividers": true,
+    "dock_margin": 12
+  }
+}
+```
+
+| 字段 | 取值 | 说明 |
+|---|---|---|
+| `titlebar` | `docked` / `overlay_hover` / `hidden` | 标题栏：固定 / 悬停浮出 / 隐藏 |
+| `dock` | `docked` / `floating_auto_hide` / `bottom_hover` / `hidden` | 底栏：固定 / 悬浮自动隐藏 / 底部悬停出现 / 隐藏 |
+| `hide_dividers` | 布尔 | 隐藏布局分隔线 |
+| `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | 设置等入口在侧栏的位置。`auto` 表示标题栏隐藏时放在侧栏底部，否则不放 |
+| `viewport_drag_window` | 布尔 | 拖动画面是否移动窗口 |
+| `sidebar_width` | 数字 | 侧栏宽度建议，实际取 160–640。只在本次运行有效，用户拖动调整过则以用户为准 |
+| `floating_dock_max_width` | 数字 | 悬浮底栏最大宽度。`0` 表示通栏，其他值取 420–1600 |
+| `dock_margin` | 数字 | 悬浮或悬停底栏四周的留白，取 0–48 |
+
+写入时的校验范围：`sidebar_width` 0–1024、`floating_dock_max_width` 0–4096、`dock_margin` 0–128，超出则主题校验失败。
+
+已知问题：`hide_dividers` 目前隐藏不了底栏里按钮分组之间的竖线（[Alpenl/iris#154](https://github.com/Alpenl/iris/issues/154)）。
+
+## 图标
+
+`icons` 用静态 SVG 替换宿主图标，键是图标名，值是 SVG 文本：
+
+```json
+"icons": {
+  "play": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><path d=\"M4 2l10 6-10 6z\" fill=\"currentColor\"/></svg>"
+}
+```
+
+可替换的宿主图标名：
+
+`play` `pause` `prev` `next` `star` `star-fill` `fullscreen` `fullscreen-exit` `panel-left` `panel-right` `subtitles` `audio` `volume` `volume-mute` `video` `photo` `fit` `plus` `minus` `settings` `folder-open` `refresh` `repeat` `rotate` `close` `minimize` `maximize` `restore` `check` `pin` `search` `sort` `camera` `info` `more` `folder` `arrow-up` `filmstrip` `music` `flip-h` `aspect` `puzzle` `command` `globe` `layers` `sliders` `bookmark` `link` `menu`
+
+用其他合法 ID 作键，则定义一个新的自定义图标，插件的按钮等处可以按名字引用。
+
+SVG 的限制：
+
+- 最多 128 个图标，每个最多 16 KiB；
+- 必须以 `<svg` 开头、`</svg>` 结尾，标签总数 2–128 个；
+- 只允许这些标签：`svg` `g` `path` `circle` `ellipse` `rect` `line` `polyline` `polygon`；
+- 不允许 `on*` 事件属性，以及 `href`、`style`、`filter`、`clip-path`、`mask`、`src` 属性；
+- 不允许出现 `<!`、`<?`、`javascript:`、`vbscript:`、`data:`、`url(`、`@import`、`xlink:href`。
+
+任何一个图标不合规，整个主题校验失败。
+
+## 完整示例
+
+```json
+"theme": {
+  "name": "Midnight",
+  "mode": "dark",
+  "window_bg": "#0F1420",
+  "panel": "#161D2E",
+  "hover": "#1D2638",
+  "selected": "#243049",
+  "line": "#222B3D",
+  "line_strong": "#2E3950",
+  "text": "#E6EAF2",
+  "text_muted": "#B4BCCB",
+  "text_dim": "#8C95A8",
+  "text_faint": "#5F687B",
+  "accent": "#7AA2F7",
+  "danger": "#F7768E",
+  "dock_bg": "#141B2BEB",
+  "timeline_ab": "#E0AF68",
+  "corner_radius": 6,
+  "dock_height": 34,
+  "density": "compact",
+  "mono_font": "IBM Plex Mono",
+  "preferred_chrome_style": "minimal",
+  "shell": { "sidebar_entries": "bottom" }
+}
+```
+
+真实可用的例子见 [Alpenl/iris-plugin-slate](https://github.com/Alpenl/iris-plugin-slate) 和 iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/main/examples/plugins)。
