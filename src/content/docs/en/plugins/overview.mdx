@@ -1,0 +1,70 @@
+---
+title: Plugin overview
+description: What Iris plugins can do, how they run, what limits them, and which Iris versions support what.
+---
+
+import VersionNote from '../../../../components/VersionNote.astro';
+
+<VersionNote />
+
+An Iris plugin is an `.irisplugin` package (a ZIP file). It has a `plugin.json` manifest at the root, plus an optional `plugin.wasm` module and `assets/` directory.
+
+## Two kinds of plugin
+
+| | Theme only | Wasm plugin |
+|---|---|---|
+| Contents | Just `plugin.json`, with `entry` set to `null` and a `theme` | `plugin.json` + `plugin.wasm` |
+| Code needed | None | Rust, or another language that compiles to `wasm32-unknown-unknown` |
+| What it can do | Colors, sizes, fonts, icons, and a suggested chrome style | Data sources, sidebar panels and dialogs, status and toolbar buttons, viewport overlays, commands, network access and more. It can also set a theme at runtime |
+| Start here | [Quick start: theme](/iris-website/en/plugins/theme-quickstart/) | [Quick start: Rust plugin](/iris-website/en/plugins/rust-quickstart/) |
+
+## How plugins run
+
+- The Wasm module runs in a [Wasmtime](https://wasmtime.dev) sandbox and targets `wasm32-unknown-unknown`, **with no WASI**. A plugin cannot read or write files, open network connections or start processes on its own. It asks the host, and the host does it if the plugin has permission.
+- The host and the plugin exchange bounded JSON messages (plugin protocol 2, ABI 2). One message can be at most 64 KiB.
+- The host calls the plugin when something happens: a window opens, playback starts, the user clicks a button or runs a command. The plugin answers with a list of commands, such as updating a status badge or showing a notification. Slow work such as network requests is asynchronous: the result comes back later as another event, and a callback must not block waiting for it.
+- All windows share one instance of the plugin's memory, with at most four active windows. The SDK's `WindowMap` helps you keep state per window.
+
+The full protocol is defined in [`crates/iris-api`](https://github.com/Alpenl/iris/tree/main/crates/iris-api) in the iris repository, and the Rust SDK is in [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/main/crates/iris-plugin-sdk).
+
+## Permissions
+
+A plugin lists the capabilities it needs under `permissions` in `plugin.json`, such as `ui_theme` (provide a theme), `ui_status` (status badges in the dock) or `net_http` (make HTTP requests). The user sees this list in the review dialog when installing, and the permissions only take effect after approval. A plugin can't use a capability it did not declare.
+
+Network access needs one more thing: besides a transport capability such as `net_http`, the plugin declares under `network` which addresses it may reach. See the full list in the [manifest and permissions reference](/iris-website/en/reference/manifest/#permissions).
+
+## What the host keeps for itself
+
+Plugins cannot change the following, so the user can always get the UI back:
+
+- A chrome style the user picked in settings wins over the theme's suggestion.
+- <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd> / <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd> restores the default appearance.
+- Security dialogs such as the permission review always use the host's own style.
+- The theme's window background `window_bg` is always made opaque.
+
+## Compatibility
+
+The same plugin protocol (`protocol: 2`, `abi: 2`) **does not mean** every field works in every Iris version. The manifest has no "minimum Iris version" field, and an older Iris usually refuses to install a plugin that uses a field it doesn't know.
+
+| Feature | Iris v0.0.13 | Commit `6d86ccb` and later |
+|---|---|---|
+| Basic protocol 2 / ABI 2 | Supported | Supported |
+| `preferred_chrome_style: "minimal"` | Unknown, install refused | Supported |
+| Theme `shell`, `accent_text`, `corner_radius_md`, `corner_radius_sm` | Unknown, install refused | Supported |
+| A theme field the host doesn't know | Install refused | Field ignored |
+| Manifest `subscribe_events`, `settings_command_id` | Unknown, install refused | Supported |
+| A top-level manifest field the host doesn't know | Install refused | Still refused |
+
+These features are not in a release yet. To develop and test with them before the next release, build Iris at this commit yourself:
+
+```bash
+git clone https://github.com/Alpenl/iris.git
+cd iris
+git checkout 6d86ccb534e976032881610690d3fd1adab98ad8
+cargo build --release
+./target/release/iris
+```
+
+On macOS, run `brew install mpv` first. For Windows setup, see the [iris README](https://github.com/Alpenl/iris#building-from-source).
+
+If your plugin should also install on v0.0.13, only use the features in the first row of the table. You can say in your plugin's README which Iris version it needs.

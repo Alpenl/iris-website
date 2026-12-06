@@ -1,0 +1,69 @@
+---
+title: Install and manage plugins
+description: Install plugins from the community directory, GitHub or a local package, review permissions, and manage updates.
+---
+
+import VersionNote from '../../../../components/VersionNote.astro';
+
+<VersionNote />
+
+You manage plugins in Settings → Plugins, which has three tabs: **Installed**, **Discover** and **Permissions**.
+
+## Install a plugin
+
+There are three ways to install a plugin. All of them end in the same permission review, and the plugin's code does not run until you approve it.
+
+### From the community directory
+
+Open Settings → Plugins → Discover. The **Community Directory** at the top lets you browse themes and plugins by category or keyword. Click Install… on an entry.
+
+The community directory is only an index for browsing. Installing from it uses the GitHub install flow below, with the same digest check and review.
+
+### From GitHub
+
+Under Manual Install on the Discover tab, click GitHub Repository… and enter one of these forms:
+
+| Form | Meaning |
+|---|---|
+| `owner/repo` or `github:owner/repo` | Install the latest stable release and update automatically |
+| `owner/repo#v0.2.0` or `owner/repo@v0.2.0` | Pin this version, with no automatic updates |
+| `https://github.com/owner/repo` | Same as `owner/repo` |
+| `https://github.com/owner/repo/releases/tag/v0.2.0` | Same as `owner/repo#v0.2.0` |
+| The full URL of an `.irisplugin` file in a Release | Install that file |
+
+Iris reads the `SHA256SUMS` file from the repository's GitHub Release and checks the SHA-256 of the `.irisplugin` file while downloading it. If they don't match, the install stops.
+
+### From a local package
+
+Under Manual Install, click Local Package… and choose an `.irisplugin` file.
+
+## Permission review
+
+Before installing, Iris shows a review dialog that lists the permissions the plugin asks for and the network addresses it wants to reach. The plugin is only installed and run if you approve.
+
+The **Package Digest (SHA-256)** in the dialog is computed by Iris over the files inside the package. It is **not the same value** as the SHA-256 of the `.irisplugin` file on the Release page. Some authors put the digest the dialog should show in their release notes so you can compare.
+
+A SHA-256 match only shows that you got the file the publisher uploaded. It does not show that the plugin is safe or who wrote it. Only install plugins from authors you trust.
+
+For what each permission means, see the [manifest and permissions reference](/iris-website/en/reference/manifest/#permissions).
+
+## Manage installed plugins
+
+Click a plugin on the Installed tab to open its detail page. There you can:
+
+- see whether it is running, and the themes, sources and commands it provides;
+- see where it was installed from, turn automatic updates on or off, and check for updates;
+- see the permissions it was granted;
+- open its Settings, if the plugin provides them;
+- expand Runtime Diagnostics to see the plugin's log and quota usage, and use Copy Report to copy a redacted diagnostic report;
+- remove the plugin.
+
+The Permissions tab groups the permissions held by all installed plugins by category, so you can check them in one place.
+
+## Use a theme plugin
+
+After installing a theme plugin, choose it in Settings → Appearance → Theme & Fonts.
+
+A theme can suggest a Chrome Style. For example, Minimal hides the title bar and only shows the dock when the pointer moves to the bottom of the video. Iris only follows the theme's suggestion when the Chrome Style setting is Auto. If you choose another style yourself, your choice wins.
+
+If a theme makes the UI unusable, press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd> (<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd> on Windows) to restore the default appearance. This also switches back to the default theme.

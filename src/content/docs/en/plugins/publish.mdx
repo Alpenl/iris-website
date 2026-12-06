@@ -1,0 +1,113 @@
+---
+title: Package and publish
+description: Publish a plugin on GitHub Releases so users can install and update it with owner/repo, and submit it to the community directory.
+---
+
+import VersionNote from '../../../../components/VersionNote.astro';
+
+<VersionNote />
+
+The easiest way for users to install a plugin is to type your GitHub repository into Iris. For that, the repository's GitHub Release needs two files: the `.irisplugin` package and `SHA256SUMS`.
+
+## Package format
+
+An `.irisplugin` is a ZIP file:
+
+```text
+plugin.json        required: the manifest
+plugin.wasm        required for Wasm plugins; not allowed in theme-only plugins
+assets/            optional: resources the plugin ships with
+```
+
+The host rejects path traversal (`..`), symbolic links, duplicate paths, ZIP64, and entries over the size limits. The main limits:
+
+| Item | Limit |
+|---|---|
+| `plugin.json` | 64 KiB |
+| `plugin.wasm` | 16 MiB |
+| Package file | 32 MiB |
+| Total size unpacked | 64 MiB |
+
+`iris-plugin.py pack` checks these limits and builds a reproducible package: files are sorted by name and timestamps are fixed, so the same input always gives the same bytes.
+
+## File name
+
+The recommended file name is `<plugin id>-v<version>.irisplugin`, for example `yourname.midnight-v0.1.0.irisplugin`. Iris reads the version from this name to tell whether there is an update.
+
+The file name may only contain letters, digits, `-`, `_`, `.` and `+`, and can be at most 160 characters.
+
+Put only one plugin in each Release. If a Release has several `.irisplugin` files with different contents, installing with `owner/repo` fails, and users must paste the link to a specific file.
+
+## SHA256SUMS
+
+`SHA256SUMS` has one line per file, in the same format as the output of `sha256sum`:
+
+```text
+3b0c4… (64 hex digits)  yourname.midnight-v0.1.0.irisplugin
+```
+
+Iris first reads the digest from `https://github.com/<owner>/<repo>/releases/latest/download/SHA256SUMS` (or `releases/download/<tag>/SHA256SUMS` for a pinned version). If that isn't there, it uses the asset's `digest` from the GitHub API. It computes the SHA-256 of the `.irisplugin` while downloading, and stops the install if they don't match.
+
+A SHA-256 match only shows that the user got the same file that is in the Release. It does not prove who the author is or that the plugin is safe.
+
+## Publish with GitHub Actions
+
+Projects created with `iris-plugin.py init` already have `.github/workflows/release.yml`. When you push a `v*` tag, it builds (running `cargo test` first for Wasm plugins), packages, and uploads the `.irisplugin` and `SHA256SUMS` to a Release.
+
+To publish a new version:
+
+1. Change `version` in `plugin.json` to the new version. For a Rust plugin, also change `version` in `Cargo.toml`.
+2. Commit and push.
+3. Tag and push the tag:
+
+   ```bash
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
+
+Use the `version` with a `v` in front as the tag name. When a user types `owner/repo#0.1.1`, Iris looks for `v0.1.1` first, then `0.1.1`.
+
+## How users install and update
+
+| User types | What happens |
+|---|---|
+| `owner/repo` | Installs the latest **stable** Release (drafts and pre-releases don't count), then checks for updates in the background |
+| `owner/repo#v0.1.1` | Pins this version, with no automatic updates |
+
+So that users get updates, don't mark a release as a pre-release.
+
+Put install steps in your README, for example:
+
+```text
+Iris → Settings → Plugins → Discover → Manual Install → GitHub Repository…, then enter yourname/iris-plugin-midnight
+```
+
+The **Package Digest (SHA-256)** shown in the review dialog is computed over the files inside the package, so it differs from the value in `SHA256SUMS`. If you want users to be able to check it, put the value the dialog should show in your release notes. You'll see it when you install the plugin yourself.
+
+## Submit to the community directory
+
+The community directory in Settings → Plugins → Discover comes from [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json) in the iris repository. To get your plugin listed, open a PR on the iris repository that adds an entry to `entries`:
+
+```json
+{
+  "id": "yourname.midnight",
+  "name": "Midnight",
+  "name_en": "Midnight",
+  "summary": "深蓝色主题，推荐极简界面样式。",
+  "summary_en": "A deep blue theme that suggests the Minimal chrome style.",
+  "kind": "theme",
+  "github_spec": "yourname/iris-plugin-midnight",
+  "author": "Your Name",
+  "tags": ["theme", "dark"],
+  "homepage": "https://github.com/yourname/iris-plugin-midnight",
+  "permissions_hint": ["ui_theme"]
+}
+```
+
+- `name` and `summary` are shown in the Chinese UI, and `name_en` and `summary_en` in the English UI.
+- `kind` is `theme`, `source` or `tool`.
+- `github_spec` uses the same forms as a manual install.
+- `min_iris_version` (optional): Iris versions below it can't install the plugin. Set it when you use fields that only newer versions support.
+- `permissions_hint` is only a hint while browsing. The real permissions are the ones in the package's `plugin.json`, shown in the review dialog.
+
+For every field and its length limits, see the [community directory spec](https://github.com/Alpenl/iris/blob/main/docs/PLUGIN_REGISTRY.md) in the iris repository.

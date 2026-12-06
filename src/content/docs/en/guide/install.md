@@ -1,0 +1,49 @@
+---
+title: Install Iris
+description: Download Iris, and open the unsigned installer for the first time.
+---
+
+Iris runs on macOS (Apple Silicon and Intel) and Windows (x86_64). Linux is not supported yet.
+
+## Download
+
+Get the installer for your platform from [GitHub Releases](https://github.com/Alpenl/iris/releases/latest):
+
+| Platform | File |
+|---|---|
+| macOS Apple Silicon | `Iris-<version>-macos-arm64.dmg` or `.zip` |
+| macOS Intel | `Iris-<version>-macos-x86_64.dmg` or `.zip` |
+| Windows | `Iris-<version>-windows-x86_64-setup.exe` |
+
+Files with `corresponding-source` in the name are source archives for license compliance. You don't need them to use Iris.
+
+## First launch
+
+The installers are **not signed or notarized** yet, so your OS blocks the first launch.
+
+- **macOS**: drag Iris into Applications and open it. When macOS says it can't verify the developer, go to System Settings → Privacy & Security, find the message about Iris near the bottom, and click Open Anyway.
+- **Windows**: if SmartScreen appears when you run the installer, click More info, then Run anyway.
+
+Only download from the GitHub Releases page above. An installer from anywhere else may have been changed.
+
+## Where your data lives
+
+Iris never writes to your local or remote media. Settings, watch history and plugin data are kept in the platform's application data directory:
+
+| Platform | Data | Credentials | Log |
+|---|---|---|---|
+| macOS | `~/Library/Application Support/Iris/` | Keychain | `~/Library/Logs/Iris/iris.log` |
+| Windows | `%APPDATA%\Iris\` | Credential Manager | `%LOCALAPPDATA%\Iris\iris.log` |
+
+## Build from source
+
+You need Rust 1.100.0 (the repository's `rust-toolchain.toml` makes rustup install it) and libmpv. On macOS, run `brew install mpv`. For Windows, see the [iris README](https://github.com/Alpenl/iris#building-from-source).
+
+```bash
+git clone https://github.com/Alpenl/iris.git
+cd iris
+cargo build --release
+./target/release/iris
+```
+
+A build linked against Homebrew's libmpv is for your own use only. Don't redistribute it.

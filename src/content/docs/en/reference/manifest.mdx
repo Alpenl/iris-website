@@ -1,0 +1,189 @@
+---
+title: Manifest and permissions
+description: Every plugin.json field, its limits, and the 17 permissions.
+---
+
+import VersionNote from '../../../../components/VersionNote.astro';
+
+<VersionNote />
+
+Every plugin package has a `plugin.json` at its root. It is strictly checked JSON: **if the top level has a field Iris doesn't know, the whole plugin is refused**. The inside of `theme` is the exception; see the [theme reference](/iris-website/en/reference/theme/#forward-compatibility).
+
+## Minimal examples
+
+```json title="Wasm plugin"
+{
+  "id": "yourname.hello",
+  "name": "Hello Iris",
+  "version": "0.1.0",
+  "protocol": 2,
+  "abi": 2,
+  "entry": "plugin.wasm",
+  "permissions": ["ui_status"]
+}
+```
+
+```json title="Theme only"
+{
+  "id": "yourname.midnight",
+  "name": "Midnight",
+  "version": "0.1.0",
+  "protocol": 2,
+  "abi": 2,
+  "entry": null,
+  "permissions": ["ui_theme"],
+  "theme": { "name": "Midnight", "window_bg": "#0F1420" }
+}
+```
+
+## Fields
+
+| Field | Type | Required | Meaning and limits |
+|---|---|---|---|
+| `id` | string | yes | The plugin's unique identifier. See [ID rules](#id-rules) below. IDs starting with `iris.` are reserved for official plugins |
+| `name` | string | yes | Display name: one line, not empty, at most 256 bytes |
+| `version` | string | yes | Version: one line, at most 64 bytes. SemVer such as `0.1.0` is recommended |
+| `protocol` | number | yes | Always `2` |
+| `abi` | number | yes | Always `2` |
+| `author` | string | no | Author, at most 256 bytes |
+| `description` | string | no | Summary, at most 2048 bytes |
+| `entry` | string or `null` | yes | `"plugin.wasm"` for a Wasm plugin (no other value is allowed), `null` for a theme-only plugin. At least one of `entry` and `theme` must be present |
+| `permissions` | array of strings | no | Requested permissions; see [Permissions](#permissions). No duplicates |
+| `network` | object | no | What the plugin may reach on the network; see [Network](#network) |
+| `commands` | array | no | Commands; see [Commands](#commands). At most 256 |
+| `sources` | array | no | Data sources; see [Sources](#sources). Only useful with the `media_source` permission. At most 256 |
+| `source_provider` | object | no | A data source the user can add connections to; see [Sources](#sources) |
+| `theme` | object | no | A theme; see the [theme reference](/iris-website/en/reference/theme/). Needs the `ui_theme` permission |
+| `url_patterns` | array of strings | no | Web page addresses a `url_resolver` plugin can handle; see [URL patterns](#url-patterns). At most 64 |
+| `sensitive_keys` | array of strings | no | Sensitive parameter names specific to the plugin (such as cookie names). The host masks their values in logs. At most 64, each 3–128 bytes, only letters, digits, `_` and `-`, deduplicated without regard to case |
+| `subscribe_events` | array of strings | no | Extra host events to receive: `media_closed`, `media_ended`, `seeked`, `workspace_changed`, `queue_changed`. Without subscribing, the plugin doesn't get them. No duplicates, at most 64 |
+| `settings_command_id` | string | no | Shows a Settings button on the plugin's detail page that runs this command. Must be an ID declared in `commands` |
+
+`subscribe_events` and `settings_command_id` make the install fail on Iris v0.0.13. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+
+The removed `chrome` field is refused. Use `theme.preferred_chrome_style` for the chrome style instead.
+
+### ID rules
+
+`id`, and the IDs of commands, sources, icons and so on, all follow the same rules:
+
+- 1–64 bytes;
+- only ASCII letters, digits, `.`, `-` and `_`;
+- must start and end with a letter or digit;
+- must not contain `..`;
+- no `.`-separated part may be a Windows reserved name (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9` and so on).
+
+For a plugin ID, `author.pluginname` works well, for example `yourname.midnight`.
+
+## Commands
+
+Commands appear in the command palette (<kbd>⌘</kbd><kbd>P</kbd> / <kbd>Ctrl</kbd><kbd>P</kbd>), and users can bind shortcuts to them. When the user runs a command, the plugin gets a `Command` event.
+
+```json
+"commands": [
+  { "id": "refresh", "title": "Refresh list", "subtitle": "Reload the current folder", "context_menu": true }
+]
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | Follows the ID rules; unique within the plugin |
+| `title` | yes | Display name, not empty, at most 256 bytes |
+| `subtitle` | no | Subtitle, at most 512 bytes |
+| `shortcut_hint` | no | A shortcut shown as a hint, at most 64 bytes. It's only text and doesn't bind a shortcut |
+| `context_menu` | no | If `true`, the command also appears in the video's right-click menu. At most 16 per plugin |
+
+A command in the right-click menu does not get the selected file or any extra permission.
+
+## Sources
+
+`sources` declares the data sources a plugin provides. They appear under Sources in the sidebar.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | Follows the ID rules; unique within the plugin |
+| `name` | yes | Display name, not empty, at most 256 bytes |
+| `subtitle` | no | At most 256 bytes |
+| `icon` | no | A host icon name (see [icon names](/iris-website/en/reference/theme/#icons)). Can't be a URL or file path |
+| `badge` | no | A short label such as `"WebDAV"`, at most 24 bytes |
+| `supports_search` | no | Whether search is supported |
+| `requires_auth` | no | Whether sign-in is needed |
+| `auth_command_id` | no | The command ID to run for sign-in |
+| `configurable` | no | Whether to show a Configure action |
+| `removable` | no | Whether to show a Remove action |
+
+`source_provider` is for sources where the user can add several connections, such as several WebDAV servers:
+
+```json
+"source_provider": { "label": "WebDAV server", "add_command_id": "add_server" }
+```
+
+`label` must not be empty, and `add_command_id` must be a command declared in `commands`.
+
+## URL patterns
+
+`url_patterns` tells the host which web page addresses this plugin can turn into a playable stream (needs the `url_resolver` permission). The format is `scheme://host/path`:
+
+- scheme: `http`, `https` or `*`;
+- host: an exact domain, `*.example.com` (matches subdomains) or `*`;
+- path: ending in `*` means a prefix match, and `*` may not appear anywhere else; no `?` or `#`.
+
+```json
+"url_patterns": ["https://www.example.com/video/*", "https://*.example.com/v/*"]
+```
+
+## Network
+
+To reach the network, a plugin needs **both** of these:
+
+1. A transport permission in `permissions`: `net_http` (HTTP/HTTPS), `net_ws` (WebSocket) or `net_tcp` (raw TCP/TLS). None of them includes another.
+2. The destination declared under `network`, or an address the user confirmed at runtime.
+
+```json
+"network": {
+  "net_hosts": [
+    { "host": "api.example.com", "schemes": ["https"], "ports": [443] },
+    { "host": "*.cdn.example.com", "schemes": ["https"], "ports": [443] }
+  ],
+  "net_public": false,
+  "public_ports": [],
+  "tcp_targets": []
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `net_hosts` | Public hosts the plugin may reach, at most 128. `host` is an exact domain, or `*.example.com` (matches subdomains only, not `example.com` itself). `schemes` are `http`, `https`, `ws` or `wss`, 1–4 of them; `ports` are 1–32 ports, none of them 0 |
+| `net_public` | If `true`, the plugin may reach any **public** address (on the default ports 80/443). This does not include the local network or this machine |
+| `public_ports` | Extra ports allowed with `net_public`, at most 32 |
+| `tcp_targets` | Targets `net_tcp` may connect to, at most 32. `schemes` are `tcp` or `tls`, and wildcard hosts aren't allowed |
+
+Declaring an address is not the same as being allowed to use it: the review dialog shows these addresses to the user. Every redirect, and the actual address after DNS resolution, is checked by the same rules, so public access can't be used to reach the local network.
+
+For local network services such as a NAS, the plugin asks the user to confirm the specific address in a host dialog. It can't declare them in the manifest ahead of time.
+
+## Permissions
+
+| Permission | Allows | Does not include |
+|---|---|---|
+| `read_state` | Reading a snapshot of the playback state (position, tracks, video size and so on) and the current media's fingerprint | Reading arbitrary files |
+| `control_playback` | Play, pause, seek, speed, volume, switching subtitle and audio tracks, screenshots, full screen and so on | Arbitrary mpv commands or options |
+| `media_source` | Providing data sources: folders, search and playable streams | Network access (needs a network permission too) |
+| `url_resolver` | Turning web page addresses that match `url_patterns` into streams | Network access, playback control |
+| `media_enhance` | Providing timeline data for the current media: subtitles, audio tracks, color LUTs, chapters and skip ranges | Network access, reading local files |
+| `annotations` | Reading and writing Iris marks, ratings and color labels on media the user selected | Changing the media files themselves |
+| `secrets` | Storing this plugin's credentials in the system Keychain / Credential Manager | Other plugins' credentials |
+| `notifications` | Showing notifications | |
+| `ui_sidebar` | Panels in the sidebar | |
+| `ui_status` | Status badges in the dock | |
+| `ui_overlay` | Drawing overlays on the video | File paths and the full playback snapshot |
+| `ui_toolbar` | Toolbar buttons | |
+| `ui_modal` | Dialogs | |
+| `ui_theme` | Providing a theme and changing it at runtime | |
+| `net_http` | HTTP/HTTPS requests | Permission for a destination (see [Network](#network)) |
+| `net_ws` | WebSocket connections | Same as above |
+| `net_tcp` | Raw TCP / TLS connections | Same as above |
+
+Writing logs with the `Log` command needs no permission. The host limits it to 20 lines per second and redacts it like all other logs.
+
+When several plugins put things in the dock, the host limits how many are visible: at most 2 status badges and 4 toolbar buttons. The rest go into an overflow menu.

@@ -1,0 +1,122 @@
+---
+title: "Quick start: Rust plugin"
+description: Generate a Rust Wasm plugin with the scaffold, then build, test, package and install it in Iris.
+---
+
+import VersionNote from '../../../../components/VersionNote.astro';
+import { Steps } from '@astrojs/starlight/components';
+
+<VersionNote />
+
+This page uses the scaffold in the iris repository to generate a minimal plugin. It shows a status badge in the dock and provides one command. Each time the command runs, a counter goes up and a notification appears.
+
+## What you need
+
+- An Iris build that supports these features. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- [rustup](https://rustup.rs). The `rust-toolchain.toml` the scaffold writes pins Rust 1.100.0 and the `wasm32-unknown-unknown` target, and rustup installs them for you.
+- Python 3.11 or later.
+- A copy of the iris repository, to run the scaffold script:
+
+  ```bash
+  git clone https://github.com/Alpenl/iris.git
+  ```
+
+## Steps
+
+<Steps>
+
+1. Generate the project. Put the plugin directory **outside** the iris repository:
+
+   ```bash
+   python3 iris/scripts/iris-plugin.py init ./hello-iris \
+     --id yourname.hello --name "Hello Iris" --template basic
+   ```
+
+   `--template` can be `basic` (the status badge and command used on this page), `source` (a virtual data source) or `theme` (theme only). It generates:
+
+   ```text
+   hello-iris/
+   ├── .github/workflows/release.yml   # packages and publishes a Release when you push a v* tag
+   ├── Cargo.toml
+   ├── plugin.json
+   ├── rust-toolchain.toml
+   └── src/lib.rs
+   ```
+
+2. Change the SDK dependency. When the scaffold runs from the iris repository, it points the SDK at a relative local path. Change that line in `Cargo.toml` to a pinned git dependency so the project builds without your local iris checkout:
+
+   ```toml title="Cargo.toml"
+   [dependencies]
+   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", rev = "6d86ccb534e976032881610690d3fd1adab98ad8" }
+   ```
+
+   Once an Iris release includes these features, you can replace `rev = "..."` with `tag = "v<version>"`.
+
+3. Run the unit tests. The SDK comes with `MockHost`, so the tests run on your machine without Iris:
+
+   ```bash
+   cd hello-iris
+   cargo test
+   ```
+
+4. Build and package. `pack` compiles with `cargo build --release --target wasm32-unknown-unknown` first, then builds the package:
+
+   ```bash
+   python3 ../iris/scripts/iris-plugin.py pack .
+   ```
+
+   This writes `dist/yourname.hello-v0.1.0.irisplugin` and `dist/SHA256SUMS`.
+
+5. Install it. In Iris, go to Settings → Plugins → Discover → Manual Install, click Local Package…, and choose the file from the last step. The review dialog lists the three permissions this plugin asks for: `read_state`, `ui_status` and `notifications`. Approve it.
+
+6. Try it. Open a video, and a "Hello Iris · 0" badge appears in the dock. Click it, or press <kbd>⌘</kbd><kbd>P</kbd> (<kbd>Ctrl</kbd><kbd>P</kbd> on Windows) to open the command palette and run "Hello Iris：触发示例命令". The counter goes up and a notification appears. The command is also in the video's right-click menu.
+
+   The scaffold writes the command title, tooltip and notification text in Chinese. Change them in `plugin.json` and `src/lib.rs`.
+
+</Steps>
+
+## What the code does
+
+The heart of `src/lib.rs` is an `on_event` function: the host sends an event, and the plugin returns the commands it wants run.
+
+```rust title="src/lib.rs (excerpt)"
+HostEvent::Window { window, generation, body } => Ok(self
+    .windows
+    .route(
+        window,
+        generation,
+        |state, _old, _new| state.clicks = 0,   // new media: reset
+        |state| match *body {
+            HostEvent::WindowOpened { .. } | HostEvent::MediaOpened { .. } => {
+                vec![render_badge(state.clicks)]
+            }
+            HostEvent::Command { id, .. } | HostEvent::Action { id, .. } if id == "ping" => {
+                state.clicks = state.clicks.saturating_add(1);
+                vec![render_badge(state.clicks), toast(/* ... */)]
+            }
+            _ => Vec::new(),
+        },
+    )
+    .unwrap_or_default()),
+```
+
+- Most events arrive wrapped in `HostEvent::Window`, with a window ID and a generation. `WindowMap::route` finds the state for that window. If the generation changed (for example, a different media file was opened), it calls the first closure to reset the state first.
+- `Command` means the user ran a command declared in `plugin.json`. `Action` means the user clicked a control the plugin put in the UI. Give them the same `id` to handle both the same way.
+- The host runs the `HostCommand`s you return. `StatusBadgeBuilder` builds a `SetStatus` command (needs the `ui_status` permission), and `toast` builds a notification (needs the `notifications` permission).
+- `export_typed_plugin!` at the end of the file generates the Wasm exports and handles encoding and decoding messages to and from the host.
+
+## Hot reload during development
+
+A normal release build of Iris only installs packages. With a debug build, or a build with `--features devtools`, you can click Dev Folder… in Settings → Plugins → Discover to load an unpacked plugin directory. After changing the code, package it again and click Hot Reload on the plugin's detail page. There's no need to reinstall.
+
+```bash
+python3 ../iris/scripts/iris-plugin.py pack . --dev-dir ./dist/dev
+```
+
+If the permissions and network declaration did not grow, hot reload keeps the plugin's state and credentials. If they grew, the review dialog appears again.
+
+## Next steps
+
+- What each manifest field means: [manifest and permissions reference](/iris-website/en/reference/manifest/)
+- Share it with others: [Package and publish](/iris-website/en/plugins/publish/)
+- Fuller examples: [`examples/plugins/watch-stats`](https://github.com/Alpenl/iris/tree/main/examples/plugins/watch-stats) and [`virtual-audio`](https://github.com/Alpenl/iris/tree/main/examples/plugins/virtual-audio) in the iris repository, and the official WebDAV plugin in [`crates/iris-plugin-webdav`](https://github.com/Alpenl/iris/tree/main/crates/iris-plugin-webdav).

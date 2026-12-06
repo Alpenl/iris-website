@@ -1,0 +1,194 @@
+---
+title: Theme
+description: Every field of the theme object in plugin.json, with defaults and ranges, plus chrome styles and the shell layout.
+---
+
+import VersionNote from '../../../../components/VersionNote.astro';
+
+<VersionNote />
+
+A theme goes in the `theme` object of `plugin.json`, and the plugin needs the `ui_theme` permission. A Wasm plugin can also replace or clear its own theme at runtime with the `SetTheme` command.
+
+**Every field is optional.** Colors and sizes you leave out keep the values of the Iris default theme (the dark Graphite theme).
+
+## Forward compatibility
+
+Unlike the top level of the manifest, `theme` and `theme.shell` are lenient about content they don't know (from commit `6d86ccb`):
+
+- Unknown fields are ignored.
+- An enum field (such as `mode` or `preferred_chrome_style`) with a string Iris doesn't know is treated as not set. A number, boolean or other non-string value is still an error.
+
+So you can write fields for newer versions of Iris, and somewhat older development builds will ignore them. Iris v0.0.13 is not one of them: it refuses any unknown field.
+
+## Basic fields
+
+| Field | Value | Meaning |
+|---|---|---|
+| `name` | string, at most 128 bytes | The theme's name in settings |
+| `mode` | `dark` / `light` | Dark or light base, `dark` by default. With `light`, colors you leave out come from the built-in light theme |
+| `ui_font` | string, one line, at most 128 bytes | UI font name |
+| `mono_font` | string, one line, at most 128 bytes | Monospace font name (for timecodes and the like) |
+
+If the user picks a font themselves in Settings → Appearance → Theme & Fonts, their choice wins and the theme's font is not used.
+
+## Colors
+
+Colors are `#RRGGBB` or `#RRGGBBAA` (with alpha), in upper or lower case. A malformed color makes the theme fail validation.
+
+### Base colors
+
+| Field | Used for |
+|---|---|
+| `window_bg` | Window background. **Always made opaque**: any alpha is ignored |
+| `panel` | Secondary surfaces such as panels and the sidebar |
+| `hover` | Hover highlight |
+| `selected` | Selection highlight |
+| `line` | Dividers |
+| `line_strong` | Stronger dividers and borders |
+| `text` | Main text |
+| `text_muted` | Secondary text |
+| `text_dim` | Fainter text |
+| `text_faint` | Faintest text (placeholders, disabled) |
+| `accent` | Accent color (buttons, progress, selection marks) |
+| `danger` | Destructive actions and errors |
+| `overlay` | Floating surface background |
+| `scrim` | Dimming layer behind dialogs |
+
+### Component colors
+
+If you leave these out, they are derived from the base colors:
+
+| Field | Used for | Default |
+|---|---|---|
+| `accent_text` | Text on the accent color | `window_bg` |
+| `titlebar_bg` | Title bar background | `window_bg` |
+| `dock_bg` | Dock background (may be translucent) | `window_bg` |
+| `sidebar_bg` | Sidebar background | `panel` |
+| `card_bg` | Card background | `window_bg` |
+| `timeline_track` | Timeline track | `line` |
+| `timeline_buffer` | Buffered part | `line_strong` |
+| `timeline_fill` | Played part | `accent` |
+| `timeline_ab` | A-B loop range | `text` |
+| `timeline_marker` | Chapter and other markers | `accent` |
+
+The defaults use the base colors **after your overrides are applied**. For example, if you only set `accent`, the played part of the timeline changes too.
+
+The host no longer adjusts text contrast for you (it only makes `window_bg` opaque), so legible text is up to the theme author. Aim for a contrast of at least 4.5:1 between body text and its background.
+
+## Sizes
+
+Sizes are in logical pixels. Values out of range are clamped into it.
+
+| Field | Default | Effective range | Meaning |
+|---|---|---|---|
+| `titlebar_height` | 36 | 20–96 | Title bar height |
+| `dock_height` | 36 | 28–120 | Dock height |
+| `row_height` | 28 | 18–72 | List row height |
+| `corner_radius` | 0 | 0–32 | Large corner radius |
+| `corner_radius_md` | `corner_radius` × 0.65 | 0–32 | Medium corner radius |
+| `corner_radius_sm` | `corner_radius` × 0.40 | 0–32 | Small corner radius |
+| `density` | `standard` | `compact` / `standard` / `comfortable` | Control density; heights are multiplied by 0.90 / 1.0 / 1.12 |
+
+A number you write must be finite and between 0 and 512, or the theme fails validation. The height on screen is also multiplied by the user's UI scale setting (85%–135%), and is always at least tall enough for the text.
+
+## Chrome styles
+
+`preferred_chrome_style` suggests a chrome style:
+
+| Value | Name in settings | Title bar | Dock |
+|---|---|---|---|
+| `standard` | Standard | Always shown | Always shown |
+| `dual_row` | Dual Row | Always shown | Always shown (two-row layout) |
+| `floating` | Floating | Appears on hover | Floating, hides automatically |
+| `minimal` | Minimal | Hidden | Appears when the pointer moves to the bottom of the video |
+
+`floating` and `minimal` also let you drag the video to move the window. `minimal` also hides the layout dividers, and the entries from the title bar move to the bottom of the sidebar.
+
+This is only a suggestion. **It only takes effect when the user's Chrome Style setting is Auto.** If the user picks a style themselves, their choice wins.
+
+## Shell layout
+
+`shell` adjusts the layout item by item on top of the suggested style. It also only takes effect when Chrome Style is Auto:
+
+```json
+"theme": {
+  "preferred_chrome_style": "floating",
+  "shell": {
+    "dock": "bottom_hover",
+    "hide_dividers": true,
+    "dock_margin": 12
+  }
+}
+```
+
+| Field | Value | Meaning |
+|---|---|---|
+| `titlebar` | `docked` / `overlay_hover` / `hidden` | Title bar: always shown / appears on hover / hidden |
+| `dock` | `docked` / `floating_auto_hide` / `bottom_hover` / `hidden` | Dock: always shown / floating and auto-hiding / appears at the bottom on hover / hidden |
+| `hide_dividers` | boolean | Hide layout dividers |
+| `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | Where entries such as Settings go in the sidebar. `auto` puts them at the bottom of the sidebar when the title bar is hidden, and nowhere otherwise |
+| `viewport_drag_window` | boolean | Whether dragging the video moves the window |
+| `sidebar_width` | number | Suggested sidebar width, clamped to 160–640. Only applies to the current run, and a width the user set by dragging wins |
+| `floating_dock_max_width` | number | Maximum width of the floating dock. `0` means full width; other values are clamped to 420–1600 |
+| `dock_margin` | number | Space around a floating or hover dock, clamped to 0–48 |
+
+The ranges checked when validating are `sidebar_width` 0–1024, `floating_dock_max_width` 0–4096 and `dock_margin` 0–128. A value outside them makes the theme fail validation.
+
+Known issue: `hide_dividers` doesn't hide the vertical lines between button groups in the dock yet ([Alpenl/iris#154](https://github.com/Alpenl/iris/issues/154)).
+
+## Icons
+
+`icons` replaces host icons with static SVG. The key is the icon name and the value is the SVG text:
+
+```json
+"icons": {
+  "play": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><path d=\"M4 2l10 6-10 6z\" fill=\"currentColor\"/></svg>"
+}
+```
+
+Host icon names you can replace:
+
+`play` `pause` `prev` `next` `star` `star-fill` `fullscreen` `fullscreen-exit` `panel-left` `panel-right` `subtitles` `audio` `volume` `volume-mute` `video` `photo` `fit` `plus` `minus` `settings` `folder-open` `refresh` `repeat` `rotate` `close` `minimize` `maximize` `restore` `check` `pin` `search` `sort` `camera` `info` `more` `folder` `arrow-up` `filmstrip` `music` `flip-h` `aspect` `puzzle` `command` `globe` `layers` `sliders` `bookmark` `link` `menu`
+
+Any other valid ID as a key defines a new custom icon, which the plugin's buttons and other controls can refer to by name.
+
+SVG limits:
+
+- at most 128 icons, each at most 16 KiB;
+- must start with `<svg` and end with `</svg>`, with 2–128 tags in total;
+- only these tags: `svg` `g` `path` `circle` `ellipse` `rect` `line` `polyline` `polygon`;
+- no `on*` event attributes, and no `href`, `style`, `filter`, `clip-path`, `mask` or `src` attributes;
+- none of `<!`, `<?`, `javascript:`, `vbscript:`, `data:`, `url(`, `@import` or `xlink:href`.
+
+If any icon breaks these rules, the whole theme fails validation.
+
+## Full example
+
+```json
+"theme": {
+  "name": "Midnight",
+  "mode": "dark",
+  "window_bg": "#0F1420",
+  "panel": "#161D2E",
+  "hover": "#1D2638",
+  "selected": "#243049",
+  "line": "#222B3D",
+  "line_strong": "#2E3950",
+  "text": "#E6EAF2",
+  "text_muted": "#B4BCCB",
+  "text_dim": "#8C95A8",
+  "text_faint": "#5F687B",
+  "accent": "#7AA2F7",
+  "danger": "#F7768E",
+  "dock_bg": "#141B2BEB",
+  "timeline_ab": "#E0AF68",
+  "corner_radius": 6,
+  "dock_height": 34,
+  "density": "compact",
+  "mono_font": "IBM Plex Mono",
+  "preferred_chrome_style": "minimal",
+  "shell": { "sidebar_entries": "bottom" }
+}
+```
+
+For real, working examples, see [Alpenl/iris-plugin-slate](https://github.com/Alpenl/iris-plugin-slate) and [`examples/plugins`](https://github.com/Alpenl/iris/tree/main/examples/plugins) in the iris repository.

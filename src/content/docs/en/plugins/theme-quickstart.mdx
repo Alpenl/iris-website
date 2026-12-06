@@ -1,0 +1,93 @@
+---
+title: "Quick start: theme"
+description: Make an Iris theme from a single plugin.json with no code, then package and install it.
+---
+
+import VersionNote from '../../../../components/VersionNote.astro';
+import { Steps } from '@astrojs/starlight/components';
+
+<VersionNote />
+
+A theme-only plugin is just a `plugin.json` with no Wasm code. This page builds a dark theme from scratch, packages it as an `.irisplugin`, and installs it in Iris.
+
+## What you need
+
+- An Iris build that supports these features. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- A text editor.
+- One of two ways to package: Python 3.11 or later (to use `iris-plugin.py` from the iris repository), or the `zip` command that comes with your OS.
+
+## Steps
+
+<Steps>
+
+1. Create a directory and add a `plugin.json` to it:
+
+   ```json title="plugin.json"
+   {
+     "id": "yourname.midnight",
+     "name": "Midnight",
+     "version": "0.1.0",
+     "protocol": 2,
+     "abi": 2,
+     "author": "Your Name",
+     "description": "A deep blue Iris theme.",
+     "entry": null,
+     "permissions": ["ui_theme"],
+     "theme": {
+       "name": "Midnight",
+       "mode": "dark",
+       "window_bg": "#0F1420",
+       "panel": "#161D2E",
+       "accent": "#7AA2F7",
+       "text": "#E6EAF2",
+       "dock_bg": "#141B2BEB",
+       "corner_radius": 8,
+       "preferred_chrome_style": "minimal"
+     }
+   }
+   ```
+
+   Notes:
+   - `id` must be unique. `yourname.themename` works well. It can't start with `iris.`, which is reserved for official plugins.
+   - `entry` is `null`, meaning there is no Wasm module.
+   - `permissions` must include `ui_theme`, or the theme won't show up in settings.
+   - Any `theme` field you leave out keeps the Iris default. See the [theme reference](/iris-website/en/reference/theme/) for every field.
+
+2. Package it.
+
+   **Option 1: `iris-plugin.py`.** It checks the manifest first, then writes a reproducible package and a `SHA256SUMS` file:
+
+   ```bash
+   git clone https://github.com/Alpenl/iris.git
+   python3 iris/scripts/iris-plugin.py pack ./midnight
+   ```
+
+   The package is written to `./midnight/dist/yourname.midnight-v0.1.0.irisplugin`.
+
+   **Option 2: zip it yourself.** A package is just a ZIP file with `plugin.json` at the root:
+
+   ```bash
+   cd midnight
+   zip -X ../yourname.midnight-v0.1.0.irisplugin plugin.json
+   ```
+
+   This doesn't check the manifest, so mistakes only show up when you install.
+
+3. Install it. In Iris, open Settings → Plugins → Discover. Under Manual Install, click Local Package…, choose the file you just made, and approve the review dialog.
+
+4. Use it. Open Settings → Appearance → Theme & Fonts and choose Midnight. If Chrome Style stays on Auto, you get the Minimal style the theme suggests: the title bar is hidden, the dock only appears when the pointer moves to the bottom of the video, and <kbd>Tab</kbd> opens the sidebar.
+
+</Steps>
+
+## Change and reinstall
+
+After editing `plugin.json`, raise `version` (for example to `0.1.1`), package again, and install again as in step 3.
+
+If the UI becomes unusable, press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd> (<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd> on Windows) to restore the default appearance.
+
+## Examples
+
+- [Alpenl/iris-plugin-slate](https://github.com/Alpenl/iris-plugin-slate): a complete theme-only repository with an automated release workflow.
+- [`examples/plugins`](https://github.com/Alpenl/iris/tree/main/examples/plugins) in the iris repository: four example themes, `daylight-studio`, `nordic-glass`, `pot-studio` and `cinema-ui`, including custom SVG icons.
+
+When you're ready to share it, see [Package and publish](/iris-website/en/plugins/publish/).

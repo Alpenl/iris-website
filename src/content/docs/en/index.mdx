@@ -1,0 +1,50 @@
+---
+title: Iris
+description: A cross-platform photo, video and audio player built on mpv, with sandboxed Wasm plugins.
+template: splash
+hero:
+  tagline: A photo, video and audio player built on mpv, for macOS and Windows. The UI is native, and plugins run in a Wasm sandbox.
+  actions:
+    - text: Download
+      link: https://github.com/Alpenl/iris/releases/latest
+      icon: external
+      variant: primary
+    - text: Install guide
+      link: /iris-website/en/guide/install/
+      icon: right-arrow
+      variant: secondary
+    - text: Build plugins
+      link: /iris-website/en/plugins/overview/
+      icon: puzzle
+      variant: minimal
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Early development">
+Iris is in early development, and releases may break compatibility. The installers are not signed or notarized, so your OS will block the first launch. The [install guide](/iris-website/en/guide/install/) explains how to open it.
+</Aside>
+
+<CardGrid>
+	<Card title="mpv playback" icon="rocket">
+		libmpv does the playback: hardware decoding (VideoToolbox on macOS, D3D11VA on Windows), chapters, A-B loop, 0.25×–4× speed, subtitle styling and network streams.
+	</Card>
+	<Card title="Native UI" icon="laptop">
+		The UI is written in Rust with GPUI, not a web view. It has a Chinese and English UI, custom keyboard shortcuts and mouse gestures, and workspace presets.
+	</Card>
+	<Card title="Photos" icon="seti:image">
+		Wide-gamut photos with embedded ICC profiles, EXIF and HEIC orientation. Zoom at the cursor, pan, and run slideshows. Remote photos are read in ranges as needed.
+	</Card>
+	<Card title="Sandboxed plugins" icon="puzzle">
+		Plugins are WebAssembly modules that run in a Wasmtime sandbox and can only do what the user allows. They can add data sources, sidebar panels, viewport overlays and themes.
+	</Card>
+</CardGrid>
+
+## What plugins can do
+
+- **Themes**: change colors, corner radius, bar heights, fonts and icons, or suggest a chrome style such as Minimal, which hides the title bar. A theme needs no code: one `plugin.json` is enough.
+- **Data sources**: connect cloud drives, NAS shares or video sites, browse and search them in the sidebar, and let the host fetch the stream under the plugin's network grant.
+- **UI extensions**: put controls in the sidebar, dialogs, the status area, the toolbar and viewport overlays.
+- **Install and update**: users type a GitHub repository into Settings → Plugins. Iris checks the SHA-256 digest, shows a permission review, and checks for updates in the background.
+
+Start with the [plugin overview](/iris-website/en/plugins/overview/).
