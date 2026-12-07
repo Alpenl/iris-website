@@ -1,7 +1,7 @@
 // The Iris commit these plugin docs were checked against.
 // Update it together with the docs whenever the plugin API is re-verified.
 export const IRIS_PIN = {
-	commit: 'd4e9ba43b81b1a32651a7579981fadd134a94554',
+	commit: '5a3bb1d0b36bf14482615d10eb245a1d462418e3',
 	// The first Iris release that contains this commit, or null while unreleased.
 	release: 'v0.0.16' as string | null,
 	// The latest published Iris release (it does not contain `commit` while `release` is null).
