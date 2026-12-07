@@ -55,7 +55,7 @@ export default defineConfig({
 				'@fontsource/noto-serif-sc/500.css',
 				'./src/styles/theme.css',
 			],
-			components: { Hero: './src/components/Landing.astro' },
+			components: { Hero: './src/components/Landing.astro', SiteTitle: './src/components/SiteTitle.astro' },
 			expressiveCode: {
 				themes: ['vitesse-dark', 'vitesse-light'],
 				styleOverrides: {

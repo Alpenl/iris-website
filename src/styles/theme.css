@@ -49,6 +49,24 @@
 	--iris-btn-bg: #f3f0e8;
 	--iris-btn-text: #131211;
 	--iris-shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+	--iris-btn-surface: rgb(255 255 255 / 0.03);
+	--iris-btn-border: #3a3833;
+	--iris-kbd-bg: rgb(255 255 255 / 0.04);
+	--iris-kbd-border: #3a3833;
+	--iris-tint-border: rgb(255 122 69 / 0.3);
+	--iris-tint-bg: rgb(255 122 69 / 0.09);
+	--iris-tint-bg-hover: rgb(255 122 69 / 0.15);
+	--iris-tint-text: #ffa27c;
+	--iris-tint2-border: rgb(125 190 200 / 0.3);
+	--iris-tint2-bg: rgb(125 190 200 / 0.08);
+	--iris-tint2-bg-hover: rgb(125 190 200 / 0.14);
+	--iris-tint2-text: #9fd0d8;
+	--iris-card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+	--iris-stage: #171614;
+	--iris-glow: rgb(255 122 69 / 0.07);
+	--iris-num: #9fd0d8;
+	--iris-kw: #d7a6e8;
+	--iris-hatch: rgb(255 255 255 / 0.035);
 }
 
 :root[data-theme='light'] {
@@ -85,6 +103,24 @@
 	--iris-btn-bg: #17150f;
 	--iris-btn-text: #f7f7f2;
 	--iris-shadow: 0 1px 0 rgb(255 255 255 / 0.6), 0 24px 48px -28px rgb(60 40 20 / 0.35);
+	--iris-btn-surface: rgb(255 255 255 / 0.55);
+	--iris-btn-border: #d4d0c5;
+	--iris-kbd-bg: rgb(23 21 15 / 0.04);
+	--iris-kbd-border: #dad6cb;
+	--iris-tint-border: rgb(217 74 18 / 0.25);
+	--iris-tint-bg: rgb(217 74 18 / 0.07);
+	--iris-tint-bg-hover: rgb(217 74 18 / 0.12);
+	--iris-tint-text: #b23c0c;
+	--iris-tint2-border: rgb(20 110 125 / 0.25);
+	--iris-tint2-bg: rgb(20 110 125 / 0.06);
+	--iris-tint2-bg-hover: rgb(20 110 125 / 0.11);
+	--iris-tint2-text: #145f6b;
+	--iris-card-shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 12px 32px -18px rgb(60 40 20 / 0.25);
+	--iris-stage: #f1efe8;
+	--iris-glow: rgb(217 74 18 / 0.06);
+	--iris-num: #146f7d;
+	--iris-kw: #8a3fa8;
+	--iris-hatch: rgb(23 21 15 / 0.05);
 }
 
 ::selection {
@@ -92,7 +128,13 @@
 	color: var(--sl-color-white);
 }
 
+/* Chinese body text: a system sans keeps Latin words from looking like code */
+:root[lang='zh-CN'] {
+	--sl-font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
 body {
+	overflow-x: clip;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
@@ -101,7 +143,22 @@ body {
 /* ---------- Header ---------- */
 
 .header {
+	height: 3.5625rem;
 	border-bottom-color: var(--iris-rule) !important;
+}
+
+:root {
+	--sl-nav-height: 3.5625rem;
+}
+
+starlight-theme-select select,
+starlight-lang-select select {
+	font-size: 0.8125rem;
+}
+
+starlight-theme-select label,
+starlight-lang-select label {
+	border-radius: 4px;
 }
 
 .site-title {
@@ -410,9 +467,22 @@ footer .meta {
 /* ---------- Home page ---------- */
 
 .sl-container:has(.iris-landing) {
-	max-width: 76rem;
+	max-width: none;
 }
 
 .content-panel:has(.iris-landing) {
-	padding-top: 0;
+	padding: 0;
+}
+
+/* Hatching outside the page column, as on zed.dev */
+.main-frame:has(.iris-landing) {
+	background: repeating-linear-gradient(-45deg, var(--iris-hatch) 0 1px, transparent 1px 7px);
+}
+
+.main-frame:has(.iris-landing) footer:not(.foot) {
+	display: none;
+}
+
+starlight-lang-select select {
+	width: 7.5rem !important;
 }

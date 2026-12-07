@@ -1,0 +1,78 @@
+---
+// Site title plus a few top-level links, shown in the header on wide screens.
+import Default from '@astrojs/starlight/components/SiteTitle.astro';
+
+const en = Astro.currentLocale === 'en';
+const base = import.meta.env.BASE_URL + (en ? 'en/' : '');
+const path = Astro.url.pathname;
+const links = [
+	{ label: en ? 'Docs' : '文档', href: `${base}guide/install/`, match: /\/guide\// },
+	{ label: en ? 'Plugins' : '插件开发', href: `${base}plugins/overview/`, match: /\/(plugins|reference)\// },
+	{ label: en ? 'Releases' : '下载', href: 'https://github.com/Alpenl/iris/releases/latest', external: true },
+];
+---
+
+<div class="title-nav">
+	<Default />
+	<nav aria-label={en ? 'Main' : '主导航'}>
+		{
+			links.map((l) => (
+				<a href={l.href} aria-current={l.match?.test(path) ? 'true' : undefined}>
+					{l.label}
+					{l.external && <span aria-hidden="true">↗</span>}
+				</a>
+			))
+		}
+	</nav>
+</div>
+
+<style>
+	.title-nav {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		min-width: 0;
+	}
+
+	nav {
+		display: none;
+		align-items: center;
+		gap: 0.125rem;
+	}
+
+	@media (min-width: 64rem) {
+		nav {
+			display: flex;
+		}
+	}
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		height: 2rem;
+		padding: 0 0.6rem;
+		border: 1px solid transparent;
+		border-radius: 4px;
+		font-size: 0.875rem;
+		letter-spacing: -0.01em;
+		color: var(--sl-color-gray-1);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	a:hover {
+		border-color: var(--iris-rule);
+		background: var(--iris-panel);
+		color: var(--iris-heading);
+	}
+
+	a[aria-current='true'] {
+		color: var(--sl-color-text-accent);
+	}
+
+	a span {
+		font-size: 0.75em;
+		opacity: 0.6;
+	}
+</style>

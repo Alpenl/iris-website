@@ -1,13 +1,23 @@
 ---
 // Replaces Starlight's Hero. Pages with `hero:` in frontmatter (only the two
-// home pages) render this full landing page instead of the stock hero.
+// home pages) render this landing page instead of the stock hero.
 import { Image } from 'astro:assets';
-import { IRIS_PIN } from '../iris-pin';
 import logo from '../assets/logo.png';
 import heroZh from '../assets/shots/hero-zh-hans.png';
 import heroEn from '../assets/shots/hero-en.png';
 import themeZh from '../assets/shots/theme-zh-hans.png';
 import themeEn from '../assets/shots/theme-en.png';
+import reviewZh from '../assets/shots/review-zh-hans.png';
+import reviewEn from '../assets/shots/review-en.png';
+import iconVideo from '../icons/video.svg?raw';
+import iconRepeat from '../icons/repeat.svg?raw';
+import iconSubtitles from '../icons/subtitles.svg?raw';
+import iconGlobe from '../icons/globe.svg?raw';
+import iconPhoto from '../icons/photo.svg?raw';
+import iconFit from '../icons/fit.svg?raw';
+import iconCommand from '../icons/command.svg?raw';
+import iconSliders from '../icons/sliders.svg?raw';
+import iconPuzzle from '../icons/puzzle.svg?raw';
 
 const en = Astro.currentLocale === 'en';
 const base = import.meta.env.BASE_URL;
@@ -17,171 +27,213 @@ const repo = 'https://github.com/Alpenl/iris';
 
 const t = en
 	? {
-			eyebrow: 'Media player for macOS and Windows',
-			title: ['A quiet, fast', 'media player'],
-			lede: 'Iris plays photos, video and audio in one native window. Playback runs on mpv, the interface is written in Rust, and plugins run in a WebAssembly sandbox.',
-			download: 'Download',
-			docs: 'Read the docs',
-			meta: ['Free and open source', 'MIT or Apache-2.0', 'Early development'],
-			fig1: 'Playing a video, with the folder in the sidebar',
-			featuresKicker: 'What it does',
-			featuresTitle: 'One player for everything you open',
+			pill: ['macOS', 'Windows', 'Free and open source'],
+			title: 'A quiet, fast media player',
+			lede: 'Photos, video and audio in one native window. Playback runs on mpv, the interface is written in Rust, and plugins run in a WebAssembly sandbox.',
+			cards: [
+				{ name: 'Iris', tag: 'Player', line: 'Photos, video and audio, one window.', btn: 'Download', key: 'd', href: download, alt: 'Iris playing a video, with the folder in the sidebar' },
+				{ name: 'Plugins', tag: 'Protocol 2', line: 'Themes and sandboxed Wasm plugins.', btn: 'Plugin docs', key: 'p', href: docs('plugins/overview/'), alt: 'Iris with the Daylight Studio example theme' },
+			],
+			player: {
+				kicker: 'Player',
+				title: 'One player for everything you open',
+				sub: 'Built on libmpv, with a native interface that stays out of the way.',
+				btn: 'Install guide',
+			},
 			features: [
-				{
-					n: '01',
-					title: 'mpv playback',
-					body: 'Hardware decoding (VideoToolbox on macOS, D3D11VA on Windows), chapters, A-B loop, 0.25×–4× speed, subtitle styling and network streams.',
-				},
-				{
-					n: '02',
-					title: 'Native interface',
-					body: 'Written in Rust with GPUI, not a web page in a window. Chinese and English UI, custom shortcuts and mouse gestures, workspace presets.',
-				},
-				{
-					n: '03',
-					title: 'Photos',
-					body: 'Wide-gamut photos, embedded ICC profiles, EXIF and HEIC orientation. Zoom at the pointer, pan, and run slideshows. Remote photos are read in ranges.',
-				},
-				{
-					n: '04',
-					title: 'Sandboxed plugins',
-					body: 'Plugins are WebAssembly modules in a Wasmtime sandbox. They can only do what you approved: add sources, sidebar panels, overlays and themes.',
-				},
+				[iconVideo, 'Hardware decoding', 'VideoToolbox on macOS, D3D11VA on Windows.'],
+				[iconRepeat, 'Chapters and A-B loop', 'Jump between chapters, loop any section.'],
+				[iconSubtitles, 'Speed and subtitles', '0.25×–4× playback and subtitle styling.'],
+				[iconGlobe, 'Network streams', 'Play URLs; remote photos are read in ranges.'],
+				[iconPhoto, 'Wide-gamut photos', 'Embedded ICC, EXIF and HEIC orientation.'],
+				[iconFit, 'Zoom and slideshow', 'Zoom at the pointer, pan, run slideshows.'],
+				[iconCommand, 'Command palette', '⌘P or Ctrl+P runs any command, plugin commands too.'],
+				[iconSliders, 'Shortcuts and gestures', 'Custom key bindings, mouse gestures, workspace presets.'],
 			],
-			themeKicker: 'Themes',
-			themeTitle: 'A theme is one file',
-			themeBody: 'Colors, corner radius, bar heights, fonts and icons all live in plugin.json. No code and no build step: zip it and install it.',
-			themeLink: 'Theme quick start',
-			fig2: 'The Daylight Studio example theme',
-			pluginsKicker: 'Plugins',
-			pluginsTitle: 'Extend Iris without trusting it blindly',
-			plugins: [
-				['Sources', 'Connect cloud drives, a NAS or video sites. Browse and search in the sidebar; Iris fetches streams within the plugin’s network grant.'],
-				['Interface', 'Put controls in the sidebar, dialogs, the dock status area, the toolbar and overlays on the picture.'],
-				['Install and update', 'Paste a GitHub repository in Settings → Plugins. Iris checks the SHA-256 digest, shows the permissions for review, then checks for updates.'],
-			],
-			pluginsLink: 'Plugin development overview',
-			rustLink: 'Rust plugin quick start',
-			ctaTitle: 'Get Iris',
-			ctaBody: `Iris ${IRIS_PIN.latestRelease} for macOS (Apple silicon and Intel) and Windows. The packages are not signed yet, so your system will warn you the first time.`,
-			install: 'Installation guide',
+			plugins: {
+				kicker: 'Plugins',
+				title: 'Extend Iris without trusting it blindly',
+				sub: 'Plugins can only do what you approved when you installed them.',
+				more: 'Learn more',
+				items: [
+					{ title: 'A theme is one file', body: 'Colors, corner radius, bar heights, fonts and icons live in plugin.json. No code, no build step: zip it and install it.', link: docs('plugins/theme-quickstart/'), panel: 'theme' },
+					{ title: 'Rust plugins in a sandbox', body: 'Add data sources, sidebar panels, dock badges and overlays. Plugins are Wasm modules; the host sends events and runs the commands they return.', link: docs('plugins/rust-quickstart/'), panel: 'rust' },
+					{ title: 'Review before install', body: 'Paste a GitHub repository in Settings → Plugins. Iris shows the package digest and every permission before anything runs, then checks for updates.', link: docs('guide/plugins/'), panel: 'review' },
+				],
+				reviewAlt: 'The install review dialog, with the package digest and the permissions',
+				overview: 'Overview',
+				reference: 'Reference',
+			},
+			cta: {
+				title: 'Get Iris',
+				body: 'For macOS (Apple silicon and Intel) and Windows. The packages are not signed yet, so your system will warn you the first time you open Iris.',
+				download: 'Download',
+				install: 'Installation guide',
+			},
+			foot: { docs: 'Docs', plugins: 'Plugin development', source: 'Site source' },
+			excerpt: 'excerpt',
 		}
 	: {
-			eyebrow: 'macOS 与 Windows 上的媒体播放器',
-			title: ['安静、利落的', '媒体播放器'],
-			lede: 'Iris 在一个原生窗口里看照片、看视频、听音频。播放交给 mpv，界面用 Rust 写成，插件运行在 WebAssembly 沙箱里。',
-			download: '下载',
-			docs: '阅读文档',
-			meta: ['免费开源', 'MIT 或 Apache-2.0', '早期开发阶段'],
-			fig1: '播放视频，侧栏浏览当前文件夹',
-			featuresKicker: '功能',
-			featuresTitle: '打开什么，都用它看',
+			pill: ['macOS', 'Windows', '免费开源'],
+			title: '安静、利落的媒体播放器',
+			lede: '照片、视频、音频，一个原生窗口全部搞定。播放交给 mpv，界面用 Rust 写成，插件运行在 WebAssembly 沙箱里。',
+			cards: [
+				{ name: 'Iris', tag: '播放器', line: '照片、视频、音频，一个窗口。', btn: '下载', key: 'd', href: download, alt: 'Iris 播放视频，侧栏浏览当前文件夹' },
+				{ name: '插件', tag: 'Protocol 2', line: '主题与 Wasm 沙箱插件。', btn: '插件文档', key: 'p', href: docs('plugins/overview/'), alt: 'Iris 使用示例主题「晴日工作室」' },
+			],
+			player: {
+				kicker: '播放器',
+				title: '打开什么，都用它看',
+				sub: '基于 libmpv，界面原生、轻快，不打扰画面。',
+				btn: '安装说明',
+			},
 			features: [
-				{
-					n: '01',
-					title: 'mpv 播放',
-					body: '硬件解码（macOS 用 VideoToolbox，Windows 用 D3D11VA）、章节、A-B 循环、0.25×–4× 变速、字幕样式和网络流。',
-				},
-				{
-					n: '02',
-					title: '原生界面',
-					body: '界面用 Rust 和 GPUI 编写，不是网页套壳。支持中英文界面、自定义快捷键和鼠标手势，以及工作区预设。',
-				},
-				{
-					n: '03',
-					title: '照片',
-					body: '支持广色域照片、内嵌 ICC、EXIF 和 HEIC 方向，可以按光标缩放、平移和幻灯片播放。远程照片按需分段读取。',
-				},
-				{
-					n: '04',
-					title: '沙箱插件',
-					body: '插件是 WebAssembly 模块，运行在 Wasmtime 沙箱里，只能做你批准的事：添加数据源、侧栏面板、画面叠层和主题。',
-				},
+				[iconVideo, '硬件解码', 'macOS 用 VideoToolbox，Windows 用 D3D11VA。'],
+				[iconRepeat, '章节与 A-B 循环', '在章节间跳转，循环播放任意片段。'],
+				[iconSubtitles, '变速与字幕', '0.25×–4× 变速，自定义字幕样式。'],
+				[iconGlobe, '网络流', '直接播放链接，远程照片按需分段读取。'],
+				[iconPhoto, '广色域照片', '支持内嵌 ICC、EXIF 与 HEIC 方向。'],
+				[iconFit, '缩放与幻灯片', '按光标缩放、平移，幻灯片播放。'],
+				[iconCommand, '命令面板', '⌘P 或 Ctrl+P 执行任意命令，包括插件命令。'],
+				[iconSliders, '快捷键与手势', '自定义快捷键、鼠标手势和工作区预设。'],
 			],
-			themeKicker: '主题',
-			themeTitle: '一个文件就是一个主题',
-			themeBody: '配色、圆角、栏高、字体和图标都写在 plugin.json 里。不写代码、不用编译，压缩成安装包就能装。',
-			themeLink: '主题快速开始',
-			fig2: '示例主题「晴日工作室」',
-			pluginsKicker: '插件',
-			pluginsTitle: '能扩展，也有边界',
-			plugins: [
-				['数据源', '接入网盘、NAS 或视频网站，在侧栏浏览和搜索。播放时由 Iris 在插件获批的网络范围内拉流。'],
-				['界面扩展', '在侧栏、弹窗、底栏状态区、工具栏和画面叠层里放控件。'],
-				['安装与更新', '在「设置 → 插件」里输入 GitHub 仓库即可安装。Iris 校验 SHA-256 摘要、弹出权限审核，之后在后台检查更新。'],
-			],
-			pluginsLink: '插件开发概览',
-			rustLink: 'Rust 插件快速开始',
-			ctaTitle: '下载 Iris',
-			ctaBody: `Iris ${IRIS_PIN.latestRelease}，支持 macOS（Apple 芯片与 Intel）和 Windows。安装包还没有签名，首次打开时系统会拦截。`,
-			install: '安装说明',
+			plugins: {
+				kicker: '插件',
+				title: '能扩展，也有边界',
+				sub: '插件只能做安装时你批准过的事。',
+				more: '了解更多',
+				items: [
+					{ title: '一个文件就是一个主题', body: '配色、圆角、栏高、字体和图标都写在 plugin.json 里。不写代码、不用编译，压缩成安装包就能装。', link: docs('plugins/theme-quickstart/'), panel: 'theme' },
+					{ title: '沙箱里的 Rust 插件', body: '添加数据源、侧栏面板、底栏徽标和画面叠层。插件是 Wasm 模块，宿主发来事件，插件返回命令由宿主执行。', link: docs('plugins/rust-quickstart/'), panel: 'rust' },
+					{ title: '安装前先审核', body: '在「设置 → 插件」里输入 GitHub 仓库即可安装。Iris 先展示安装包摘要和全部权限，批准后才运行，之后在后台检查更新。', link: docs('guide/plugins/'), panel: 'review' },
+				],
+				reviewAlt: '安装审核框，列出安装包摘要和权限',
+				overview: '概览',
+				reference: '参考',
+			},
+			cta: {
+				title: '下载 Iris',
+				body: '支持 macOS（Apple 芯片与 Intel）和 Windows。安装包还没有签名，首次打开时系统会拦截，按安装说明放行即可。',
+				download: '下载',
+				install: '安装说明',
+			},
+			foot: { docs: '文档', plugins: '插件开发', source: '网站源码' },
+			excerpt: '节选',
 		};
 
-const heroShot = en ? heroEn : heroZh;
-const themeShot = en ? themeEn : themeZh;
+const shots = en ? [heroEn, themeEn] : [heroZh, themeZh];
+const review = en ? reviewEn : reviewZh;
+const marks = '<i class="mark l"></i><i class="mark r"></i>';
 ---
 
 <div class="iris-landing not-content">
-	<section class="frame hero">
-		<span class="cross tl"></span><span class="cross tr"></span>
-		<div class="hero-inner">
-			<Image src={logo} alt="" class="hero-mark" width={56} />
-			<p class="eyebrow">{t.eyebrow}</p>
-			<h1 id="_top" class="display">
-				<em>{t.title[0]}</em><br />{t.title[1]}
-			</h1>
-			<p class="lede">{t.lede}</p>
-			<div class="actions">
-				<a class="btn primary" href={download} data-key="d">
-					{t.download}<kbd class="iris-kbd">D</kbd>
-				</a>
-				<a class="btn" href={docs('guide/install/')} data-key="i">
-					{t.docs}<kbd class="iris-kbd">I</kbd>
-				</a>
-			</div>
-			<ul class="meta">
-				{t.meta.map((m) => <li>{m}</li>)}
-			</ul>
-		</div>
+	<section class="sec hero">
+		<p class="pill">
+			{t.pill.map((p, i) => <>{i > 0 && <span class="sep" aria-hidden="true">·</span>}<span>{p}</span></>)}
+		</p>
+		<h1 id="_top" class="display">{t.title}</h1>
+		<p class="lede">{t.lede}</p>
+		<Fragment set:html={marks} />
 	</section>
 
-	<section class="frame shot-frame">
-		<figure class="shot">
-			<div class="window">
-				<Image src={heroShot} alt={t.fig1} widths={[960, 1600, 2400]} sizes="(max-width: 76rem) 100vw, 66rem" quality={85} loading="eager" />
-			</div>
-			<figcaption><span class="fig">{en ? 'Fig. 1' : '图 1'}</span>{t.fig1}</figcaption>
-		</figure>
-		<span class="cross bl"></span><span class="cross br"></span>
+	<section class="sec cards">
+		{
+			t.cards.map((c, i) => (
+				<article class="card">
+					<a class="card-shot" href={c.href} tabindex="-1">
+						<Image src={shots[i]} alt={c.alt} widths={[720, 1080, 1440]} sizes="(max-width: 56rem) 100vw, 34rem" quality={88} loading="eager" />
+					</a>
+					<div class="card-foot">
+						<span class="card-icon">
+							{i === 0 ? <Image src={logo} alt="" width={64} /> : <Fragment set:html={iconPuzzle} />}
+						</span>
+						<div class="card-meta">
+							<p class="card-name">
+								<span>{c.name}</span>
+								<span class="dash" aria-hidden="true" />
+								<em>{c.tag}</em>
+							</p>
+							<p class="card-line">{c.line}</p>
+						</div>
+						<a class:list={['btn', 'tint', i === 1 && 'tint-alt']} href={c.href} data-key={c.key}>
+							{c.btn}
+							<kbd>{c.key.toUpperCase()}</kbd>
+						</a>
+					</div>
+				</article>
+			))
+		}
+		<Fragment set:html={marks} />
 	</section>
 
-	<section class="frame">
-		<header class="section-head">
-			<p class="kicker">{t.featuresKicker}</p>
-			<h2>{t.featuresTitle}</h2>
+	<section class="sec">
+		<header class="sec-head">
+			<div>
+				<p class="kicker"><Fragment set:html={iconVideo} />{t.player.kicker}</p>
+				<h2>{t.player.title}</h2>
+				<p class="sub">{t.player.sub}</p>
+			</div>
+			<div class="head-actions">
+				<a class="btn" href={docs('guide/install/')} data-key="i">{t.player.btn}<kbd>I</kbd></a>
+			</div>
 		</header>
-		<div class="features">
+		<div class="grid">
 			{
-				t.features.map((f) => (
-					<article class="feature">
-						<span class="num">{f.n}</span>
-						<h3>{f.title}</h3>
-						<p>{f.body}</p>
-					</article>
+				t.features.map(([icon, title, body]) => (
+					<div class="cell">
+						<h3>
+							<Fragment set:html={icon} />
+							{title}
+						</h3>
+						<p>{body}</p>
+					</div>
 				))
 			}
 		</div>
+		<Fragment set:html={marks} />
 	</section>
 
-	<section class="frame split">
-		<div class="split-text">
-			<p class="kicker">{t.themeKicker}</p>
-			<h2>{t.themeTitle}</h2>
-			<p>{t.themeBody}</p>
-			<div class="code">
-				<div class="code-bar"><span>plugin.json</span><span class="dim">{en ? 'excerpt' : '节选'}</span></div>
-				<pre><code><span class="p">{'{'}</span>
+	<section class="sec">
+		<header class="sec-head">
+			<div>
+				<p class="kicker"><Fragment set:html={iconPuzzle} />{t.plugins.kicker}</p>
+				<h2>{t.plugins.title}</h2>
+				<p class="sub">{t.plugins.sub}</p>
+			</div>
+			<div class="head-actions">
+				<a class="btn" href={docs('plugins/overview/')}>{t.plugins.overview}</a>
+				<a class="btn" href={docs('reference/manifest/')}>{t.plugins.reference}</a>
+			</div>
+		</header>
+		<div class="split">
+			<div class="acc">
+				{
+					t.plugins.items.map((item, i) => (
+						<details open={i === 0} data-panel={item.panel}>
+							<summary>
+								<span>{item.title}</span>
+								<span class="plus" aria-hidden="true" />
+							</summary>
+							<div class="acc-body">
+								<p>{item.body}</p>
+								<a class="more" href={item.link}>
+									{t.plugins.more} <span aria-hidden="true">›</span>
+								</a>
+							</div>
+						</details>
+					))
+				}
+			</div>
+			<div class="stage">
+				<div class="panel" data-panel="theme">
+					<div class="code">
+						<div class="code-bar">
+							<span class="file">plugin.json</span>
+							<span class="dim">{t.excerpt}</span>
+						</div>
+						<pre><code><span class="p">{'{'}</span>
   <span class="k">"id"</span>: <span class="s">"example.daylight-studio"</span>,
+  <span class="k">"entry"</span>: <span class="n">null</span>,
   <span class="k">"permissions"</span>: [<span class="s">"ui_theme"</span>],
   <span class="k">"theme"</span>: <span class="p">{'{'}</span>
     <span class="k">"mode"</span>: <span class="s">"light"</span>,
@@ -191,62 +243,56 @@ const themeShot = en ? themeEn : themeZh;
     <span class="k">"preferred_chrome_style"</span>: <span class="s">"standard"</span>
   <span class="p">{'}'}</span>
 <span class="p">{'}'}</span></code></pre>
+					</div>
+				</div>
+				<div class="panel" data-panel="rust" hidden>
+					<div class="code">
+						<div class="code-bar">
+							<span class="file">src/lib.rs</span>
+							<span class="dim">{t.excerpt}</span>
+						</div>
+						<pre><code><span class="k">HostEvent</span>::<span class="k">Command</span> {'{'} id, .. {'}'} <span class="p">|</span> <span class="k">HostEvent</span>::<span class="k">Action</span> {'{'} id, .. {'}'}
+    <span class="kw">if</span> id == <span class="s">"ping"</span> =&gt; {'{'}
+    state.clicks = state.clicks.saturating_add(<span class="n">1</span>);
+    <span class="kw">vec!</span>[render_badge(state.clicks), toast(<span class="c">/* ... */</span>)]
+{'}'}
+_ =&gt; <span class="k">Vec</span>::new(),</code></pre>
+					</div>
+				</div>
+				<div class="panel" data-panel="review" hidden>
+					<div class="review">
+						<Image src={review} alt={t.plugins.reviewAlt} widths={[680, 1360]} sizes="(max-width: 56rem) 100vw, 36rem" quality={88} />
+					</div>
+				</div>
 			</div>
-			<a class="arrow-link" href={docs('plugins/theme-quickstart/')}>{t.themeLink} →</a>
 		</div>
-		<figure class="shot small">
-			<div class="window">
-				<Image src={themeShot} alt={t.fig2} widths={[800, 1280, 1600]} sizes="(max-width: 60rem) 100vw, 36rem" quality={85} />
-			</div>
-			<figcaption><span class="fig">{en ? 'Fig. 2' : '图 2'}</span>{t.fig2}</figcaption>
-		</figure>
+		<Fragment set:html={marks} />
 	</section>
 
-	<section class="frame">
-		<header class="section-head">
-			<p class="kicker">{t.pluginsKicker}</p>
-			<h2>{t.pluginsTitle}</h2>
-		</header>
-		<ol class="rows">
-			{
-				t.plugins.map(([title, body]) => (
-					<li>
-						<h3>{title}</h3>
-						<p>{body}</p>
-					</li>
-				))
-			}
-		</ol>
-		<div class="links">
-			<a class="arrow-link" href={docs('plugins/overview/')}>{t.pluginsLink} →</a>
-			<a class="arrow-link" href={docs('plugins/rust-quickstart/')}>{t.rustLink} →</a>
+	<section class="sec cta">
+		<h2>{t.cta.title}</h2>
+		<p class="sub">{t.cta.body}</p>
+		<div class="cta-actions">
+			<a class="btn tint" href={download}>{t.cta.download}<span class="ext" aria-hidden="true">↗</span></a>
+			<a class="btn" href={docs('guide/install/')}>{t.cta.install}</a>
+			<a class="btn" href={repo}>GitHub<span class="ext" aria-hidden="true">↗</span></a>
 		</div>
+		<Fragment set:html={marks} />
 	</section>
 
-	<section class="frame cta">
-		<span class="cross bl"></span><span class="cross br"></span>
-		<h2 class="display small"><em>{t.ctaTitle}</em></h2>
-		<p>{t.ctaBody}</p>
-		<div class="actions">
-			<a class="btn primary" href={download}>{t.download}<span class="ext">↗</span></a>
-			<a class="btn" href={docs('guide/install/')}>{t.install}</a>
-			<a class="btn ghost" href={repo}>GitHub<span class="ext">↗</span></a>
-		</div>
-	</section>
-
-	<footer class="site-foot">
-		<span>Iris · MIT OR Apache-2.0</span>
+	<footer class="foot">
+		<span class="foot-brand"><Image src={logo} alt="" width={36} />Iris <span class="dim">· MIT OR Apache-2.0</span></span>
 		<nav>
-			<a href={docs('guide/install/')}>{t.install}</a>
-			<a href={docs('plugins/overview/')}>{t.pluginsLink}</a>
+			<a href={docs('guide/install/')}>{t.foot.docs}</a>
+			<a href={docs('plugins/overview/')}>{t.foot.plugins}</a>
 			<a href={repo}>GitHub</a>
-			<a href="https://github.com/Alpenl/iris-website">{en ? 'Site source' : '网站源码'}</a>
+			<a href="https://github.com/Alpenl/iris-website">{t.foot.source}</a>
 		</nav>
 	</footer>
 </div>
 
 <script>
-	// Single-key shortcuts shown on the hero buttons, as on zed.dev.
+	// Single-key shortcuts shown on buttons (D, P, I).
 	document.addEventListener('keydown', (e) => {
 		if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
 		const el = e.target as HTMLElement | null;
@@ -258,366 +304,580 @@ const themeShot = en ? themeEn : themeZh;
 			link.click();
 		}
 	});
+
+	// One accordion item open at a time; it picks the panel on the right.
+	const items = document.querySelectorAll<HTMLDetailsElement>('.iris-landing .acc details');
+	items.forEach((d) =>
+		d.querySelector('summary')!.addEventListener('click', (e) => {
+			e.preventDefault();
+			if (d.open) return;
+			items.forEach((o) => (o.open = o === d));
+			document.querySelectorAll<HTMLElement>('.iris-landing .stage .panel').forEach((p) => {
+				p.hidden = p.dataset.panel !== d.dataset.panel;
+			});
+		}),
+	);
 </script>
 
 <style>
+	/* ---------- Column, rails, rules ---------- */
 	.iris-landing {
-		--frame-pad: clamp(1.25rem, 4vw, 3.5rem);
-		margin-inline: auto;
-		max-width: 72rem;
-		color: var(--sl-color-text);
-	}
-
-	.frame {
+		--pad: clamp(1.25rem, 4vw, 3.5rem);
+		--sec-y: clamp(2.75rem, 6vw, 4.5rem);
 		position: relative;
+		max-width: 70rem;
+		margin-inline: auto;
 		border-inline: 1px solid var(--iris-rule);
-		border-bottom: 1px dashed var(--iris-rule-strong);
-		padding: clamp(2.5rem, 6vw, 4.5rem) var(--frame-pad);
+		background: var(--sl-color-bg);
+		color: var(--sl-color-text);
+		font-size: 0.9375rem;
 	}
 
-	.frame.cta {
-		border-bottom: 1px solid var(--iris-rule);
+	.sec {
+		position: relative;
+		padding: var(--sec-y) var(--pad);
 	}
 
-	/* Crosshair marks on frame corners */
-	.cross {
+	/* Full-bleed rule under each section */
+	.sec::after {
+		content: '';
 		position: absolute;
-		width: 15px;
-		height: 15px;
+		left: 50%;
+		bottom: -1px;
+		width: 100vw;
+		transform: translateX(-50%);
+		border-bottom: 1px solid var(--iris-rule);
 		pointer-events: none;
 	}
-	.cross::before,
-	.cross::after {
-		content: '';
+
+	/* Small rings where a rule crosses a rail */
+	.sec :global(.mark) {
 		position: absolute;
-		background: var(--sl-color-gray-3);
-	}
-	.cross::before {
-		left: 7px;
-		top: 0;
-		width: 1px;
-		height: 15px;
-	}
-	.cross::after {
-		top: 7px;
-		left: 0;
-		width: 15px;
-		height: 1px;
-	}
-	.cross.tl {
-		top: -8px;
-		left: -8px;
-	}
-	.cross.tr {
-		top: -8px;
-		right: -8px;
-	}
-	.cross.bl {
-		bottom: -8px;
-		left: -8px;
-	}
-	.cross.br {
-		bottom: -8px;
-		right: -8px;
-	}
-
-	/* Hero */
-	.hero {
-		border-top: 1px solid var(--iris-rule);
-		margin-top: 1.5rem;
-		padding-top: clamp(3rem, 9vw, 6.5rem);
-		padding-bottom: clamp(2.5rem, 6vw, 4rem);
-		background-image: radial-gradient(var(--iris-rule) 1px, transparent 1px);
-		background-size: 22px 22px;
-		background-position: -11px -11px;
-	}
-
-	.hero-inner {
-		max-width: 44rem;
-	}
-
-	.hero-mark {
-		width: 3.25rem;
-		height: auto;
-		margin-bottom: 1.75rem;
-	}
-
-	.eyebrow,
-	.kicker {
-		font-family: var(--sl-font-mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--sl-color-gray-3);
-		margin: 0 0 1rem;
-	}
-
-	.kicker::before {
-		content: '';
-		display: inline-block;
-		width: 0.5rem;
-		height: 0.5rem;
-		margin-inline-end: 0.6rem;
-		background: var(--sl-color-accent);
-		vertical-align: 0.05em;
-	}
-
-	.display {
-		font-family: var(--iris-serif);
-		font-weight: 400;
-		font-size: clamp(2.6rem, 7vw, 4.75rem);
-		line-height: 1.04;
-		letter-spacing: -0.035em;
-		color: var(--iris-heading);
-		margin: 0;
-	}
-
-	.display em {
-		font-style: italic;
-		font-weight: 300;
-		color: var(--sl-color-text-accent);
-	}
-
-	:global(:root[lang='zh-CN']) .display {
-		letter-spacing: -0.01em;
-		line-height: 1.15;
-	}
-
-	:global(:root[lang='zh-CN']) .display em {
-		font-style: normal;
-		font-weight: 400;
-	}
-
-	.display.small {
-		font-size: clamp(2rem, 5vw, 3.25rem);
-	}
-
-	.lede {
-		margin: 1.75rem 0 0;
-		font-size: 1.125rem;
-		line-height: 1.7;
-		max-width: 36rem;
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-top: 2.25rem;
-	}
-
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.6rem 0.7rem 0.6rem 1.05rem;
+		bottom: -4px;
+		width: 7px;
+		height: 7px;
 		border: 1px solid var(--iris-rule-strong);
-		border-radius: 0.4rem;
-		background: var(--iris-panel);
-		color: var(--iris-heading);
-		font-size: 0.95rem;
-		font-weight: 500;
-		text-decoration: none;
-		transition:
-			transform 0.12s ease,
-			border-color 0.12s ease,
-			background 0.12s ease;
+		border-radius: 50%;
+		background: var(--sl-color-bg);
+		z-index: 1;
+	}
+	.sec :global(.mark.l) {
+		left: -4px;
+	}
+	.sec :global(.mark.r) {
+		right: -4px;
 	}
 
-	.btn:hover {
-		border-color: var(--sl-color-gray-3);
-		transform: translateY(-1px);
-	}
-
-	.btn.primary {
-		background: var(--iris-btn-bg);
-		border-color: var(--iris-btn-bg);
-		color: var(--iris-btn-text);
-	}
-
-	.btn.primary:hover {
-		background: var(--sl-color-accent);
-		border-color: var(--sl-color-accent);
-		color: #fff;
-	}
-
-	.btn.ghost {
-		background: transparent;
-		border-color: transparent;
-	}
-
-	.btn.ghost:hover {
-		border-color: var(--iris-rule-strong);
-	}
-
-	.btn .iris-kbd {
-		font-size: 0.72rem;
-		border-bottom-width: 1px;
-	}
-
-	.btn.primary .iris-kbd {
-		background: transparent;
-		color: inherit;
-		border-color: color-mix(in srgb, currentColor 40%, transparent);
-	}
-
-	@media (hover: none) {
-		.btn .iris-kbd {
-			display: none;
-		}
-	}
-
-	.btn .ext {
-		font-size: 0.85em;
-		opacity: 0.7;
-		padding-inline-end: 0.35rem;
-	}
-
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.5rem;
-		margin: 2rem 0 0;
-		padding: 0;
-		list-style: none;
-		font-family: var(--sl-font-mono);
-		font-size: 0.78rem;
-		color: var(--sl-color-gray-3);
-	}
-
-	.meta li::before {
-		content: '✓';
-		margin-inline-end: 0.45rem;
-		color: var(--sl-color-text-accent);
-	}
-
-	/* Screenshot frames */
-	.shot-frame {
-		padding-top: 0;
-		background: linear-gradient(to bottom, transparent, var(--sl-color-gray-7));
-	}
-
-	:global(:root:not([data-theme='light'])) .shot-frame {
-		background: linear-gradient(to bottom, transparent, #181715);
-	}
-
-	.shot {
-		margin: 0;
-	}
-
-	.window {
-		border: 1px solid var(--iris-rule-strong);
-		border-radius: 0.75rem;
-		overflow: hidden;
-		box-shadow: var(--iris-shadow);
-		background: #111;
-		line-height: 0;
-	}
-
-	.window img {
-		width: 100%;
-		height: auto;
-		display: block;
-	}
-
-	figcaption {
-		margin-top: 0.9rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.78rem;
-		color: var(--sl-color-gray-3);
-	}
-
-	figcaption .fig {
-		color: var(--iris-heading);
-		margin-inline-end: 0.75rem;
-	}
-
-	/* Section heads */
-	.section-head {
-		margin-bottom: 2.5rem;
-	}
-
+	/* ---------- Type ---------- */
 	h2 {
-		font-family: var(--iris-serif);
-		font-weight: 400;
-		font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-		line-height: 1.15;
-		letter-spacing: -0.02em;
-		color: var(--iris-heading);
 		margin: 0;
+		font-family: var(--iris-serif);
+		font-size: 1.625rem;
+		font-weight: 400;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+		color: var(--iris-heading);
 	}
 
 	h3 {
+		margin: 0;
 		font-family: var(--iris-serif);
+		font-size: 0.98rem;
 		font-weight: 500;
-		font-size: 1.2rem;
-		letter-spacing: -0.01em;
 		color: var(--iris-heading);
+	}
+
+	p {
 		margin: 0;
 	}
 
-	/* Feature grid */
-	.features {
+	.sub {
+		margin-top: 0.5rem;
+		max-width: 32rem;
+		color: var(--sl-color-gray-2);
+		line-height: 1.65;
+	}
+
+	.kicker {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.9rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.6875rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		color: var(--sl-color-gray-3);
+	}
+
+	:global(:root[lang='en']) .kicker {
+		text-transform: uppercase;
+	}
+
+	.kicker :global(svg) {
+		width: 14px;
+		height: 14px;
+		color: var(--sl-color-text-accent);
+	}
+
+	/* ---------- Buttons ---------- */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		height: 2rem;
+		padding: 0 0.65rem;
+		border: 1px solid var(--iris-btn-border);
+		border-radius: 4px;
+		background: var(--iris-btn-surface);
+		font-size: 0.875rem;
+		letter-spacing: -0.01em;
+		color: var(--iris-heading);
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			border-color 0.12s ease,
+			background-color 0.12s ease;
+	}
+
+	.btn:has(kbd) {
+		padding-inline-end: 0.3rem;
+	}
+
+	.btn:hover {
+		border-color: var(--iris-rule-strong);
+		background: var(--iris-panel);
+	}
+
+	.btn kbd {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.25rem;
+		height: 1.25rem;
+		padding: 0 0.25rem;
+		border: 1px solid var(--iris-kbd-border);
+		border-radius: 2px;
+		background: var(--iris-kbd-bg);
+		font-family: var(--sl-font-mono);
+		font-size: 0.6875rem;
+		line-height: 1;
+		color: var(--sl-color-gray-3);
+	}
+
+	.btn.tint {
+		border-color: var(--iris-tint-border);
+		background: var(--iris-tint-bg);
+		color: var(--iris-tint-text);
+	}
+
+	.btn.tint:hover {
+		border-color: var(--iris-tint-text);
+		background: var(--iris-tint-bg-hover);
+	}
+
+	.btn.tint kbd {
+		border-color: var(--iris-tint-border);
+		background: var(--iris-tint-bg);
+		color: var(--iris-tint-text);
+	}
+
+	.btn.tint-alt {
+		--iris-tint-border: var(--iris-tint2-border);
+		--iris-tint-bg: var(--iris-tint2-bg);
+		--iris-tint-bg-hover: var(--iris-tint2-bg-hover);
+		--iris-tint-text: var(--iris-tint2-text);
+	}
+
+	.btn .ext {
+		font-size: 0.75em;
+		opacity: 0.6;
+	}
+
+	@media (hover: none) {
+		.btn kbd {
+			display: none;
+		}
+		.btn:has(kbd) {
+			padding-inline-end: 0.65rem;
+		}
+	}
+
+	/* ---------- Hero ---------- */
+	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		padding-top: clamp(3.5rem, 8vw, 5.5rem);
+		padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+	}
+
+	.hero::after {
+		display: none;
+	}
+
+	.hero :global(.mark) {
+		display: none;
+	}
+
+	.pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 1.625rem;
+		padding: 0 0.75rem;
+		margin-bottom: 1.5rem;
+		border: 1px solid var(--iris-rule);
+		border-radius: 999px;
+		background: var(--iris-btn-surface);
+		font-family: var(--sl-font-mono);
+		font-size: 0.6875rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.pill .sep {
+		color: var(--iris-rule-strong);
+	}
+
+	.display {
+		margin: 0;
+		max-width: 46rem;
+		font-family: var(--iris-serif);
+		font-size: clamp(2.125rem, 4.4vw, 3rem);
+		font-weight: 300;
+		font-style: italic;
+		line-height: 1.12;
+		letter-spacing: -0.03em;
+		color: var(--iris-heading);
+		text-wrap: balance;
+	}
+
+	:global(:root[lang='zh-CN']) .display {
+		font-style: normal;
+		font-weight: 400;
+		letter-spacing: 0.01em;
+	}
+
+	.lede {
+		margin-top: 1.25rem;
+		max-width: 34rem;
+		font-size: 1rem;
+		line-height: 1.7;
+		color: var(--sl-color-gray-2);
+		text-wrap: pretty;
+	}
+
+	/* ---------- Product cards ---------- */
+	.cards {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		border-top: 1px solid var(--iris-rule);
-		border-left: 1px solid var(--iris-rule);
+		gap: clamp(1rem, 2.5vw, 2rem);
+		padding-top: 0;
 	}
 
-	.feature {
-		position: relative;
-		padding: 1.75rem 1.75rem 2rem;
-		border-right: 1px solid var(--iris-rule);
-		border-bottom: 1px solid var(--iris-rule);
+	.card {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--iris-rule);
+		border-radius: 6px;
 		background: var(--iris-panel);
-		transition: background 0.15s ease;
+		overflow: hidden;
+		box-shadow: var(--iris-card-shadow);
 	}
 
-	.feature:hover {
-		background: color-mix(in srgb, var(--iris-panel) 70%, var(--iris-accent-soft));
-	}
-
-	.feature .num {
+	.card-shot {
 		display: block;
-		font-family: var(--sl-font-mono);
-		font-size: 0.75rem;
+		padding: 0.75rem 0.75rem 0;
+		background: var(--iris-stage);
+		border-bottom: 1px solid var(--iris-rule);
+		line-height: 0;
+	}
+
+	.card-shot :global(img) {
+		width: 100%;
+		height: auto;
+		border: 1px solid var(--iris-rule-strong);
+		border-bottom: none;
+		border-radius: 6px 6px 0 0;
+	}
+
+	.card-foot {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		padding: 0.85rem 0.95rem;
+	}
+
+	.card-icon {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2.5rem;
+		height: 2.5rem;
+		border: 1px solid var(--iris-rule);
+		border-radius: 6px;
+		background: var(--sl-color-bg);
 		color: var(--sl-color-text-accent);
-		margin-bottom: 1.5rem;
 	}
 
-	.feature p {
-		margin: 0.6rem 0 0;
-		font-size: 0.95rem;
-		line-height: 1.7;
+	.card-icon :global(img) {
+		width: 1.6rem;
+		height: auto;
 	}
 
-	/* Theme split */
+	.card-icon :global(svg) {
+		width: 1.15rem;
+		height: 1.15rem;
+	}
+
+	.card-meta {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.card-name {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-family: var(--iris-serif);
+		font-size: 1.02rem;
+		color: var(--iris-heading);
+	}
+
+	.card-name .dash {
+		width: 1.75rem;
+		border-top: 1px solid var(--iris-rule-strong);
+	}
+
+	.card-name em {
+		font-size: 0.95em;
+		color: var(--sl-color-gray-3);
+	}
+
+	.card-line {
+		margin-top: 0.15rem;
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-2);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* ---------- Section head ---------- */
+	.sec-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.5rem;
+		margin-bottom: 2.25rem;
+	}
+
+	.head-actions {
+		display: flex;
+		gap: 0.5rem;
+		flex: none;
+	}
+
+	/* ---------- Feature grid (bleeds to the rails) ---------- */
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--sec-y));
+		border-top: 1px solid var(--iris-rule);
+	}
+
+	.cell {
+		padding: 1.4rem 1.5rem 1.6rem;
+		border-bottom: 1px solid var(--iris-rule);
+		transition: background-color 0.15s ease;
+	}
+
+	.cell:not(:nth-child(4n)) {
+		border-right: 1px solid var(--iris-rule);
+	}
+
+	.cell:nth-last-child(-n + 4) {
+		border-bottom: none;
+	}
+
+	.cell:nth-child(4n + 1) {
+		padding-left: var(--pad);
+	}
+
+	.cell:hover {
+		background: var(--iris-panel);
+	}
+
+	.cell h3 {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.cell h3 :global(svg) {
+		flex: none;
+		width: 15px;
+		height: 15px;
+		color: var(--sl-color-text-accent);
+	}
+
+	.cell p {
+		margin-top: 0.4rem;
+		font-size: 0.8125rem;
+		line-height: 1.6;
+		color: var(--sl-color-gray-2);
+	}
+
+	/* ---------- Plugins split ---------- */
 	.split {
 		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-		gap: clamp(2rem, 4vw, 3.5rem);
-		align-items: start;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--sec-y));
+		border-top: 1px solid var(--iris-rule);
 	}
 
-	.split-text > p {
-		margin: 1.25rem 0 0;
+	.acc {
+		border-right: 1px solid var(--iris-rule);
+	}
+
+	details {
+		border-bottom: 1px solid var(--iris-rule);
+	}
+
+	details:last-child {
+		border-bottom: none;
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1rem 1.5rem 1rem var(--pad);
+		font-size: 0.875rem;
+		color: var(--iris-heading);
+		cursor: pointer;
+		list-style: none;
+		user-select: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary:hover {
+		background: var(--iris-panel);
+	}
+
+	details[open] summary {
+		padding-top: 1.5rem;
+		padding-bottom: 0.25rem;
+		font-family: var(--iris-serif);
+		font-size: 1.05rem;
+		cursor: default;
+	}
+
+	details[open] summary:hover {
+		background: none;
+	}
+
+	.plus {
+		position: relative;
+		flex: none;
+		width: 9px;
+		height: 9px;
+		color: var(--sl-color-gray-3);
+	}
+
+	.plus::before,
+	.plus::after {
+		content: '';
+		position: absolute;
+		background: currentColor;
+	}
+
+	.plus::before {
+		left: 0;
+		top: 4px;
+		width: 9px;
+		height: 1px;
+	}
+
+	.plus::after {
+		left: 4px;
+		top: 0;
+		width: 1px;
+		height: 9px;
+	}
+
+	details[open] .plus {
+		display: none;
+	}
+
+	.acc-body {
+		padding: 0.35rem 1.5rem 1.5rem var(--pad);
+	}
+
+	.acc-body p {
+		font-size: 0.875rem;
+		line-height: 1.7;
+		color: var(--sl-color-gray-2);
+	}
+
+	.more {
+		display: inline-flex;
+		gap: 0.35rem;
+		margin-top: 0.9rem;
+		font-size: 0.875rem;
+		color: var(--sl-color-text-accent);
+		text-decoration: none;
+	}
+
+	.more:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.stage {
+		display: grid;
+		place-items: center;
+		min-height: 22rem;
+		padding: clamp(1.5rem, 3.5vw, 2.75rem);
+		background:
+			radial-gradient(120% 90% at 85% 10%, var(--iris-glow), transparent 60%),
+			var(--iris-stage);
+	}
+
+	.panel {
+		width: 100%;
+	}
+
+	.panel[hidden] {
+		display: none;
 	}
 
 	.code {
-		margin-top: 1.75rem;
-		border: 1px solid var(--iris-rule);
-		border-radius: 0.5rem;
+		border: 1px solid var(--iris-rule-strong);
+		border-radius: 6px;
 		background: var(--iris-panel);
+		box-shadow: var(--iris-card-shadow);
 		overflow: hidden;
 	}
 
 	.code-bar {
 		display: flex;
+		align-items: center;
 		justify-content: space-between;
-		padding: 0.45rem 0.9rem;
+		height: 2rem;
+		padding: 0 0.85rem;
 		border-bottom: 1px solid var(--iris-rule);
+		background: var(--sl-color-gray-7);
 		font-family: var(--sl-font-mono);
-		font-size: 0.72rem;
+		font-size: 0.6875rem;
+	}
+
+	.code-bar .file {
 		color: var(--iris-heading);
 	}
 
@@ -627,14 +887,14 @@ const themeShot = en ? themeEn : themeZh;
 
 	.code pre {
 		margin: 0;
-		padding: 0.9rem 1rem;
+		padding: 1rem 1.1rem;
 		overflow-x: auto;
-		font-family: var(--sl-font-mono);
-		font-size: 0.78rem;
-		line-height: 1.65;
-		color: var(--sl-color-gray-2);
 		background: transparent;
 		border: none;
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+		line-height: 1.7;
+		color: var(--sl-color-gray-2);
 	}
 
 	.code .k {
@@ -644,128 +904,165 @@ const themeShot = en ? themeEn : themeZh;
 		color: var(--sl-color-text-accent);
 	}
 	.code .n {
-		color: #2f7d6d;
+		color: var(--iris-num);
 	}
-	:global(:root:not([data-theme='light'])) .code .n {
-		color: #7cc7b2;
+	.code .kw {
+		color: var(--iris-kw);
 	}
-	.code .p {
+	.code .p,
+	.code .c {
 		color: var(--sl-color-gray-3);
 	}
 
-	.arrow-link {
-		display: inline-block;
-		margin-top: 1.5rem;
-		font-weight: 500;
-		color: var(--sl-color-text-accent);
-		text-decoration: none;
-		border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+	.review {
+		line-height: 0;
 	}
 
-	.arrow-link:hover {
-		border-bottom-color: currentColor;
+	.review :global(img) {
+		width: 100%;
+		height: auto;
+		border-radius: 6px;
+		box-shadow: var(--iris-card-shadow);
 	}
 
-	/* Plugin rows */
-	.rows {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		border-top: 1px solid var(--iris-rule);
-		counter-reset: row;
-	}
-
-	.rows li {
-		display: grid;
-		grid-template-columns: 3rem minmax(10rem, 14rem) minmax(0, 1fr);
-		gap: 1rem;
-		align-items: baseline;
-		padding: 1.4rem 0;
-		border-bottom: 1px solid var(--iris-rule);
-		counter-increment: row;
-	}
-
-	.rows li::before {
-		content: counter(row, decimal-leading-zero);
-		font-family: var(--sl-font-mono);
-		font-size: 0.75rem;
-		color: var(--sl-color-gray-3);
-	}
-
-	.rows p {
-		margin: 0;
-	}
-
-	.links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 2rem;
-	}
-
-	/* CTA */
+	/* ---------- CTA ---------- */
 	.cta {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 		text-align: center;
-		padding-block: clamp(3rem, 8vw, 5.5rem);
-		background-image: radial-gradient(var(--iris-rule) 1px, transparent 1px);
-		background-size: 22px 22px;
+		padding-block: clamp(3.5rem, 8vw, 5.5rem);
 	}
 
-	.cta > p {
-		max-width: 34rem;
-		margin: 1.25rem auto 0;
+	.cta h2 {
+		font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+		font-weight: 300;
+		font-style: italic;
 	}
 
-	.cta .actions {
-		justify-content: center;
+	:global(:root[lang='zh-CN']) .cta h2 {
+		font-style: normal;
+		font-weight: 400;
 	}
 
-	.site-foot {
+	.cta .sub {
+		margin-top: 0.75rem;
+	}
+
+	.cta-actions {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 1.75rem;
+	}
+
+	/* ---------- Footer ---------- */
+	.foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem 2rem;
-		padding: 1.5rem 0 3rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.75rem;
+		padding: 1.5rem var(--pad) 2.5rem;
+		font-size: 0.8125rem;
 		color: var(--sl-color-gray-3);
 	}
 
-	.site-foot nav {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
+	.foot-brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-family: var(--iris-serif);
+		font-size: 0.95rem;
+		color: var(--iris-heading);
 	}
 
-	.site-foot a {
+	.foot-brand :global(img) {
+		width: 1.1rem;
+		height: auto;
+	}
+
+	.foot-brand .dim {
+		font-family: var(--__sl-font);
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.foot nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+	}
+
+	.foot a {
 		color: inherit;
 		text-decoration: none;
 	}
 
-	.site-foot a:hover {
-		color: var(--sl-color-text-accent);
+	.foot a:hover {
+		color: var(--iris-heading);
 	}
 
-	@media (max-width: 60rem) {
+	/* ---------- Responsive ---------- */
+	@media (max-width: 64rem) {
+		.grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.cell:not(:nth-child(4n)) {
+			border-right: none;
+		}
+		.cell:nth-child(odd) {
+			border-right: 1px solid var(--iris-rule);
+			padding-left: var(--pad);
+		}
+		.cell:nth-last-child(-n + 4) {
+			border-bottom: 1px solid var(--iris-rule);
+		}
+		.cell:nth-last-child(-n + 2) {
+			border-bottom: none;
+		}
+	}
+
+	@media (max-width: 56rem) {
+		.cards,
 		.split {
 			grid-template-columns: minmax(0, 1fr);
 		}
+		.acc {
+			border-right: none;
+			border-bottom: 1px solid var(--iris-rule);
+		}
+		.sec-head {
+			flex-direction: column;
+			align-items: flex-start;
+		}
 	}
 
-	@media (max-width: 44rem) {
-		.features {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.rows li {
-			grid-template-columns: 2.25rem minmax(0, 1fr);
-		}
-		.rows li p {
-			grid-column: 2;
-		}
-		.frame {
+	@media (max-width: 36rem) {
+		.iris-landing {
 			border-inline: none;
 		}
-		.cross {
+		.sec :global(.mark) {
 			display: none;
+		}
+		.grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.cell,
+		.cell:nth-child(odd) {
+			border-right: none;
+			padding-left: var(--pad);
+		}
+		.cell,
+		.cell:nth-last-child(-n + 2) {
+			border-bottom: 1px solid var(--iris-rule);
+		}
+		.cell:last-child {
+			border-bottom: none;
+		}
+		.card-line {
+			white-space: normal;
 		}
 	}
 </style>
