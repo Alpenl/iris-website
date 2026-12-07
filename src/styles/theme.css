@@ -152,12 +152,12 @@ body {
 }
 
 starlight-theme-select select,
-starlight-lang-select select {
+iris-lang-select select {
 	font-size: 0.8125rem;
 }
 
 starlight-theme-select label,
-starlight-lang-select label {
+iris-lang-select label {
 	border-radius: 4px;
 }
 
@@ -174,18 +174,47 @@ starlight-lang-select label {
 	height: 1.6rem;
 }
 
-site-search button[data-open-modal] {
-	border-radius: 0.375rem;
-	border-color: var(--iris-rule);
-	background: var(--sl-color-black);
-	font-size: var(--sl-text-sm);
+@media (min-width: 50rem) {
+	site-search button[data-open-modal] {
+		height: 2rem;
+		max-width: 15rem;
+		padding-inline: 0.6rem 0.3rem;
+		border: 1px solid var(--iris-btn-border);
+		border-radius: 4px;
+		background: var(--iris-btn-surface);
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-3);
+		transition: border-color 0.12s ease, background-color 0.12s ease;
+	}
+
+	site-search button[data-open-modal]:hover {
+		border-color: var(--iris-rule-strong);
+		background: var(--iris-panel);
+		color: var(--iris-heading);
+	}
 }
 
-site-search button[data-open-modal] kbd {
+/* One chip for the shortcut; the inner ⌘ and K are plain text */
+site-search button[data-open-modal] > kbd {
+	align-items: center;
+	gap: 0.1rem;
+	height: 1.25rem;
+	padding: 0 0.3rem;
+	border: 1px solid var(--iris-kbd-border);
+	border-radius: 2px;
+	background: var(--iris-kbd-bg);
 	font-family: var(--sl-font-mono);
-	background: transparent;
-	border: 1px solid var(--iris-rule);
-	border-radius: 0.25rem;
+	font-size: 0.6875rem;
+	line-height: 1;
+	color: var(--sl-color-gray-3);
+}
+
+site-search button[data-open-modal] > kbd kbd {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
 }
 
 /* ---------- Sidebar ---------- */
@@ -483,6 +512,3 @@ footer .meta {
 	display: none;
 }
 
-starlight-lang-select select {
-	width: 7.5rem !important;
-}

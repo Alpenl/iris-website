@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { inlineScript as langRedirect } from './src/lang-redirect.js';
 
 const sidebar = [
 	{
@@ -40,7 +41,10 @@ export default defineConfig({
 			title: 'Iris',
 			logo: { src: './src/assets/logo.png', alt: 'Iris' },
 			favicon: '/favicon.png',
-			head: [{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/iris-website/apple-touch-icon.png' } }],
+			head: [
+				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/iris-website/apple-touch-icon.png' } },
+				{ tag: 'script', content: langRedirect },
+			],
 			customCss: [
 				'@fontsource/ia-writer-quattro/400.css',
 				'@fontsource/ia-writer-quattro/400-italic.css',
@@ -55,7 +59,7 @@ export default defineConfig({
 				'@fontsource/noto-serif-sc/500.css',
 				'./src/styles/theme.css',
 			],
-			components: { Hero: './src/components/Landing.astro', SiteTitle: './src/components/SiteTitle.astro' },
+			components: { Hero: './src/components/Landing.astro', SiteTitle: './src/components/SiteTitle.astro', LanguageSelect: './src/components/LanguageSelect.astro' },
 			expressiveCode: {
 				themes: ['vitesse-dark', 'vitesse-light'],
 				styleOverrides: {

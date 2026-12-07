@@ -1,0 +1,46 @@
+---
+// Language picker with three choices: follow the browser (default), Chinese, English.
+// The choice is kept in localStorage under `iris-lang`; the redirect for "follow"
+// runs early from the inline script in src/lang-redirect.js.
+import Select from '@astrojs/starlight/components/Select.astro';
+
+const en = Astro.currentLocale === 'en';
+---
+
+<iris-lang-select>
+	<Select
+		icon="translate"
+		label={en ? 'Language' : '语言'}
+		options={[
+			{ value: 'auto', label: en ? 'Auto' : '跟随', selected: true },
+			{ value: 'zh', label: '中文', selected: false },
+			{ value: 'en', label: 'English', selected: false },
+		]}
+		width="7em"
+	/>
+</iris-lang-select>
+
+<script>
+	import { pick, targetFor } from '../lang-redirect.js';
+
+	class IrisLangSelect extends HTMLElement {
+		constructor() {
+			super();
+			const select = this.querySelector('select');
+			if (!select) return;
+			const sync = () => {
+				select.value = localStorage.getItem('iris-lang') || 'auto';
+			};
+			sync();
+			window.addEventListener('pageshow', sync);
+			select.addEventListener('change', () => {
+				const pref = select.value;
+				if (pref === 'auto') localStorage.removeItem('iris-lang');
+				else localStorage.setItem('iris-lang', pref);
+				const to = targetFor(pick(pref), location);
+				if (to) location.assign(to);
+			});
+		}
+	}
+	customElements.define('iris-lang-select', IrisLangSelect);
+</script>
