@@ -1,0 +1,418 @@
+/*
+ * Iris site theme: warm paper background, serif headings, Iris orange accent.
+ * Unlayered rules here win over Starlight's @layer styles.
+ */
+
+:root {
+	--iris-serif: 'IBM Plex Serif', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+	--sl-font: 'iA Writer Quattro', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+	--sl-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--sl-line-height: 1.7;
+	--sl-line-height-headings: 1.25;
+	--sl-text-h1: 2.125rem;
+	--sl-text-h2: 1.5rem;
+	--sl-text-h3: 1.1875rem;
+	--sl-text-h4: 1.0625rem;
+	--sl-content-width: 46rem;
+	--sl-nav-height: 3.5rem;
+
+	/* Dark mode (Starlight's default scheme) */
+	--sl-color-white: #f3f0e8;
+	--sl-color-gray-1: #e4e0d6;
+	--sl-color-gray-2: #bdb8ad;
+	--sl-color-gray-3: #8f8a80;
+	--sl-color-gray-4: #615d56;
+	--sl-color-gray-5: #34322e;
+	--sl-color-gray-6: #1d1c1a;
+	--sl-color-gray-7: #181715;
+	--sl-color-black: #131211;
+
+	--sl-color-accent-low: #3b1d10;
+	--sl-color-accent: #ff7a45;
+	--sl-color-accent-high: #ffb08a;
+
+	--sl-color-text: #bdb8ad;
+	--sl-color-text-accent: #ff8a5b;
+	--sl-color-bg: #131211;
+	--sl-color-bg-nav: #161513;
+	--sl-color-bg-sidebar: #131211;
+	--sl-color-bg-inline-code: #23211e;
+	--sl-color-hairline-light: #2b2926;
+	--sl-color-hairline: #262421;
+	--sl-color-hairline-shade: #0d0c0b;
+
+	--iris-panel: #1a1917;
+	--iris-rule: #2e2c28;
+	--iris-rule-strong: #45423c;
+	--iris-heading: #f3f0e8;
+	--iris-accent-soft: rgb(255 122 69 / 0.12);
+	--iris-btn-bg: #f3f0e8;
+	--iris-btn-text: #131211;
+	--iris-shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+}
+
+:root[data-theme='light'] {
+	--sl-color-white: #17150f;
+	--sl-color-gray-1: #2a2822;
+	--sl-color-gray-2: #4b5362;
+	--sl-color-gray-3: #6b6a63;
+	--sl-color-gray-4: #9a978d;
+	--sl-color-gray-5: #d9d5ca;
+	--sl-color-gray-6: #ecE9e0;
+	--sl-color-gray-7: #f4f2ec;
+	--sl-color-black: #f7f7f2;
+
+	--sl-color-accent-low: #fbe2d4;
+	--sl-color-accent: #d94a12;
+	--sl-color-accent-high: #9a3412;
+
+	--sl-color-text: #4b5362;
+	--sl-color-text-accent: #c2410c;
+	--sl-color-text-invert: #f7f7f2;
+	--sl-color-bg: #f7f7f2;
+	--sl-color-bg-nav: #f4f2ec;
+	--sl-color-bg-sidebar: #f7f7f2;
+	--sl-color-bg-inline-code: #ecE9e0;
+	--sl-color-hairline-light: #e3dfd4;
+	--sl-color-hairline: #e3dfd4;
+	--sl-color-hairline-shade: #e3dfd4;
+
+	--iris-panel: #ffffff;
+	--iris-rule: #dedad0;
+	--iris-rule-strong: #c9c4b7;
+	--iris-heading: #17150f;
+	--iris-accent-soft: rgb(217 74 18 / 0.09);
+	--iris-btn-bg: #17150f;
+	--iris-btn-text: #f7f7f2;
+	--iris-shadow: 0 1px 0 rgb(255 255 255 / 0.6), 0 24px 48px -28px rgb(60 40 20 / 0.35);
+}
+
+::selection {
+	background: var(--iris-accent-soft);
+	color: var(--sl-color-white);
+}
+
+body {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+	border-bottom-color: var(--iris-rule) !important;
+}
+
+.site-title {
+	gap: 0.6rem;
+	font-family: var(--iris-serif);
+	font-size: 1.25rem;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	color: var(--sl-color-white);
+}
+
+.site-title img {
+	height: 1.6rem;
+}
+
+site-search button[data-open-modal] {
+	border-radius: 0.375rem;
+	border-color: var(--iris-rule);
+	background: var(--sl-color-black);
+	font-size: var(--sl-text-sm);
+}
+
+site-search button[data-open-modal] kbd {
+	font-family: var(--sl-font-mono);
+	background: transparent;
+	border: 1px solid var(--iris-rule);
+	border-radius: 0.25rem;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar-pane {
+	border-inline-end-color: var(--iris-rule) !important;
+}
+
+.sidebar-content .group-label .large {
+	font-family: var(--sl-font-mono);
+	font-size: 0.72rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.sidebar-content ul ul li {
+	border-inline-start: none;
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+}
+
+.sidebar-content a {
+	border-radius: 0.3rem;
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-sm);
+	padding: 0.32em 0.6rem;
+}
+
+.sidebar-content a:hover {
+	color: var(--sl-color-white);
+	background: color-mix(in srgb, var(--sl-color-gray-5) 35%, transparent);
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	font-weight: 500;
+	color: var(--sl-color-text-accent);
+	background: var(--iris-accent-soft);
+}
+
+/* ---------- Right sidebar (on this page) ---------- */
+
+.right-sidebar {
+	border-inline-start-color: var(--iris-rule) !important;
+}
+
+.right-sidebar-panel h2 {
+	font-family: var(--sl-font-mono);
+	font-size: 0.72rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.right-sidebar-panel a {
+	color: var(--sl-color-gray-3);
+}
+
+.right-sidebar-panel a:hover {
+	color: var(--sl-color-white);
+}
+
+.right-sidebar-panel a[aria-current='true'] {
+	color: var(--sl-color-text-accent);
+}
+
+/* ---------- Page title and headings ---------- */
+
+.content-panel + .content-panel {
+	border-top: none;
+}
+
+.content-panel h1#_top:not(.display) {
+	font-family: var(--iris-serif);
+	font-size: var(--sl-text-h1);
+	font-weight: 400;
+	letter-spacing: -0.015em;
+	color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+	font-family: var(--iris-serif);
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	color: var(--iris-heading);
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
+	font-weight: 400;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+	padding-bottom: 0.5rem;
+	border-bottom: 1px dashed var(--iris-rule-strong);
+	margin-top: 2.75rem;
+}
+
+.sl-markdown-content h3:not(:where(.not-content *)) {
+	margin-top: 2rem;
+}
+
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6) code {
+	font-size: 0.85em;
+}
+
+/* ---------- Body text ---------- */
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+	color: var(--sl-color-text-accent);
+	text-decoration-color: color-mix(in srgb, var(--sl-color-text-accent) 35%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+	text-decoration-color: currentColor;
+}
+
+.sl-markdown-content strong {
+	color: var(--iris-heading);
+	font-weight: 600;
+}
+
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+	font-size: 0.86em;
+	padding: 0.12em 0.36em;
+	border: 1px solid var(--iris-rule);
+	border-radius: 0.3rem;
+	background: var(--sl-color-bg-inline-code);
+	color: var(--iris-heading);
+}
+
+.sl-markdown-content kbd,
+.iris-kbd {
+	display: inline-block;
+	min-width: 1.5em;
+	padding: 0.05em 0.4em;
+	border: 1px solid var(--iris-rule-strong);
+	border-bottom-width: 2px;
+	border-radius: 0.3rem;
+	background: var(--iris-panel);
+	font-family: var(--sl-font-mono);
+	font-size: 0.8em;
+	line-height: 1.5;
+	text-align: center;
+	color: var(--iris-heading);
+}
+
+.sl-markdown-content hr {
+	border: none;
+	border-top: 1px dashed var(--iris-rule-strong);
+}
+
+/* ---------- Tables ---------- */
+
+.sl-markdown-content table:not(:where(.not-content *)) {
+	display: table;
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 1px solid var(--iris-rule);
+	border-radius: 0.5rem;
+	overflow: hidden;
+	font-size: var(--sl-text-sm);
+	background: var(--iris-panel);
+}
+
+@media (max-width: 50rem) {
+	.sl-markdown-content table:not(:where(.not-content *)) {
+		display: block;
+		overflow-x: auto;
+	}
+}
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+	border: none;
+	border-bottom: 1px solid var(--iris-rule);
+	padding: 0.55rem 0.8rem;
+}
+
+.sl-markdown-content :is(th, td):not(:last-child):not(:where(.not-content *)) {
+	border-right: 1px solid var(--iris-rule);
+}
+
+.sl-markdown-content tr:last-child td:not(:where(.not-content *)) {
+	border-bottom: none;
+}
+
+.sl-markdown-content th:not(:where(.not-content *)) {
+	background: var(--sl-color-gray-7);
+	font-family: var(--sl-font-mono);
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+:root:not([data-theme='light']) .sl-markdown-content th:not(:where(.not-content *)) {
+	background: #1d1c19;
+}
+
+/* ---------- Asides ---------- */
+
+.starlight-aside {
+	border: 1px solid var(--iris-rule);
+	border-inline-start: 3px solid var(--sl-color-asides-border);
+	border-radius: 0.5rem;
+	background: var(--iris-panel);
+	font-size: 0.95em;
+}
+
+.starlight-aside__title {
+	font-family: var(--sl-font-mono);
+	font-size: 0.78rem;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.starlight-aside--note {
+	--sl-color-asides-text-accent: var(--sl-color-text-accent);
+	--sl-color-asides-border: var(--sl-color-accent);
+}
+
+/* ---------- Steps ---------- */
+
+.sl-steps > li::before {
+	font-family: var(--sl-font-mono);
+	font-size: 0.8rem;
+	background: var(--iris-panel) !important;
+	color: var(--iris-heading) !important;
+	box-shadow: inset 0 0 0 1px var(--iris-rule-strong);
+}
+
+.sl-steps > li::after {
+	background: repeating-linear-gradient(to bottom, var(--iris-rule-strong) 0 4px, transparent 4px 8px) !important;
+	width: 1px !important;
+}
+
+/* ---------- Code blocks (Expressive Code) ---------- */
+
+.expressive-code {
+	--ec-brdRad: 0.5rem;
+}
+
+.expressive-code .frame {
+	box-shadow: none !important;
+}
+
+/* ---------- Footer, pagination ---------- */
+
+.pagination-links a {
+	border-color: var(--iris-rule);
+	border-radius: 0.5rem;
+	background: var(--iris-panel);
+	box-shadow: none;
+}
+
+.pagination-links a:hover {
+	border-color: var(--sl-color-text-accent);
+}
+
+.pagination-links .link-title {
+	font-family: var(--iris-serif);
+	font-size: 1.15rem;
+	color: var(--iris-heading);
+}
+
+footer .meta {
+	font-family: var(--sl-font-mono);
+	font-size: 0.75rem;
+}
+
+/* ---------- Home page ---------- */
+
+.sl-container:has(.iris-landing) {
+	max-width: 76rem;
+}
+
+.content-panel:has(.iris-landing) {
+	padding-top: 0;
+}

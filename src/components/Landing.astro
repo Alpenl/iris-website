@@ -1,0 +1,771 @@
+---
+// Replaces Starlight's Hero. Pages with `hero:` in frontmatter (only the two
+// home pages) render this full landing page instead of the stock hero.
+import { Image } from 'astro:assets';
+import { IRIS_PIN } from '../iris-pin';
+import logo from '../assets/logo.png';
+import heroZh from '../assets/shots/hero-zh-hans.png';
+import heroEn from '../assets/shots/hero-en.png';
+import themeZh from '../assets/shots/theme-zh-hans.png';
+import themeEn from '../assets/shots/theme-en.png';
+
+const en = Astro.currentLocale === 'en';
+const base = import.meta.env.BASE_URL;
+const docs = (path: string) => `${base}${en ? 'en/' : ''}${path}`;
+const download = 'https://github.com/Alpenl/iris/releases/latest';
+const repo = 'https://github.com/Alpenl/iris';
+
+const t = en
+	? {
+			eyebrow: 'Media player for macOS and Windows',
+			title: ['A quiet, fast', 'media player'],
+			lede: 'Iris plays photos, video and audio in one native window. Playback runs on mpv, the interface is written in Rust, and plugins run in a WebAssembly sandbox.',
+			download: 'Download',
+			docs: 'Read the docs',
+			meta: ['Free and open source', 'MIT or Apache-2.0', 'Early development'],
+			fig1: 'Playing a video, with the folder in the sidebar',
+			featuresKicker: 'What it does',
+			featuresTitle: 'One player for everything you open',
+			features: [
+				{
+					n: '01',
+					title: 'mpv playback',
+					body: 'Hardware decoding (VideoToolbox on macOS, D3D11VA on Windows), chapters, A-B loop, 0.25×–4× speed, subtitle styling and network streams.',
+				},
+				{
+					n: '02',
+					title: 'Native interface',
+					body: 'Written in Rust with GPUI, not a web page in a window. Chinese and English UI, custom shortcuts and mouse gestures, workspace presets.',
+				},
+				{
+					n: '03',
+					title: 'Photos',
+					body: 'Wide-gamut photos, embedded ICC profiles, EXIF and HEIC orientation. Zoom at the pointer, pan, and run slideshows. Remote photos are read in ranges.',
+				},
+				{
+					n: '04',
+					title: 'Sandboxed plugins',
+					body: 'Plugins are WebAssembly modules in a Wasmtime sandbox. They can only do what you approved: add sources, sidebar panels, overlays and themes.',
+				},
+			],
+			themeKicker: 'Themes',
+			themeTitle: 'A theme is one file',
+			themeBody: 'Colors, corner radius, bar heights, fonts and icons all live in plugin.json. No code and no build step: zip it and install it.',
+			themeLink: 'Theme quick start',
+			fig2: 'The Daylight Studio example theme',
+			pluginsKicker: 'Plugins',
+			pluginsTitle: 'Extend Iris without trusting it blindly',
+			plugins: [
+				['Sources', 'Connect cloud drives, a NAS or video sites. Browse and search in the sidebar; Iris fetches streams within the plugin’s network grant.'],
+				['Interface', 'Put controls in the sidebar, dialogs, the dock status area, the toolbar and overlays on the picture.'],
+				['Install and update', 'Paste a GitHub repository in Settings → Plugins. Iris checks the SHA-256 digest, shows the permissions for review, then checks for updates.'],
+			],
+			pluginsLink: 'Plugin development overview',
+			rustLink: 'Rust plugin quick start',
+			ctaTitle: 'Get Iris',
+			ctaBody: `Iris ${IRIS_PIN.latestRelease} for macOS (Apple silicon and Intel) and Windows. The packages are not signed yet, so your system will warn you the first time.`,
+			install: 'Installation guide',
+		}
+	: {
+			eyebrow: 'macOS 与 Windows 上的媒体播放器',
+			title: ['安静、利落的', '媒体播放器'],
+			lede: 'Iris 在一个原生窗口里看照片、看视频、听音频。播放交给 mpv，界面用 Rust 写成，插件运行在 WebAssembly 沙箱里。',
+			download: '下载',
+			docs: '阅读文档',
+			meta: ['免费开源', 'MIT 或 Apache-2.0', '早期开发阶段'],
+			fig1: '播放视频，侧栏浏览当前文件夹',
+			featuresKicker: '功能',
+			featuresTitle: '打开什么，都用它看',
+			features: [
+				{
+					n: '01',
+					title: 'mpv 播放',
+					body: '硬件解码（macOS 用 VideoToolbox，Windows 用 D3D11VA）、章节、A-B 循环、0.25×–4× 变速、字幕样式和网络流。',
+				},
+				{
+					n: '02',
+					title: '原生界面',
+					body: '界面用 Rust 和 GPUI 编写，不是网页套壳。支持中英文界面、自定义快捷键和鼠标手势，以及工作区预设。',
+				},
+				{
+					n: '03',
+					title: '照片',
+					body: '支持广色域照片、内嵌 ICC、EXIF 和 HEIC 方向，可以按光标缩放、平移和幻灯片播放。远程照片按需分段读取。',
+				},
+				{
+					n: '04',
+					title: '沙箱插件',
+					body: '插件是 WebAssembly 模块，运行在 Wasmtime 沙箱里，只能做你批准的事：添加数据源、侧栏面板、画面叠层和主题。',
+				},
+			],
+			themeKicker: '主题',
+			themeTitle: '一个文件就是一个主题',
+			themeBody: '配色、圆角、栏高、字体和图标都写在 plugin.json 里。不写代码、不用编译，压缩成安装包就能装。',
+			themeLink: '主题快速开始',
+			fig2: '示例主题「晴日工作室」',
+			pluginsKicker: '插件',
+			pluginsTitle: '能扩展，也有边界',
+			plugins: [
+				['数据源', '接入网盘、NAS 或视频网站，在侧栏浏览和搜索。播放时由 Iris 在插件获批的网络范围内拉流。'],
+				['界面扩展', '在侧栏、弹窗、底栏状态区、工具栏和画面叠层里放控件。'],
+				['安装与更新', '在「设置 → 插件」里输入 GitHub 仓库即可安装。Iris 校验 SHA-256 摘要、弹出权限审核，之后在后台检查更新。'],
+			],
+			pluginsLink: '插件开发概览',
+			rustLink: 'Rust 插件快速开始',
+			ctaTitle: '下载 Iris',
+			ctaBody: `Iris ${IRIS_PIN.latestRelease}，支持 macOS（Apple 芯片与 Intel）和 Windows。安装包还没有签名，首次打开时系统会拦截。`,
+			install: '安装说明',
+		};
+
+const heroShot = en ? heroEn : heroZh;
+const themeShot = en ? themeEn : themeZh;
+---
+
+<div class="iris-landing not-content">
+	<section class="frame hero">
+		<span class="cross tl"></span><span class="cross tr"></span>
+		<div class="hero-inner">
+			<Image src={logo} alt="" class="hero-mark" width={56} />
+			<p class="eyebrow">{t.eyebrow}</p>
+			<h1 id="_top" class="display">
+				<em>{t.title[0]}</em><br />{t.title[1]}
+			</h1>
+			<p class="lede">{t.lede}</p>
+			<div class="actions">
+				<a class="btn primary" href={download} data-key="d">
+					{t.download}<kbd class="iris-kbd">D</kbd>
+				</a>
+				<a class="btn" href={docs('guide/install/')} data-key="i">
+					{t.docs}<kbd class="iris-kbd">I</kbd>
+				</a>
+			</div>
+			<ul class="meta">
+				{t.meta.map((m) => <li>{m}</li>)}
+			</ul>
+		</div>
+	</section>
+
+	<section class="frame shot-frame">
+		<figure class="shot">
+			<div class="window">
+				<Image src={heroShot} alt={t.fig1} widths={[960, 1600, 2400]} sizes="(max-width: 76rem) 100vw, 66rem" quality={85} loading="eager" />
+			</div>
+			<figcaption><span class="fig">{en ? 'Fig. 1' : '图 1'}</span>{t.fig1}</figcaption>
+		</figure>
+		<span class="cross bl"></span><span class="cross br"></span>
+	</section>
+
+	<section class="frame">
+		<header class="section-head">
+			<p class="kicker">{t.featuresKicker}</p>
+			<h2>{t.featuresTitle}</h2>
+		</header>
+		<div class="features">
+			{
+				t.features.map((f) => (
+					<article class="feature">
+						<span class="num">{f.n}</span>
+						<h3>{f.title}</h3>
+						<p>{f.body}</p>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="frame split">
+		<div class="split-text">
+			<p class="kicker">{t.themeKicker}</p>
+			<h2>{t.themeTitle}</h2>
+			<p>{t.themeBody}</p>
+			<div class="code">
+				<div class="code-bar"><span>plugin.json</span><span class="dim">{en ? 'excerpt' : '节选'}</span></div>
+				<pre><code><span class="p">{'{'}</span>
+  <span class="k">"id"</span>: <span class="s">"example.daylight-studio"</span>,
+  <span class="k">"permissions"</span>: [<span class="s">"ui_theme"</span>],
+  <span class="k">"theme"</span>: <span class="p">{'{'}</span>
+    <span class="k">"mode"</span>: <span class="s">"light"</span>,
+    <span class="k">"window_bg"</span>: <span class="s">"#F7F8FA"</span>,
+    <span class="k">"accent"</span>: <span class="s">"#B43B0A"</span>,
+    <span class="k">"corner_radius"</span>: <span class="n">8.0</span>,
+    <span class="k">"preferred_chrome_style"</span>: <span class="s">"standard"</span>
+  <span class="p">{'}'}</span>
+<span class="p">{'}'}</span></code></pre>
+			</div>
+			<a class="arrow-link" href={docs('plugins/theme-quickstart/')}>{t.themeLink} →</a>
+		</div>
+		<figure class="shot small">
+			<div class="window">
+				<Image src={themeShot} alt={t.fig2} widths={[800, 1280, 1600]} sizes="(max-width: 60rem) 100vw, 36rem" quality={85} />
+			</div>
+			<figcaption><span class="fig">{en ? 'Fig. 2' : '图 2'}</span>{t.fig2}</figcaption>
+		</figure>
+	</section>
+
+	<section class="frame">
+		<header class="section-head">
+			<p class="kicker">{t.pluginsKicker}</p>
+			<h2>{t.pluginsTitle}</h2>
+		</header>
+		<ol class="rows">
+			{
+				t.plugins.map(([title, body]) => (
+					<li>
+						<h3>{title}</h3>
+						<p>{body}</p>
+					</li>
+				))
+			}
+		</ol>
+		<div class="links">
+			<a class="arrow-link" href={docs('plugins/overview/')}>{t.pluginsLink} →</a>
+			<a class="arrow-link" href={docs('plugins/rust-quickstart/')}>{t.rustLink} →</a>
+		</div>
+	</section>
+
+	<section class="frame cta">
+		<span class="cross bl"></span><span class="cross br"></span>
+		<h2 class="display small"><em>{t.ctaTitle}</em></h2>
+		<p>{t.ctaBody}</p>
+		<div class="actions">
+			<a class="btn primary" href={download}>{t.download}<span class="ext">↗</span></a>
+			<a class="btn" href={docs('guide/install/')}>{t.install}</a>
+			<a class="btn ghost" href={repo}>GitHub<span class="ext">↗</span></a>
+		</div>
+	</section>
+
+	<footer class="site-foot">
+		<span>Iris · MIT OR Apache-2.0</span>
+		<nav>
+			<a href={docs('guide/install/')}>{t.install}</a>
+			<a href={docs('plugins/overview/')}>{t.pluginsLink}</a>
+			<a href={repo}>GitHub</a>
+			<a href="https://github.com/Alpenl/iris-website">{en ? 'Site source' : '网站源码'}</a>
+		</nav>
+	</footer>
+</div>
+
+<script>
+	// Single-key shortcuts shown on the hero buttons, as on zed.dev.
+	document.addEventListener('keydown', (e) => {
+		if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+		const el = e.target as HTMLElement | null;
+		if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+		if (document.querySelector('dialog[open]')) return;
+		const link = document.querySelector<HTMLAnchorElement>(`.iris-landing [data-key="${e.key.toLowerCase()}"]`);
+		if (link) {
+			e.preventDefault();
+			link.click();
+		}
+	});
+</script>
+
+<style>
+	.iris-landing {
+		--frame-pad: clamp(1.25rem, 4vw, 3.5rem);
+		margin-inline: auto;
+		max-width: 72rem;
+		color: var(--sl-color-text);
+	}
+
+	.frame {
+		position: relative;
+		border-inline: 1px solid var(--iris-rule);
+		border-bottom: 1px dashed var(--iris-rule-strong);
+		padding: clamp(2.5rem, 6vw, 4.5rem) var(--frame-pad);
+	}
+
+	.frame.cta {
+		border-bottom: 1px solid var(--iris-rule);
+	}
+
+	/* Crosshair marks on frame corners */
+	.cross {
+		position: absolute;
+		width: 15px;
+		height: 15px;
+		pointer-events: none;
+	}
+	.cross::before,
+	.cross::after {
+		content: '';
+		position: absolute;
+		background: var(--sl-color-gray-3);
+	}
+	.cross::before {
+		left: 7px;
+		top: 0;
+		width: 1px;
+		height: 15px;
+	}
+	.cross::after {
+		top: 7px;
+		left: 0;
+		width: 15px;
+		height: 1px;
+	}
+	.cross.tl {
+		top: -8px;
+		left: -8px;
+	}
+	.cross.tr {
+		top: -8px;
+		right: -8px;
+	}
+	.cross.bl {
+		bottom: -8px;
+		left: -8px;
+	}
+	.cross.br {
+		bottom: -8px;
+		right: -8px;
+	}
+
+	/* Hero */
+	.hero {
+		border-top: 1px solid var(--iris-rule);
+		margin-top: 1.5rem;
+		padding-top: clamp(3rem, 9vw, 6.5rem);
+		padding-bottom: clamp(2.5rem, 6vw, 4rem);
+		background-image: radial-gradient(var(--iris-rule) 1px, transparent 1px);
+		background-size: 22px 22px;
+		background-position: -11px -11px;
+	}
+
+	.hero-inner {
+		max-width: 44rem;
+	}
+
+	.hero-mark {
+		width: 3.25rem;
+		height: auto;
+		margin-bottom: 1.75rem;
+	}
+
+	.eyebrow,
+	.kicker {
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-3);
+		margin: 0 0 1rem;
+	}
+
+	.kicker::before {
+		content: '';
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		margin-inline-end: 0.6rem;
+		background: var(--sl-color-accent);
+		vertical-align: 0.05em;
+	}
+
+	.display {
+		font-family: var(--iris-serif);
+		font-weight: 400;
+		font-size: clamp(2.6rem, 7vw, 4.75rem);
+		line-height: 1.04;
+		letter-spacing: -0.035em;
+		color: var(--iris-heading);
+		margin: 0;
+	}
+
+	.display em {
+		font-style: italic;
+		font-weight: 300;
+		color: var(--sl-color-text-accent);
+	}
+
+	:global(:root[lang='zh-CN']) .display {
+		letter-spacing: -0.01em;
+		line-height: 1.15;
+	}
+
+	:global(:root[lang='zh-CN']) .display em {
+		font-style: normal;
+		font-weight: 400;
+	}
+
+	.display.small {
+		font-size: clamp(2rem, 5vw, 3.25rem);
+	}
+
+	.lede {
+		margin: 1.75rem 0 0;
+		font-size: 1.125rem;
+		line-height: 1.7;
+		max-width: 36rem;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2.25rem;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.6rem 0.7rem 0.6rem 1.05rem;
+		border: 1px solid var(--iris-rule-strong);
+		border-radius: 0.4rem;
+		background: var(--iris-panel);
+		color: var(--iris-heading);
+		font-size: 0.95rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			transform 0.12s ease,
+			border-color 0.12s ease,
+			background 0.12s ease;
+	}
+
+	.btn:hover {
+		border-color: var(--sl-color-gray-3);
+		transform: translateY(-1px);
+	}
+
+	.btn.primary {
+		background: var(--iris-btn-bg);
+		border-color: var(--iris-btn-bg);
+		color: var(--iris-btn-text);
+	}
+
+	.btn.primary:hover {
+		background: var(--sl-color-accent);
+		border-color: var(--sl-color-accent);
+		color: #fff;
+	}
+
+	.btn.ghost {
+		background: transparent;
+		border-color: transparent;
+	}
+
+	.btn.ghost:hover {
+		border-color: var(--iris-rule-strong);
+	}
+
+	.btn .iris-kbd {
+		font-size: 0.72rem;
+		border-bottom-width: 1px;
+	}
+
+	.btn.primary .iris-kbd {
+		background: transparent;
+		color: inherit;
+		border-color: color-mix(in srgb, currentColor 40%, transparent);
+	}
+
+	@media (hover: none) {
+		.btn .iris-kbd {
+			display: none;
+		}
+	}
+
+	.btn .ext {
+		font-size: 0.85em;
+		opacity: 0.7;
+		padding-inline-end: 0.35rem;
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--sl-font-mono);
+		font-size: 0.78rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.meta li::before {
+		content: '✓';
+		margin-inline-end: 0.45rem;
+		color: var(--sl-color-text-accent);
+	}
+
+	/* Screenshot frames */
+	.shot-frame {
+		padding-top: 0;
+		background: linear-gradient(to bottom, transparent, var(--sl-color-gray-7));
+	}
+
+	:global(:root:not([data-theme='light'])) .shot-frame {
+		background: linear-gradient(to bottom, transparent, #181715);
+	}
+
+	.shot {
+		margin: 0;
+	}
+
+	.window {
+		border: 1px solid var(--iris-rule-strong);
+		border-radius: 0.75rem;
+		overflow: hidden;
+		box-shadow: var(--iris-shadow);
+		background: #111;
+		line-height: 0;
+	}
+
+	.window img {
+		width: 100%;
+		height: auto;
+		display: block;
+	}
+
+	figcaption {
+		margin-top: 0.9rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.78rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	figcaption .fig {
+		color: var(--iris-heading);
+		margin-inline-end: 0.75rem;
+	}
+
+	/* Section heads */
+	.section-head {
+		margin-bottom: 2.5rem;
+	}
+
+	h2 {
+		font-family: var(--iris-serif);
+		font-weight: 400;
+		font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		color: var(--iris-heading);
+		margin: 0;
+	}
+
+	h3 {
+		font-family: var(--iris-serif);
+		font-weight: 500;
+		font-size: 1.2rem;
+		letter-spacing: -0.01em;
+		color: var(--iris-heading);
+		margin: 0;
+	}
+
+	/* Feature grid */
+	.features {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		border-top: 1px solid var(--iris-rule);
+		border-left: 1px solid var(--iris-rule);
+	}
+
+	.feature {
+		position: relative;
+		padding: 1.75rem 1.75rem 2rem;
+		border-right: 1px solid var(--iris-rule);
+		border-bottom: 1px solid var(--iris-rule);
+		background: var(--iris-panel);
+		transition: background 0.15s ease;
+	}
+
+	.feature:hover {
+		background: color-mix(in srgb, var(--iris-panel) 70%, var(--iris-accent-soft));
+	}
+
+	.feature .num {
+		display: block;
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+		color: var(--sl-color-text-accent);
+		margin-bottom: 1.5rem;
+	}
+
+	.feature p {
+		margin: 0.6rem 0 0;
+		font-size: 0.95rem;
+		line-height: 1.7;
+	}
+
+	/* Theme split */
+	.split {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		gap: clamp(2rem, 4vw, 3.5rem);
+		align-items: start;
+	}
+
+	.split-text > p {
+		margin: 1.25rem 0 0;
+	}
+
+	.code {
+		margin-top: 1.75rem;
+		border: 1px solid var(--iris-rule);
+		border-radius: 0.5rem;
+		background: var(--iris-panel);
+		overflow: hidden;
+	}
+
+	.code-bar {
+		display: flex;
+		justify-content: space-between;
+		padding: 0.45rem 0.9rem;
+		border-bottom: 1px solid var(--iris-rule);
+		font-family: var(--sl-font-mono);
+		font-size: 0.72rem;
+		color: var(--iris-heading);
+	}
+
+	.code-bar .dim {
+		color: var(--sl-color-gray-3);
+	}
+
+	.code pre {
+		margin: 0;
+		padding: 0.9rem 1rem;
+		overflow-x: auto;
+		font-family: var(--sl-font-mono);
+		font-size: 0.78rem;
+		line-height: 1.65;
+		color: var(--sl-color-gray-2);
+		background: transparent;
+		border: none;
+	}
+
+	.code .k {
+		color: var(--iris-heading);
+	}
+	.code .s {
+		color: var(--sl-color-text-accent);
+	}
+	.code .n {
+		color: #2f7d6d;
+	}
+	:global(:root:not([data-theme='light'])) .code .n {
+		color: #7cc7b2;
+	}
+	.code .p {
+		color: var(--sl-color-gray-3);
+	}
+
+	.arrow-link {
+		display: inline-block;
+		margin-top: 1.5rem;
+		font-weight: 500;
+		color: var(--sl-color-text-accent);
+		text-decoration: none;
+		border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+	}
+
+	.arrow-link:hover {
+		border-bottom-color: currentColor;
+	}
+
+	/* Plugin rows */
+	.rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--iris-rule);
+		counter-reset: row;
+	}
+
+	.rows li {
+		display: grid;
+		grid-template-columns: 3rem minmax(10rem, 14rem) minmax(0, 1fr);
+		gap: 1rem;
+		align-items: baseline;
+		padding: 1.4rem 0;
+		border-bottom: 1px solid var(--iris-rule);
+		counter-increment: row;
+	}
+
+	.rows li::before {
+		content: counter(row, decimal-leading-zero);
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.rows p {
+		margin: 0;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 2rem;
+	}
+
+	/* CTA */
+	.cta {
+		text-align: center;
+		padding-block: clamp(3rem, 8vw, 5.5rem);
+		background-image: radial-gradient(var(--iris-rule) 1px, transparent 1px);
+		background-size: 22px 22px;
+	}
+
+	.cta > p {
+		max-width: 34rem;
+		margin: 1.25rem auto 0;
+	}
+
+	.cta .actions {
+		justify-content: center;
+	}
+
+	.site-foot {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.75rem 2rem;
+		padding: 1.5rem 0 3rem;
+		font-family: var(--sl-font-mono);
+		font-size: 0.75rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.site-foot nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+	}
+
+	.site-foot a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.site-foot a:hover {
+		color: var(--sl-color-text-accent);
+	}
+
+	@media (max-width: 60rem) {
+		.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 44rem) {
+		.features {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.rows li {
+			grid-template-columns: 2.25rem minmax(0, 1fr);
+		}
+		.rows li p {
+			grid-column: 2;
+		}
+		.frame {
+			border-inline: none;
+		}
+		.cross {
+			display: none;
+		}
+	}
+</style>
