@@ -175,9 +175,14 @@ iris-lang-select label {
 }
 
 @media (min-width: 50rem) {
+	/* Search sits at the right, next to the GitHub link, like the other header controls */
+	.header > div:has(> site-search) {
+		justify-content: flex-end;
+	}
+
 	site-search button[data-open-modal] {
 		height: 2rem;
-		max-width: 15rem;
+		width: 13.5rem;
 		padding-inline: 0.6rem 0.3rem;
 		border: 1px solid var(--iris-btn-border);
 		border-radius: 4px;

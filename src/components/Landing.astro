@@ -131,7 +131,7 @@ const marks = '<i class="mark l"></i><i class="mark r"></i>';
 		<p class="pill">
 			{t.pill.map((p, i) => <>{i > 0 && <span class="sep" aria-hidden="true">·</span>}<span>{p}</span></>)}
 		</p>
-		<h1 id="_top" class="display">{t.title}</h1>
+		<h1 id="_top" class="display">{t.title}<Image class="title-logo" src={logo} alt="" width={96} loading="eager" /></h1>
 		<p class="lede">{t.lede}</p>
 		<Fragment set:html={marks} />
 	</section>
@@ -551,6 +551,14 @@ _ =&gt; <span class="k">Vec</span>::new(),</code></pre>
 		letter-spacing: -0.03em;
 		color: var(--iris-heading);
 		text-wrap: balance;
+	}
+
+	.display :global(.title-logo) {
+		display: inline-block;
+		width: 0.78em;
+		height: auto;
+		margin-inline-start: 0.3em;
+		vertical-align: -0.06em;
 	}
 
 	:global(:root[lang='zh-CN']) .display {
