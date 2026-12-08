@@ -12,7 +12,7 @@ This page uses the scaffold in the iris repository to generate a minimal plugin.
 
 ## What you need
 
-- Iris v0.0.16 or later (this page was tested on v0.0.16). For differences from earlier versions, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- Iris v0.0.23 or later (this page was tested on v0.0.23). For differences from earlier versions, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 - [rustup](https://rustup.rs). The `rust-toolchain.toml` the scaffold writes pins Rust 1.100.0 and the `wasm32-unknown-unknown` target, and rustup installs them for you.
 - Python 3.11 or later. The `python3` that comes with macOS is 3.9 and fails with `No module named 'tomllib'`, so install a newer one (for example `brew install python`).
 - A copy of the iris repository, to run the scaffold script:
@@ -48,7 +48,7 @@ This page uses the scaffold in the iris repository to generate a minimal plugin.
 
    ```toml title="Cargo.toml"
    [dependencies]
-   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", tag = "v0.0.16" }
+   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", tag = "v0.0.23" }
    ```
 
 3. Run the unit tests. The SDK comes with `MockHost`, so the tests run on your machine without Iris:

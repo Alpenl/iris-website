@@ -7,7 +7,7 @@ import VersionNote from '../../../../components/VersionNote.astro';
 
 <VersionNote />
 
-Every plugin package has a `plugin.json` at its root. It is strictly checked JSON: **if the top level has a field Iris doesn't know, the whole plugin is refused**. The inside of `theme` is the exception; see the [theme reference](/iris-website/en/reference/theme/#forward-compatibility).
+Every plugin package has a `plugin.json` at its root. It is strictly checked JSON: **if the top level has a field Iris doesn't know, the whole plugin is refused**. The insides of `theme` and `presets` are the exceptions; see the [theme reference](/iris-website/en/reference/theme/#forward-compatibility) and [Workspace presets](/iris-website/en/reference/presets/#forward-compatibility).
 
 ## Minimal examples
 
@@ -47,19 +47,20 @@ Every plugin package has a `plugin.json` at its root. It is strictly checked JSO
 | `abi` | number | yes | Always `2` |
 | `author` | string | no | Author, at most 256 bytes |
 | `description` | string | no | Summary, at most 2048 bytes |
-| `entry` | string or `null` | yes | `"plugin.wasm"` for a Wasm plugin (no other value is allowed), `null` for a theme-only plugin. At least one of `entry` and `theme` must be present |
+| `entry` | string or `null` | yes | `"plugin.wasm"` for a Wasm plugin (no other value is allowed), `null` for a declarative plugin (theme or presets only). When `entry` is `null`, at least one of `theme` and `presets` must be present |
 | `permissions` | array of strings | no | Requested permissions; see [Permissions](#permissions). No duplicates |
 | `network` | object | no | What the plugin may reach on the network; see [Network](#network) |
 | `commands` | array | no | Commands; see [Commands](#commands). At most 256 |
 | `sources` | array | no | Data sources; see [Sources](#sources). Only useful with the `media_source` permission. At most 256 |
 | `source_provider` | object | no | A data source the user can add connections to; see [Sources](#sources) |
 | `theme` | object | no | A theme; see the [theme reference](/iris-website/en/reference/theme/). Needs the `ui_theme` permission |
+| `presets` | array | no | Workspace presets; see [Workspace presets](/iris-website/en/reference/presets/). At most 16. Supported from Iris v0.0.23 |
 | `url_patterns` | array of strings | no | Web page addresses a `url_resolver` plugin can handle; see [URL patterns](#url-patterns). At most 64 |
 | `sensitive_keys` | array of strings | no | Sensitive parameter names specific to the plugin (such as cookie names). The host masks their values in logs. At most 64, each 3–128 bytes, only letters, digits, `_` and `-`, deduplicated without regard to case |
 | `subscribe_events` | array of strings | no | Extra host events to receive: `media_closed`, `media_ended`, `seeked`, `workspace_changed`, `queue_changed`. Without subscribing, the plugin doesn't get them. No duplicates, at most 64 |
 | `settings_command_id` | string | no | Shows a Settings button on the plugin's detail page that runs this command. Must be an ID declared in `commands` |
 
-`subscribe_events` and `settings_command_id` make the install fail on Iris v0.0.13. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+`subscribe_events` and `settings_command_id` make the install fail on Iris v0.0.13, and `presets` makes it fail on every version before v0.0.23. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 
 The removed `chrome` field is refused. Use `theme.preferred_chrome_style` for the chrome style instead.
 
@@ -97,7 +98,7 @@ A command in the right-click menu does not get the selected file or any extra pe
 
 ## Sources
 
-`sources` declares the data sources a plugin provides. They appear under Sources in the sidebar.
+`sources` declares the data sources a plugin provides. They appear under Library in the sidebar (before Iris v0.0.22 this tab was called Sources).
 
 | Field | Required | Meaning |
 |---|---|---|

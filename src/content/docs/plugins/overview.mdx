@@ -11,11 +11,11 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 ## 两种插件
 
-| | 纯主题 | Wasm 插件 |
+| | 声明式（主题、预设） | Wasm 插件 |
 |---|---|---|
-| 内容 | 只有 `plugin.json`，`entry` 为 `null`，写一个 `theme` | `plugin.json` + `plugin.wasm` |
+| 内容 | 只有 `plugin.json`，`entry` 为 `null`，写 `theme`、`presets` 或两者都写 | `plugin.json` + `plugin.wasm` |
 | 要写代码吗 | 不用 | 用 Rust（或其他能编译到 `wasm32-unknown-unknown` 的语言） |
-| 能做什么 | 配色、尺寸、字体、图标、推荐界面样式 | 数据源、侧栏和弹窗、状态和工具栏按钮、画面叠层、命令、网络访问等，也可以在运行时设置主题 |
+| 能做什么 | 配色、尺寸、字体、图标、推荐界面样式；[工作区预设](/iris-website/reference/presets/)（v0.0.23 起） | 数据源、侧栏和弹窗、状态和工具栏按钮、画面叠层、命令、网络访问等，也可以在运行时设置主题和预设 |
 | 从哪开始 | [快速开始：主题](/iris-website/plugins/theme-quickstart/) | [快速开始：Rust 插件](/iris-website/plugins/rust-quickstart/) |
 
 ## 运行方式
@@ -46,16 +46,26 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 插件协议版本（`protocol: 2`、`abi: 2`）相同，**不代表**所有字段在每个 Iris 版本上都能用。清单里没有「最低 Iris 版本」字段，旧版本遇到不认识的字段时，多数情况下会直接拒绝安装。
 
-| 功能 | v0.0.13 | v0.0.14、v0.0.15 | v0.0.16 及以后 |
-|---|---|---|---|
-| 协议 2 / ABI 2 基本功能 | 支持 | 支持 | 支持 |
-| `preferred_chrome_style: "minimal"` | 不认识，拒绝安装 | 支持 | 支持 |
-| 主题的 `shell`、`accent_text`、`corner_radius_md`、`corner_radius_sm` | 不认识，拒绝安装 | 支持 | 支持 |
-| 主题里写了宿主不认识的字段 | 拒绝安装 | 忽略该字段 | 忽略该字段 |
-| 清单的 `subscribe_events`、`settings_command_id` | 不认识，拒绝安装 | 支持 | 支持 |
-| 清单顶层写了宿主不认识的字段 | 拒绝安装 | 仍然拒绝安装 | 仍然拒绝安装 |
-| 图标 SVG 没写尺寸（`viewBox`，或 `width` 加 `height`） | 接受 | 接受 | 拒绝安装 |
+| 功能 | v0.0.13 | v0.0.14、v0.0.15 | v0.0.16 | v0.0.17–v0.0.22 | v0.0.23 及以后 |
+|---|---|---|---|---|---|
+| 协议 2 / ABI 2 基本功能 | 支持 | 支持 | 支持 | 支持 | 支持 |
+| `preferred_chrome_style: "minimal"` | 不认识，拒绝安装 | 支持 | 支持 | 支持 | 支持 |
+| 主题的 `shell`、`accent_text`、`corner_radius_md`、`corner_radius_sm` | 不认识，拒绝安装 | 支持 | 支持 | 支持 | 支持 |
+| 主题的 `shell.fit_window_to_video` | 不认识，拒绝安装 | 忽略该字段 | 忽略该字段 | 支持 | 支持 |
+| 主题里写了宿主不认识的字段 | 拒绝安装 | 忽略该字段 | 忽略该字段 | 忽略该字段 | 忽略该字段 |
+| 清单的 `subscribe_events`、`settings_command_id` | 不认识，拒绝安装 | 支持 | 支持 | 支持 | 支持 |
+| 清单的 `presets`（工作区预设） | 不认识，拒绝安装 | 不认识，拒绝安装 | 不认识，拒绝安装 | 不认识，拒绝安装 | 支持 |
+| 清单顶层写了宿主不认识的字段 | 拒绝安装 | 仍然拒绝安装 | 仍然拒绝安装 | 仍然拒绝安装 | 仍然拒绝安装 |
+| 图标 SVG 没写尺寸（`viewBox`，或 `width` 加 `height`） | 接受 | 接受 | 拒绝安装 | 拒绝安装 | 拒绝安装 |
 
-v0.0.16 没有新增插件字段，只把图标 SVG 的规则收紧了（见[主题参考](/iris-website/reference/theme/#图标)）。按 v0.0.16 规则写的插件，在 v0.0.14 和 v0.0.15 上也能装；反过来，旧版本接受的图标在 v0.0.16 上可能被拒。
+各版本的变化：
 
-本站文档按 v0.0.16 编写和实测。提交到社区目录时，把 `min_iris_version` 设为 `"0.0.16"`（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)）。只有在更早的版本上实际试过，才把它调低。
+- **v0.0.16** 没有新增插件字段，只把图标 SVG 的规则收紧了（见[主题参考](/iris-website/reference/theme/#图标)）。旧版本接受的图标在 v0.0.16 上可能被拒。
+- **v0.0.17** 给主题的 `shell` 加了 `fit_window_to_video`（窗口贴合视频）。v0.0.14–v0.0.16 会忽略它，所以写上也不影响在这些版本上安装。
+- **v0.0.18–v0.0.22** 没有改插件协议。
+- **v0.0.23** 加了清单顶层的 `presets`，以及运行时的 `SetPresets`、`ActivatePreset` 命令和 `PresetActivated`、`PresetDeactivated` 事件，见[工作区预设](/iris-website/reference/presets/)。`presets` 在顶层，旧版本不认识就会拒绝安装整个插件。
+
+本站文档按 v0.0.23 编写和实测。提交到社区目录时（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)），按插件实际用到的功能设 `min_iris_version`：
+
+- 清单里写了 `presets`：设为 `"0.0.23"`。
+- 没写 `presets`、按 v0.0.16 的图标规则写的插件：设为 `"0.0.16"`。只有在更早的版本上实际试过，才把它调低。

@@ -128,6 +128,7 @@ import VersionNote from '../../../components/VersionNote.astro';
 | `hide_dividers` | 布尔 | 隐藏分隔线：标题栏和底栏的边框、侧栏的分区线和边线、底栏按钮分组之间的竖线。间距不变 |
 | `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | 设置等入口在侧栏的位置。`auto` 表示标题栏隐藏时放在侧栏底部，否则不放 |
 | `viewport_drag_window` | 布尔 | 拖动画面是否移动窗口 |
+| `fit_window_to_video` | 布尔 | 窗口是否贴合视频比例（去掉黑边、缩放时保持比例）。`minimal` 样式默认开，其他样式默认关。用户在设置里把「窗口贴合视频」设为「开启」或「关闭」时，以用户为准。Iris v0.0.17 起支持，更早的版本会忽略 |
 | `sidebar_width` | 数字 | 侧栏宽度建议，实际取 160–640。只在本次运行有效，用户拖动调整过则以用户为准 |
 | `floating_dock_max_width` | 数字 | 悬浮底栏最大宽度。`0` 表示通栏，其他值取 420–1600 |
 | `dock_margin` | 数字 | 悬浮或悬停底栏四周的留白，取 0–48 |

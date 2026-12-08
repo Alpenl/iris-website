@@ -128,6 +128,7 @@ This is only a suggestion. **It only takes effect when the user's Chrome Style s
 | `hide_dividers` | boolean | Hide divider lines: titlebar and dock borders, sidebar section lines and edges, and the vertical lines between button groups in the dock. Spacing stays the same |
 | `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | Where entries such as Settings go in the sidebar. `auto` puts them at the bottom of the sidebar when the title bar is hidden, and nowhere otherwise |
 | `viewport_drag_window` | boolean | Whether dragging the video moves the window |
+| `fit_window_to_video` | boolean | Whether the window fits the video's aspect ratio (no black bars, and resizing keeps the ratio). On by default for `minimal`, off for the other styles. If the user sets Fit Window to Video to On or Off in Settings, the user's choice wins. Supported from Iris v0.0.17; earlier versions ignore it |
 | `sidebar_width` | number | Suggested sidebar width, clamped to 160–640. Only applies to the current run, and a width the user set by dragging wins |
 | `floating_dock_max_width` | number | Maximum width of the floating dock. `0` means full width; other values are clamped to 420–1600 |
 | `dock_margin` | number | Space around a floating or hover dock, clamped to 0–48 |

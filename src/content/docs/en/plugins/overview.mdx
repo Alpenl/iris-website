@@ -11,11 +11,11 @@ An Iris plugin is an `.irisplugin` package (a ZIP file). It has a `plugin.json` 
 
 ## Two kinds of plugin
 
-| | Theme only | Wasm plugin |
+| | Declarative (theme, presets) | Wasm plugin |
 |---|---|---|
-| Contents | Just `plugin.json`, with `entry` set to `null` and a `theme` | `plugin.json` + `plugin.wasm` |
+| Contents | Just `plugin.json`, with `entry` set to `null` and a `theme`, `presets`, or both | `plugin.json` + `plugin.wasm` |
 | Code needed | None | Rust, or another language that compiles to `wasm32-unknown-unknown` |
-| What it can do | Colors, sizes, fonts, icons, and a suggested chrome style | Data sources, sidebar panels and dialogs, status and toolbar buttons, viewport overlays, commands, network access and more. It can also set a theme at runtime |
+| What it can do | Colors, sizes, fonts, icons, and a suggested chrome style; [workspace presets](/iris-website/en/reference/presets/) (from v0.0.23) | Data sources, sidebar panels and dialogs, status and toolbar buttons, viewport overlays, commands, network access and more. It can also set a theme and presets at runtime |
 | Start here | [Quick start: theme](/iris-website/en/plugins/theme-quickstart/) | [Quick start: Rust plugin](/iris-website/en/plugins/rust-quickstart/) |
 
 ## How plugins run
@@ -46,16 +46,26 @@ Plugins cannot change the following, so the user can always get the UI back:
 
 The same plugin protocol (`protocol: 2`, `abi: 2`) **does not mean** every field works in every Iris version. The manifest has no "minimum Iris version" field, and an older Iris usually refuses to install a plugin that uses a field it doesn't know.
 
-| Feature | v0.0.13 | v0.0.14, v0.0.15 | v0.0.16 and later |
-|---|---|---|---|
-| Basic protocol 2 / ABI 2 | Supported | Supported | Supported |
-| `preferred_chrome_style: "minimal"` | Unknown, install refused | Supported | Supported |
-| Theme `shell`, `accent_text`, `corner_radius_md`, `corner_radius_sm` | Unknown, install refused | Supported | Supported |
-| A theme field the host doesn't know | Install refused | Field ignored | Field ignored |
-| Manifest `subscribe_events`, `settings_command_id` | Unknown, install refused | Supported | Supported |
-| A top-level manifest field the host doesn't know | Install refused | Still refused | Still refused |
-| Icon SVG without a size (`viewBox`, or `width` plus `height`) | Accepted | Accepted | Install refused |
+| Feature | v0.0.13 | v0.0.14, v0.0.15 | v0.0.16 | v0.0.17–v0.0.22 | v0.0.23 and later |
+|---|---|---|---|---|---|
+| Basic protocol 2 / ABI 2 | Supported | Supported | Supported | Supported | Supported |
+| `preferred_chrome_style: "minimal"` | Unknown, install refused | Supported | Supported | Supported | Supported |
+| Theme `shell`, `accent_text`, `corner_radius_md`, `corner_radius_sm` | Unknown, install refused | Supported | Supported | Supported | Supported |
+| Theme `shell.fit_window_to_video` | Unknown, install refused | Field ignored | Field ignored | Supported | Supported |
+| A theme field the host doesn't know | Install refused | Field ignored | Field ignored | Field ignored | Field ignored |
+| Manifest `subscribe_events`, `settings_command_id` | Unknown, install refused | Supported | Supported | Supported | Supported |
+| Manifest `presets` (workspace presets) | Unknown, install refused | Unknown, install refused | Unknown, install refused | Unknown, install refused | Supported |
+| A top-level manifest field the host doesn't know | Install refused | Still refused | Still refused | Still refused | Still refused |
+| Icon SVG without a size (`viewBox`, or `width` plus `height`) | Accepted | Accepted | Install refused | Install refused | Install refused |
 
-v0.0.16 adds no plugin fields. It only makes the icon SVG rules stricter (see [Theme reference](/iris-website/en/reference/theme/#icons)). A plugin written to the v0.0.16 rules also installs on v0.0.14 and v0.0.15. The reverse isn't true: an icon an older version accepted may be refused by v0.0.16.
+What changed in each version:
 
-These docs are written for and tested on v0.0.16. When you submit to the community directory, set `min_iris_version` to `"0.0.16"` (see [Package and publish](/iris-website/en/plugins/publish/#submit-to-the-community-directory)). Lower it only if you have actually tried the plugin on an earlier version.
+- **v0.0.16** adds no plugin fields. It only makes the icon SVG rules stricter (see [Theme reference](/iris-website/en/reference/theme/#icons)). An icon an older version accepted may be refused by v0.0.16.
+- **v0.0.17** adds `fit_window_to_video` (fit window to video) to the theme's `shell`. v0.0.14–v0.0.16 ignore it, so writing it doesn't stop the plugin from installing there.
+- **v0.0.18–v0.0.22** don't change the plugin protocol.
+- **v0.0.23** adds the top-level manifest field `presets`, the runtime commands `SetPresets` and `ActivatePreset`, and the events `PresetActivated` and `PresetDeactivated`. See [Workspace presets](/iris-website/en/reference/presets/). Because `presets` is a top-level field, older versions refuse to install the whole plugin.
+
+These docs are written for and tested on v0.0.23. When you submit to the community directory (see [Package and publish](/iris-website/en/plugins/publish/#submit-to-the-community-directory)), set `min_iris_version` by the features your plugin actually uses:
+
+- The manifest has `presets`: set it to `"0.0.23"`.
+- No `presets`, and icons follow the v0.0.16 rules: set it to `"0.0.16"`. Lower it only if you have actually tried the plugin on an earlier version.

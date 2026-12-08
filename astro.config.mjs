@@ -28,6 +28,7 @@ const sidebar = [
 		items: [
 			{ label: '清单与权限', translations: { en: 'Manifest and permissions' }, slug: 'reference/manifest' },
 			{ label: '主题', translations: { en: 'Theme' }, slug: 'reference/theme' },
+			{ label: '工作区预设', translations: { en: 'Workspace presets' }, slug: 'reference/presets' },
 		],
 	},
 ];

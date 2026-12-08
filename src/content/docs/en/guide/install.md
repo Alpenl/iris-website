@@ -13,9 +13,12 @@ Get the installer for your platform from [GitHub Releases](https://github.com/Al
 |---|---|
 | macOS Apple Silicon | `Iris-<version>-macos-arm64.dmg` or `.zip` |
 | macOS Intel | `Iris-<version>-macos-x86_64.dmg` or `.zip` |
-| Windows | `Iris-<version>-windows-x86_64-setup.exe` |
+| Windows | `Iris-<version>-windows-x86_64-setup.exe` (installer) or `.zip` (portable, just unzip and run) |
 
-Files with `corresponding-source` in the name are source archives for license compliance. You don't need them to use Iris.
+You don't need the other files to use Iris:
+
+- Files with `corresponding-source` in the name are source archives for license compliance.
+- `Iris-<old>-to-<new>-….delta.zip` files are incremental updates, and `latest.json` with `latest.json.sig` is the signed update manifest. Iris's in-app updater uses them on its own.
 
 ## First launch
 

@@ -1,0 +1,172 @@
+---
+title: 工作区预设
+description: 插件怎样提供工作区预设：plugin.json 里的 presets 字段、全部可调项、权限要求，以及运行时的命令和事件。
+---
+
+import VersionNote from '../../../components/VersionNote.astro';
+
+<VersionNote />
+
+工作区预设是一组命名好的界面和播放设置，比如「专注模式：极简界面、窗口贴合视频、收起侧栏」。用户一键切过去，切回「默认工作区」就恢复原来的设置。
+
+插件可以带自己的预设，**需要 Iris v0.0.23 或更新版本**。`presets` 是清单顶层字段，更早的版本不认识，会拒绝安装整个插件（见[兼容性](/iris-website/plugins/overview/#兼容性)）。
+
+## 用户在哪里看到
+
+插件的预设和 Iris 内置预设、用户自己保存的预设放在一起，单独归在「插件模式」一组：
+
+- 标题栏右上角的预设下拉菜单；
+- 命令面板（<kbd>⌘</kbd><kbd>P</kbd> / <kbd>Ctrl</kbd><kbd>P</kbd>）；
+- 「设置 → 外观 → 工作区预设」；
+- 插件详情页会列出这个插件带的预设。
+
+切换始终由用户决定。插件不能在后台自己切换，见[运行时切换](#运行时切换)。
+
+## 最小示例
+
+不写代码也能提供预设：`entry` 为 `null`，只写 `presets`（也可以和 `theme` 一起写）。
+
+```json title="plugin.json"
+{
+  "id": "yourname.focus",
+  "name": "Focus",
+  "version": "0.1.0",
+  "protocol": 2,
+  "abi": 2,
+  "entry": null,
+  "permissions": ["ui_theme"],
+  "theme": { "name": "Focus", "window_bg": "#0F1420" },
+  "presets": [
+    {
+      "id": "focus",
+      "name": "专注",
+      "description": "极简界面，窗口贴合视频，收起侧栏",
+      "icon": "layers",
+      "layout": {
+        "theme": "self",
+        "chrome_style": "minimal",
+        "fit_window_to_video": "on",
+        "directory_open": false
+      }
+    }
+  ]
+}
+```
+
+`"theme": "self"` 表示切到这个预设时用插件自己的主题，所以要有 `theme` 和 `ui_theme` 权限。预设里只用内置主题（比如 `"oled"`）的话，可以不要任何权限。
+
+## 预设字段
+
+`presets` 是数组，最多 16 个。每个预设：
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` | 是 | 符合 [ID 规则](/iris-website/reference/manifest/#id-规则)，最多 64 字节，插件内唯一 |
+| `name` | 是 | 显示名，单行，不能为空，最多 64 字节 |
+| `description` | 否 | 说明，最多 160 字节 |
+| `icon` | 否 | 宿主图标名，如 `layers`（见[图标](/iris-website/reference/theme/#图标)），最多 64 字节。不写或找不到时显示拼图图标 |
+| `layout` | 否 | 界面和窗口，见 [layout](#layout) |
+| `playback` | 否 | 播放、字幕和音频，见 [playback](#playback) |
+| `open_source_id` | 否 | 切到预设时打开的数据源，必须是本插件声明的数据源，需要 `media_source` 权限。最多 128 字节 |
+
+`layout` 和 `playback` 里每一项都可以不写，不写的项保持用户原来的设置。下面表格里的数值范围不是校验条件：超出范围的值会被截到范围以内。
+
+## layout
+
+| 字段 | 取值 | 说明 |
+|---|---|---|
+| `theme` | `"self"` 或内置主题 ID | `"self"` 用本插件的主题，需要 `ui_theme` 权限，没有就忽略。内置主题：`graphite` `oled` `nord` `warm` `daylight` `paper`。不能引用其他插件的主题 |
+| `chrome_style` | `auto` / `standard` / `floating` / `dual_row` / `minimal` | 界面样式：跟随主题 / 标准停靠 / 悬浮沉浸 / 双行工作台 / 极简 |
+| `fit_window_to_video` | `auto` / `on` / `off` | 窗口贴合视频：跟随布局 / 开启 / 关闭 |
+| `directory_side` | `left` / `right` | 侧栏在左边还是右边 |
+| `directory_width` | 数字 | 侧栏宽度，取 160–640 |
+| `directory_open` | 布尔 | 侧栏是否展开 |
+| `sidebar_mode` | `files` / `sources` / `queue` / `plugins` | 侧栏显示哪一页：文件 / 媒体库 / 队列 / 插件 |
+| `always_on_top` | 布尔 | 窗口置顶。需要 `control_playback` 权限，没有就忽略 |
+| `photo_filmstrip` | 布尔 | 看图时是否显示底部胶片条 |
+| `osd_anchor` | `top_center` / `top_left` / `top_right` / `bottom_center` | 画面提示文字的位置 |
+| `window_size` | `[宽, 高]` | 窗口大小，宽取 480–7680，高取 300–4320 |
+
+## playback
+
+| 字段 | 取值 | 说明 |
+|---|---|---|
+| `speed` | 0.25–4 | 播放速度。需要 `control_playback` |
+| `on_eof` | `pause` / `next` / `loop` | 播完后：暂停 / 下一个 / 循环 |
+| `seek_step` | 1–60 | 快进快退的步长（秒） |
+| `sub_scale` | 0.5–2.5 | 字幕缩放 |
+| `sub_pos` | 0–100 | 字幕垂直位置。需要 `control_playback` |
+| `sub_border_size` | 0–6 | 字幕描边粗细 |
+| `sub_shadow_offset` | 0–4 | 字幕阴影偏移 |
+| `sub_back_opacity` | 0–100 | 字幕背景不透明度 |
+| `sub_ass_override` | `no` / `scale` / `force` / `strip` | ASS/SSA 字幕的样式覆盖方式 |
+| `deinterlace` | `auto` / `yes` / `no` | 去隔行。需要 `control_playback` |
+| `audio_channels` | `auto_safe` / `stereo` / `mono` | 声道。需要 `control_playback` |
+| `audio_eq_preset` | `flat` / `voice` / `bass_boost` / `cinema` / `late_night` | 均衡器预设。需要 `control_playback` |
+| `volume_boost` | 布尔 | 音量增强。需要 `control_playback` |
+| `audio_pitch_correction` | 布尔 | 变速时保持音调 |
+| `aspect` | `original` / `ratio16x9` / `ratio4x3` / `ratio21x9` / `fill_crop` | 画面比例。需要 `control_playback` |
+| `photo_default` | `fit` / `actual` | 打开图片时适应窗口还是原始大小 |
+| `single_click_pause` | 布尔 | 单击画面暂停 |
+
+标着「需要 `control_playback`」的项，插件没有这个权限时会被**静默忽略**，预设的其他部分照常生效。
+
+## 宿主保留的东西
+
+- 预设不能启用或停用其他插件，也不能用其他插件的主题。
+- 切回「默认工作区」，总是恢复用户自己的设置。
+- 恢复默认外观（<kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd> / <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd>）会退出插件的预设。
+
+## 前向兼容
+
+和清单顶层不同，`layout` 和 `playback` 里不认识的字段会被忽略，不认识的枚举值（比如以后新增的界面样式）当作没写。所以可以为以后的 Iris 版本写新选项，当前版本会跳过它不认识的部分。
+
+## 运行时切换
+
+Wasm 插件还可以在运行时改预设、请求切换。用 Rust SDK 的 `iris_plugin_sdk::preset` 模块：
+
+```rust
+use iris_plugin_sdk::api::{PresetChromeStyle, PresetFitWindow};
+use iris_plugin_sdk::preset::{self, PresetBuilder, PresetLayoutBuilder};
+
+let focus = PresetBuilder::new("focus", "专注")
+    .icon("layers")
+    .layout(
+        PresetLayoutBuilder::new()
+            .chrome_style(PresetChromeStyle::Minimal)
+            .fit_window_to_video(PresetFitWindow::On)
+            .directory_open(false),
+    )
+    .build();
+
+// 返回给宿主的命令
+let cmds = vec![
+    preset::set_presets(vec![focus]), // 替换本插件的预设列表
+    preset::activate_preset("focus"), // 切到 focus
+];
+```
+
+| 命令 | 作用 |
+|---|---|
+| `SetPresets { presets }` | 用新列表替换清单里的 `presets`。传空数组表示清空。规则和清单里一样。两次更新间隔不到 500 毫秒时，后一次被丢弃 |
+| `ActivatePreset { preset_id }` | `preset_id` 为本插件的预设 ID 时切过去，为 `null` 时退出本插件当前的预设，回到「默认工作区」 |
+
+`ActivatePreset` 只能在**用户主动操作**引起的事件里发出：执行命令（`Command`）、点击插件的按钮（`Action`）、提交弹窗（`ModalSubmit`）、点击数据源条目的操作（`SourceEntryAction`）。在定时器、播放事件等其他时机发出会被拒绝。
+
+插件主动切换时，权限要求比用户手动切换更严。预设里包含下面的内容，插件就必须有对应权限，否则整个切换被拒绝：
+
+| 预设包含 | 需要的权限 |
+|---|---|
+| 任何 `playback` 项，或 `always_on_top`、`window_size` | `control_playback` |
+| `theme`、`chrome_style`、`fit_window_to_video`、`osd_anchor`、`photo_filmstrip` | `ui_theme` 或 `control_playback` |
+| `directory_side`、`directory_width`、`directory_open`、`sidebar_mode` | `ui_sidebar` 或 `ui_theme` |
+| `open_source_id` | `media_source` |
+
+切换后，插件会收到事件（不需要在 `subscribe_events` 里订阅，只发给预设所属的插件）：
+
+| 事件 | 什么时候 |
+|---|---|
+| `PresetActivated { preset_id }` | 本插件的某个预设被切换上 |
+| `PresetDeactivated { preset_id }` | 本插件的预设被切走 |
+
+`preset_id` 是插件里写的 ID（如 `focus`）。没有 Wasm 的声明式插件不会收到这些事件。

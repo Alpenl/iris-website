@@ -13,9 +13,12 @@ Iris 支持 macOS（Apple Silicon 和 Intel）与 Windows（x86_64）。暂不�
 |---|---|
 | macOS Apple Silicon | `Iris-<版本>-macos-arm64.dmg` 或 `.zip` |
 | macOS Intel | `Iris-<版本>-macos-x86_64.dmg` 或 `.zip` |
-| Windows | `Iris-<版本>-windows-x86_64-setup.exe` |
+| Windows | `Iris-<版本>-windows-x86_64-setup.exe`（安装程序）或 `.zip`（免安装，解压即用） |
 
-文件名里带 `corresponding-source` 的是对应源码包，用于许可证合规，普通用户不需要下载。
+其他文件普通用户不需要下载：
+
+- 带 `corresponding-source` 的是对应源码包，用于许可证合规；
+- `Iris-<旧版本>-to-<新版本>-….delta.zip` 是增量更新包，`latest.json` 和 `latest.json.sig` 是签名的更新清单，都由 Iris 的应用内更新自动使用。
 
 ## 首次打开
 
