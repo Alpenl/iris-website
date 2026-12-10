@@ -19,6 +19,7 @@ const sidebar = [
 			{ label: '概览与兼容性', translations: { en: 'Overview and compatibility' }, slug: 'plugins/overview' },
 			{ label: '快速开始：主题', translations: { en: 'Quick start: theme' }, slug: 'plugins/theme-quickstart' },
 			{ label: '快速开始：Rust 插件', translations: { en: 'Quick start: Rust plugin' }, slug: 'plugins/rust-quickstart' },
+			{ label: '侧栏', translations: { en: 'Sidebar' }, slug: 'plugins/sidebar' },
 			{ label: '打包与发布', translations: { en: 'Package and publish' }, slug: 'plugins/publish' },
 		],
 	},

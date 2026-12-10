@@ -134,6 +134,23 @@ import Since from '../../../components/Since.astro';
 
 写入时的校验范围：`sidebar_width` 0–1024、`floating_dock_max_width` 0–4096、`dock_margin` 0–128，超出则主题校验失败。
 
+## 新侧栏用到的键
+
+适用于 Iris 两页侧栏（播放列表 / 浏览，见[侧栏](/iris-website/plugins/sidebar/)）发布之后的版本。
+
+新侧栏**没有新增主题键**，主题不用为它改 `plugin.json`。各个面取自现有的键：
+
+| 键 | 新侧栏里用在 |
+|---|---|
+| `sidebar_bg` | 侧栏底色 |
+| `window_bg` | 「播放列表 / 浏览」切换的底、搜索框的底 |
+| `selected` | 当前页签、正在播放的那一行、选中的标签 |
+| `hover` | 行悬停、号码格里没看过的格子 |
+| `card_bg` | 登录卡、插件说明卡、号码格里看过的格子 |
+| `line` | 标签的描边、分隔线 |
+| `accent` | 正在播放的标记、进度、主按钮 |
+| `row_height` | 列表行高。卡片和号码格不受影响 |
+
 
 ## 图标
 

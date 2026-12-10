@@ -134,6 +134,23 @@ This is only a suggestion. **It only takes effect when the user's Chrome Style s
 
 The ranges checked when validating are `sidebar_width` 0–1024, `floating_dock_max_width` 0–4096 and `dock_margin` 0–128. A value outside them makes the theme fail validation.
 
+## Keys the new sidebar uses
+
+For Iris releases after the two-page sidebar (Playlist / Browse, see [Sidebar](/iris-website/en/plugins/sidebar/)) ships.
+
+The new sidebar **adds no theme keys**, so themes don't need to change `plugin.json` for it. Each surface comes from an existing key:
+
+| Key | Used in the new sidebar for |
+|---|---|
+| `sidebar_bg` | Sidebar background |
+| `window_bg` | Background of the Playlist / Browse switch and of the search box |
+| `selected` | The current page, the row now playing, the selected tab |
+| `hover` | Row hover; unwatched cells in the number grid |
+| `card_bg` | Sign-in card, plugin info card; watched cells in the number grid |
+| `line` | Tab outlines, dividers |
+| `accent` | The now-playing marker, progress, primary buttons |
+| `row_height` | List row height. Cards and the number grid aren't affected |
+
 
 ## Icons
 
