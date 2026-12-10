@@ -1,11 +1,10 @@
 ---
 title: 主题
 description: plugin.json 里 theme 对象的全部字段、默认值、取值范围，以及界面样式和 shell 布局。
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../components/VersionNote.astro';
-
-<VersionNote />
+import Since from '../../../components/Since.astro';
 
 主题写在 `plugin.json` 的 `theme` 对象里，插件需要 `ui_theme` 权限。Wasm 插件也可以在运行时用 `SetTheme` 命令替换或清除自己的主题。
 
@@ -128,8 +127,8 @@ import VersionNote from '../../../components/VersionNote.astro';
 | `hide_dividers` | 布尔 | 隐藏分隔线：标题栏和底栏的边框、侧栏的分区线和边线、底栏按钮分组之间的竖线。间距不变 |
 | `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | 设置等入口在侧栏的位置。`auto` 表示标题栏隐藏时放在侧栏底部，否则不放 |
 | `viewport_drag_window` | 布尔 | 拖动画面是否移动窗口 |
-| `fit_window_to_video` | 布尔 | 窗口是否贴合视频比例（去掉黑边、缩放时保持比例）。`minimal` 样式默认开，其他样式默认关。用户在设置里把「窗口贴合视频」设为「开启」或「关闭」时，以用户为准。Iris v0.0.17 起支持，更早的版本会忽略 |
-| `sidebar_width` | 数字 | 侧栏宽度建议，实际取 160–640。只在本次运行有效，用户拖动调整过则以用户为准 |
+| `fit_window_to_video` <Since v="0.0.17" /> | 布尔 | 窗口是否贴合视频比例（去掉黑边、缩放时保持比例）。不写时所有样式都默认关；v0.0.17–v0.0.24 的 `minimal` 样式默认开。侧栏展开时暂停贴合（v0.0.25 起）。用户在设置里把「窗口贴合视频」设为「开启」或「关闭」时，以用户为准。v0.0.14–v0.0.16 会忽略这个字段 |
+| `sidebar_width` | 数字 | 侧栏宽度建议，实际取 160–640，窗口太窄时会再变窄。只在本次运行有效，用户拖动调整过则以用户为准。不写时侧栏宽度随窗口自适应（v0.0.25 起） |
 | `floating_dock_max_width` | 数字 | 悬浮底栏最大宽度。`0` 表示通栏，其他值取 420–1600 |
 | `dock_margin` | 数字 | 悬浮或悬停底栏四周的留白，取 0–48 |
 
@@ -194,4 +193,4 @@ SVG 的限制：
 }
 ```
 
-真实可用的例子见 [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate) 和 iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/main/examples/plugins)。
+真实可用的例子见 [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate) 和 iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.26/examples/plugins)。

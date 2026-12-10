@@ -1,18 +1,16 @@
 ---
 title: "Quick start: theme"
 description: Make an Iris theme from a single plugin.json with no code, then package and install it.
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../../components/VersionNote.astro';
 import { Steps } from '@astrojs/starlight/components';
-
-<VersionNote />
 
 A theme-only plugin is just a `plugin.json` with no Wasm code. This page builds a dark theme from scratch, packages it as an `.irisplugin`, and installs it in Iris.
 
 ## What you need
 
-- Iris v0.0.23 or later (this page was tested on v0.0.23). For differences from earlier versions, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- Iris v0.0.26 or later; this page is checked against that release. The theme itself installs on v0.0.14 and later; for the differences, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 - A text editor.
 - One of two ways to package: Python 3.11 or later, to use `iris-plugin.py` from the iris repository (the `python3` that comes with macOS is 3.9, which is too old; try `brew install python`), or the `zip` command that comes with your OS.
 
@@ -58,7 +56,7 @@ A theme-only plugin is just a `plugin.json` with no Wasm code. This page builds 
    **Option 1: `iris-plugin.py`.** It checks the manifest first, then writes a reproducible package and a `SHA256SUMS` file:
 
    ```bash
-   git clone https://github.com/Alpenl/iris.git
+   git clone --branch v0.0.26 --depth 1 https://github.com/Alpenl/iris.git
    python3 iris/scripts/iris-plugin.py pack ./midnight
    ```
 
@@ -88,6 +86,6 @@ If the UI becomes unusable, press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd
 ## Examples
 
 - [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate): a complete theme-only repository with an automated release workflow.
-- [`examples/plugins`](https://github.com/Alpenl/iris/tree/main/examples/plugins) in the iris repository: five example themes, `slate-minimal`, `daylight-studio`, `nordic-glass`, `pot-studio` and `cinema-ui`, including a `shell` layout and custom SVG icons.
+- [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.26/examples/plugins) in the iris repository: five example themes, `slate-minimal`, `daylight-studio`, `nordic-glass`, `pot-studio` and `cinema-ui`, including a `shell` layout and custom SVG icons.
 
 When you're ready to share it, see [Package and publish](/iris-website/en/plugins/publish/).

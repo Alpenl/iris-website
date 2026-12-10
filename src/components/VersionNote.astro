@@ -1,29 +1,57 @@
 ---
-import { Aside } from '@astrojs/starlight/components';
-import { IRIS_PIN } from '../iris-pin';
+// Shown under each page title (see PageTitle.astro): which Iris release the page
+// was written for and checked against, from the page's `iris` frontmatter.
+import { DOCS, compareVersions, versionsUrl } from '../versions';
 
-const isEn = Astro.currentLocale === 'en';
-const short = IRIS_PIN.commit.slice(0, 7);
-const commitUrl = `https://github.com/Alpenl/iris/commit/${IRIS_PIN.commit}`;
-const compatUrl = isEn
-	? `${import.meta.env.BASE_URL}en/plugins/overview/#compatibility`
-	: `${import.meta.env.BASE_URL}plugins/overview/#兼容性`;
+const page = Astro.locals.starlightRoute.entry.data.iris as string | undefined;
+const en = Astro.currentLocale === 'en';
+const stale = page !== undefined && compareVersions(page, DOCS.iris) < 0;
+const text = stale
+	? en
+		? `Last checked against v${page}, not yet against v${DOCS.iris}: some details may have changed.`
+		: `本页最后按 v${page} 核对，还没有对照 v${DOCS.iris} 更新，个别内容可能已经变化。`
+	: en
+		? 'This page is written for and checked against this release.'
+		: '本页按这一版编写和核对。';
 ---
 
-{IRIS_PIN.release ? (
-	<Aside type="note" title={isEn ? 'Version' : '适用版本'}>
-		{isEn ? (
-			<>This page applies to Iris {IRIS_PIN.release} and later (checked against commit <a href={commitUrl}><code>{short}</code></a>).</>
-		) : (
-			<>本页适用于 Iris {IRIS_PIN.release} 及更高版本（按提交 <a href={commitUrl}><code>{short}</code></a> 核对）。</>
-		)}
-	</Aside>
-) : (
-	<Aside type="caution" title={isEn ? 'Development docs' : '开发版文档'}>
-		{isEn ? (
-			<>This page describes Iris at commit <a href={commitUrl}><code>{short}</code></a>, which is not in a release yet. The latest release, {IRIS_PIN.latestRelease}, does not have everything described here. See <a href={compatUrl}>Compatibility</a> for how to get a matching build.</>
-		) : (
-			<>本页对应 Iris 提交 <a href={commitUrl}><code>{short}</code></a>，这个提交还没有正式发布。最新正式版 {IRIS_PIN.latestRelease} 不包含这里写的全部内容。怎样拿到匹配的构建，见<a href={compatUrl}>兼容性</a>。</>
-		)}
-	</Aside>
-)}
+{
+	page && (
+		<p class:list={['iris-version', { stale }]}>
+			<a href={versionsUrl(Astro.currentLocale, page)}>Iris v{page}</a>
+			<span>{text}</span>
+		</p>
+	)
+}
+
+<style>
+	.iris-version {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.6rem;
+		margin: 0.5rem 0 0;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+
+	a {
+		padding: 0.05rem 0.45rem;
+		border: 1px solid var(--iris-rule);
+		border-radius: 4px;
+		font-family: var(--__sl-font-mono);
+		font-size: 0.8em;
+		color: var(--sl-color-text-accent);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	a:hover {
+		background: var(--iris-panel);
+	}
+
+	.stale a {
+		border-color: var(--sl-color-orange);
+		color: var(--sl-color-orange-high);
+	}
+</style>

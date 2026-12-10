@@ -29,6 +29,7 @@ const sidebar = [
 			{ label: '清单与权限', translations: { en: 'Manifest and permissions' }, slug: 'reference/manifest' },
 			{ label: '主题', translations: { en: 'Theme' }, slug: 'reference/theme' },
 			{ label: '工作区预设', translations: { en: 'Workspace presets' }, slug: 'reference/presets' },
+			{ label: '版本与变更', translations: { en: 'Versions and changes' }, slug: 'reference/versions' },
 		],
 	},
 ];
@@ -60,7 +61,12 @@ export default defineConfig({
 				'@fontsource/noto-serif-sc/500.css',
 				'./src/styles/theme.css',
 			],
-			components: { Hero: './src/components/Landing.astro', SiteTitle: './src/components/SiteTitle.astro', LanguageSelect: './src/components/LanguageSelect.astro' },
+			components: {
+				Hero: './src/components/Landing.astro',
+				SiteTitle: './src/components/SiteTitle.astro',
+				LanguageSelect: './src/components/LanguageSelect.astro',
+				PageTitle: './src/components/PageTitle.astro',
+			},
 			expressiveCode: {
 				themes: ['vitesse-dark', 'vitesse-light'],
 				styleOverrides: {

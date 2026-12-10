@@ -1,11 +1,8 @@
 ---
 title: Package and publish
 description: Publish a plugin on GitHub Releases so users can install and update it with owner/repo, and submit it to the community directory.
+iris: 0.0.26
 ---
-
-import VersionNote from '../../../../components/VersionNote.astro';
-
-<VersionNote />
 
 The easiest way for users to install a plugin is to type your GitHub repository into Iris. For that, the repository's GitHub Release needs two files: the `.irisplugin` package and `SHA256SUMS`.
 
@@ -86,7 +83,14 @@ The **Package Digest (SHA-256)** shown in the review dialog is computed over the
 
 ## Submit to the community directory
 
-The community directory in Settings → Plugins → Discover comes from [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json) in the iris repository. To get your plugin listed, open a PR on the iris repository that adds an entry to `entries`:
+The community directory in Settings → Plugins → Discover is maintained by the [iris-plugins](https://github.com/iris-plugins) organization. To get your plugin listed:
+
+1. Open an issue in [iris-plugins/.github](https://github.com/iris-plugins/.github/issues/new) titled "收录申请 / Submission: Plugin Name", with the repository URL, an installable Release, and a directory entry like the one below.
+2. A maintainer reviews the code, permissions and release package.
+3. Once accepted, the repository is transferred into the iris-plugins organization and you stay its maintainer. GitHub keeps the stars, issues and releases and redirects the old URL, so people who already installed the plugin keep getting updates.
+4. A maintainer adds the entry to the directory.
+
+For the requirements (an open source license, least-privilege permissions, what the README should say, and so on), see the organization's [contributing guide](https://github.com/iris-plugins/.github/blob/main/CONTRIBUTING.md).
 
 ```json
 {
@@ -96,18 +100,19 @@ The community directory in Settings → Plugins → Discover comes from [`exampl
   "summary": "深蓝色主题，推荐极简界面样式。",
   "summary_en": "A deep blue theme that suggests the Minimal chrome style.",
   "kind": "theme",
-  "github_spec": "yourname/iris-plugin-midnight",
+  "github_spec": "iris-plugins/iris-plugin-midnight",
   "author": "Your Name",
   "tags": ["theme", "dark"],
-  "homepage": "https://github.com/yourname/iris-plugin-midnight",
+  "homepage": "https://github.com/iris-plugins/iris-plugin-midnight",
+  "min_iris_version": "0.0.16",
   "permissions_hint": ["ui_theme"]
 }
 ```
 
 - `name` and `summary` are shown in the Chinese UI, and `name_en` and `summary_en` in the English UI.
 - `kind` is `theme`, `source` or `tool`.
-- `github_spec` uses the same forms as a manual install.
-- `min_iris_version` (optional): Iris versions below it can't install the plugin. Set it when you use fields that only newer versions support.
+- `github_spec` uses the same forms as a manual install. After the transfer, use the address in the organization.
+- `min_iris_version` (optional): Iris releases below it can't install the plugin. See [Setting the minimum version](/iris-website/en/plugins/overview/#setting-the-minimum-version).
 - `permissions_hint` is only a hint while browsing. The real permissions are the ones in the package's `plugin.json`, shown in the review dialog.
 
-For every field and its length limits, see the [community directory spec](https://github.com/Alpenl/iris/blob/main/docs/PLUGIN_REGISTRY.md) in the iris repository.
+Iris v0.0.26 reads the directory from [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json) in the iris repository. For every field and its length limits, see the [community directory spec](https://github.com/Alpenl/iris/blob/v0.0.26/docs/PLUGIN_REGISTRY.md).

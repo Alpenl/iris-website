@@ -21,24 +21,37 @@ npm run build
 npm run check
 ```
 
-`npm run check` fails if a Chinese page has no English page at the same path (or the other way round), or if an internal link or anchor in the built site is broken.
+`npm run check` fails if a Chinese page has no English page at the same path (or the other way round), if an internal link or anchor in the built site is broken, or if a page's Iris version is missing or inconsistent (see below).
 
 ## Rules
 
 - **Both languages, same PR.** Every page lives at `src/content/docs/<path>` (Chinese) and `src/content/docs/en/<path>` (English). Change both together.
-- **Facts come from the iris source, not from older docs.** Check fields, limits and defaults against the Iris commit in `src/iris-pin.ts`, mainly `crates/iris-api`, `crates/iris-plugin-host/src/validation` and `crates/iris/src/theme`. UI labels come from `crates/iris/src/ui/strings`.
+- **Facts come from the iris source, not from older docs.** Check fields, limits and defaults against the Iris release in `src/versions.json` (its tag), mainly `crates/iris-api`, `crates/iris-plugin-host/src/validation` and `crates/iris/src/theme`. UI labels come from `crates/iris/src/ui/strings`.
 - **Internal links include the base path**, for example `/iris-website/en/reference/manifest/#permissions`.
 
 ## Which Iris version the docs describe
 
-`src/iris-pin.ts` records the Iris commit the docs were checked against (`commit`) and the release that contains it (`release`). Every page that uses `<VersionNote />` shows that version. If `release` is `null`, the note instead says the page describes an unreleased commit and links to the compatibility table.
+The docs describe one Iris release, never iris `main`. `src/versions.json` is the single source for it: `iris` (the release), `commit` (its tag commit), `checked` (the date), `protocol` and `abi`. The site shows it in three places:
 
-The docs describe the latest release, not iris `main`. When an iris PR changes the plugin API, update the pages once a release contains it:
+- the header badge next to the site title;
+- under each page title, from the page's own `iris:` frontmatter: the release that page was last checked against. When it is older than `src/versions.json`, the note turns orange and says the page hasn't been checked against the newer release;
+- `<Since v="0.0.26" />` badges next to fields and features, linking to that release on the versions page (`reference/versions`).
 
-1. Check the changed fields, limits and defaults against the release tag.
-2. Update the pages in both languages, including the compatibility table in `plugins/overview` and the SDK `tag` in the Rust quick start.
-3. Set `commit`, `release`, `latestRelease` and `checkedOn` in `src/iris-pin.ts`.
-4. Build, check, and open a PR.
+`npm run check` fails if:
+
+- a docs page has no `iris:` frontmatter, its version is newer than `src/versions.json`, or the Chinese and English pages differ;
+- a page pins an Iris tag (`git clone --branch v…`, `tag = "v…"` or a link to `Alpenl/iris/tree/v…`) other than its own `iris:` version;
+- a version badge links to a release with no entry on the versions page (the internal link check catches it).
+
+`.github/workflows/iris-release.yml` checks every day for an Iris release newer than `src/versions.json` and opens an issue when there is one.
+
+### Moving the docs to a new Iris release
+
+1. Tag the current docs before changing them: `git tag iris-v<old version>` on `main`, and add the tag to the snapshot table on the versions page.
+2. Read the release's changelog and `git diff v<old>..v<new>` of `crates/iris-api`, `crates/iris-plugin-sdk`, `crates/iris-plugin-host/src/validation`, `crates/iris/src/theme` and `docs/PLUGINS.md`.
+3. Add the release to the versions page in both languages (`## v<version>`, with what changed for plugins), and update the compatibility table in `plugins/overview`.
+4. For each page, check it against the new release, update it, and set its `iris:` to the new version, including pinned tags and source links. A page you haven't checked keeps its old `iris:` and shows as not yet checked.
+5. Set `iris`, `commit` and `checked` in `src/versions.json`, then build, check, and open a PR.
 
 ## Deploy
 

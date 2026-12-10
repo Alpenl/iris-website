@@ -1,11 +1,8 @@
 ---
 title: 清单与权限
 description: plugin.json 全部字段、取值限制和 17 项权限的说明。
+iris: 0.0.26
 ---
-
-import VersionNote from '../../../components/VersionNote.astro';
-
-<VersionNote />
 
 每个插件包的根目录都有一个 `plugin.json`。它是严格校验的 JSON：**顶层出现不认识的字段，整个插件会被拒绝安装**。`theme` 和 `presets` 内部是例外，见[主题参考](/iris-website/reference/theme/#前向兼容)和[工作区预设](/iris-website/reference/presets/#前向兼容)。
 

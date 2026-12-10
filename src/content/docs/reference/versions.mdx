@@ -1,0 +1,113 @@
+---
+title: 版本与变更
+description: 本站文档对应哪个 Iris 版本，旧版本的文档在哪里，以及每个 Iris 版本里和插件有关的变化。
+iris: 0.0.26
+---
+
+import docs from '../../../versions.json';
+import Since from '../../../components/Since.astro';
+
+## 本站对应的版本
+
+本站文档对应 **Iris v{docs.iris}**，按提交 <a href={`https://github.com/Alpenl/iris/commit/${docs.commit}`}><code>{docs.commit.slice(0, 7)}</code></a> 核对（{docs.checked}）。插件协议是 {docs.protocol}，ABI 是 {docs.abi}。
+
+版本号在页面上出现在三个地方：
+
+- **页头**：站点标题旁的版本号，就是上面这个版本。
+- **每页标题下方**：这一页最后按哪个版本编写和核对。比页头的版本旧时会标成橙色，说明这一页还没对照新版本更新。
+- **字段和功能旁边**：比如 <Since v="0.0.26" />，表示从这个版本起才能用。点开会跳到下面对应版本的变化说明。
+
+Iris 还在 0.1.0 之前，建议一直用最新版，Iris 会在应用内提示更新。要让插件也能在旧版本上用，先看[兼容性表](/iris-website/plugins/overview/#兼容性)，再按[设置最低版本](/iris-website/plugins/overview/#设置最低版本)设好 `min_iris_version`。
+
+## 旧版本的文档
+
+文档每对齐一个新的 Iris 版本，都会在文档仓库打一个 `iris-v<版本号>` 标签，保存对齐前的最后一版。用旧版 Iris 时，可以按标签查看当时的文档源文件：
+
+| Iris 版本 | 文档快照 |
+|---|---|
+| v0.0.26 | 当前站点 |
+| v0.0.23–v0.0.25 | [`iris-v0.0.23`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.23/src/content/docs) |
+| v0.0.16–v0.0.22 | [`iris-v0.0.16`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.16/src/content/docs) |
+| v0.0.14、v0.0.15 | [`iris-v0.0.14`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.14/src/content/docs) |
+
+快照是 GitHub 上的源文件，不是渲染好的站点。
+
+## 各版本的变化
+
+这里只列和插件开发、插件使用有关的变化。完整的更新日志见 [Iris Releases](https://github.com/Alpenl/iris/releases)。
+
+### v0.0.26
+
+2026-12-10 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.26)
+
+- **新增预设字段 `layout.exclusive_sidebar`**：预设生效时，侧栏只显示这个插件自己的面板，其他插件的面板、工具栏按钮和状态徽标都隐藏。需要 `ui_sidebar` 权限，见[工作区预设](/iris-website/reference/presets/#独占侧栏)。v0.0.23–v0.0.25 会忽略这个字段，照常安装。
+- **多窗口**：用户可以新建窗口（<kbd>⌘</kbd><kbd>N</kbd> / <kbd>Ctrl</kbd><kbd>N</kbd>），也可以在右键菜单里选「在新窗口中打开」。当前窗口正在播放时，打开新的视频、照片或文件夹会自动开一个新窗口。同时最多四个窗口运行插件，再开的窗口只有 Iris 自带的功能。一个插件在所有窗口共用一个实例，按窗口分开保存状态的写法见[运行方式](/iris-website/plugins/overview/#运行方式)。
+- 极简样式加了顶部悬停信息条；macOS 上的置顶按钮成了第四个蓝色窗口按钮；Windows 标题栏默认高度降到 30 像素。
+- 插件的网络请求会复用连接，播放插件提供的网络视频时起播更快。
+
+### v0.0.25
+
+2026-12-09 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.25)
+
+- **极简样式不再默认贴合视频**：主题的 `shell.fit_window_to_video` 不写时，所有样式都默认关闭。想要贴合，就在主题里明确写 `true`。侧栏展开时贴合会暂停。见[主题参考](/iris-website/reference/theme/#shell-布局)。
+- 侧栏宽度默认随窗口宽度自适应。主题写了 `shell.sidebar_width` 时仍以主题为准，用户拖动调整后以用户为准。
+- 侧栏列表有两种行高：大封面（2×，默认）和紧凑（1×）。插件数据源的条目也按这个显示。
+- 底栏和侧栏底部的状态栏改成鼠标移上去马上出现、移开马上隐藏。
+
+### v0.0.24
+
+2026-12-08 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.24)
+
+这一版只有修复，没有新字段。下面这些 v0.0.23 的问题和插件有关，都已修好：
+
+- 截断显示中文等多字节文字时可能崩溃，比如显示较长的中文预设描述。
+- 切换媒体后，插件发出的 `SetPresets` 可能被丢弃。
+- `SelectionGranted` 事件里的条目数量不准。
+- 插件卸载或从 GitHub 更新后，预设列表没有刷新。
+- 只有 `plugin.json`、没有 Wasm 的插件，以及没有订阅相应事件的插件，也会收到广播事件。
+
+### v0.0.23
+
+2026-12-08 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.23)
+
+- **新增清单顶层字段 `presets`（工作区预设）**，以及运行时的 `SetPresets`、`ActivatePreset` 命令和 `PresetActivated`、`PresetDeactivated` 事件，见[工作区预设](/iris-website/reference/presets/)。`presets` 写在顶层，更早的版本不认识，会拒绝安装整个插件。
+
+### v0.0.18–v0.0.22
+
+2026-12-07 至 2026-12-08
+
+没有改插件协议。v0.0.22 把侧栏的「数据源」页改名为「媒体库」。
+
+### v0.0.17
+
+2026-12-07 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.17)
+
+- 主题的 `shell` 新增 `fit_window_to_video`（窗口贴合视频），设置里新增对应的「窗口贴合视频」选项。v0.0.14–v0.0.16 会忽略这个字段。
+
+### v0.0.16
+
+2026-12-07 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.16)
+
+- 图标 SVG 必须写明尺寸（`viewBox`，或者 `width` 加 `height`），并且不能超过 1024 像素，见[主题参考](/iris-website/reference/theme/#图标)。旧版本接受的图标在这一版上可能被拒。
+
+### v0.0.15
+
+2026-12-07 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.15)
+
+- 没有新字段。主题的 `shell.hide_dividers` 也会隐藏底栏按钮分组之间的竖线。
+
+### v0.0.14
+
+2026-12-07 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.14)
+
+插件协议仍是 2，ABI 仍是 2，但加了很多字段：
+
+- 主题：`preferred_chrome_style: "minimal"`（极简样式）、`shell` 布局、`accent_text`、`corner_radius_md`、`corner_radius_sm`。主题里写了宿主不认识的字段时，从这一版起会忽略，不再拒绝安装。
+- 清单：`subscribe_events`、`settings_command_id`。
+- 设置里的插件页改成「已安装」「发现」「权限」三个子页。
+
+### v0.0.13
+
+2026-12-04 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.13)
+
+本站文档覆盖的最早版本，支持插件协议 2 和 ABI 2 的基本功能。

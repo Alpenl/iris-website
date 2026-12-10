@@ -1,11 +1,10 @@
 ---
 title: Install and manage plugins
 description: Install plugins from the community directory, GitHub or a local package, review permissions, and manage updates.
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../../components/VersionNote.astro';
-
-<VersionNote />
+import Since from '../../../../components/Since.astro';
 
 You manage plugins in Settings → Plugins, which has three tabs: **Installed**, **Discover** and **Permissions**.
 
@@ -66,4 +65,18 @@ After installing a theme plugin, choose it in Settings → Appearance → Theme 
 
 A theme can suggest a Chrome Style. For example, Minimal hides the title bar and only shows the dock when the pointer moves to the bottom of the video. Iris only follows the theme's suggestion when the Chrome Style setting is Auto. If you choose another style yourself, your choice wins.
 
+A theme can also make the window fit the video's aspect ratio. If you don't want that, set Fit Window to Video to Off in Settings → Appearance → Layout & Overlays.
+
 If a theme makes the UI unusable, press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd> (<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd> on Windows) to restore the default appearance. This also switches back to the default theme.
+
+## Use a plugin's workspace presets
+
+A plugin can bring workspace presets, such as "Focus" or "Browse". They sit next to Iris's built-in presets, grouped under Plugin Presets, and you switch to them in Settings → Appearance → Presets, the preset menu or the command palette. Switching back to Default restores your own settings.
+
+Some presets let the plugin take over the sidebar <Since v="0.0.26" />: the sidebar shows only that plugin's panel, and tabs such as Files, Library and Queue, as well as other plugins' buttons and badges, are hidden for the time being. Switch back to Default or another preset and the sidebar returns to normal; your saved sidebar settings aren't changed.
+
+## Multiple windows
+
+<Since v="0.0.26" /> You can open several windows: press <kbd>⌘</kbd><kbd>N</kbd> (<kbd>Ctrl</kbd><kbd>N</kbd> on Windows) for a new window, or choose Open in New Window from the context menu. If the current window is playing something, opening another video, photo or folder also opens a new window.
+
+Plugins run in up to four windows at a time. Windows opened after that have only Iris's built-in features, without plugin panels, buttons or sources.

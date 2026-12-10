@@ -1,0 +1,41 @@
+name: Iris release watch
+
+# Opens an issue when Iris has a release newer than the one the docs describe
+# (`iris` in src/versions.json), so the docs never silently fall behind.
+
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare with the latest Iris release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docs=$(jq -r .iris src/versions.json)
+          latest=$(gh release view --repo Alpenl/iris --json tagName --jq .tagName)
+          latest=${latest#v}
+          if [ "$(printf '%s\n%s\n' "$docs" "$latest" | sort -V | tail -n1)" = "$docs" ]; then
+            echo "The docs describe v$docs, the latest Iris release is v$latest: nothing to do."
+            exit 0
+          fi
+          title="Update the docs to Iris v$latest"
+          if gh issue list --state open --limit 100 --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "Already open: $title"
+            exit 0
+          fi
+          gh issue create --title "$title" --body "Iris v$latest is out, and the docs describe v$docs.
+
+          Release notes: https://github.com/Alpenl/iris/releases/tag/v$latest
+          Changes since the docs target: https://github.com/Alpenl/iris/compare/v$docs...v$latest
+
+          Follow \"Moving the docs to a new Iris release\" in the README."

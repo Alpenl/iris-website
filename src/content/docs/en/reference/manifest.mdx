@@ -1,11 +1,8 @@
 ---
 title: Manifest and permissions
 description: Every plugin.json field, its limits, and the 17 permissions.
+iris: 0.0.26
 ---
-
-import VersionNote from '../../../../components/VersionNote.astro';
-
-<VersionNote />
 
 Every plugin package has a `plugin.json` at its root. It is strictly checked JSON: **if the top level has a field Iris doesn't know, the whole plugin is refused**. The insides of `theme` and `presets` are the exceptions; see the [theme reference](/iris-website/en/reference/theme/#forward-compatibility) and [Workspace presets](/iris-website/en/reference/presets/#forward-compatibility).
 

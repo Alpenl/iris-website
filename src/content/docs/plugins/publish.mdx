@@ -1,11 +1,8 @@
 ---
 title: 打包与发布
 description: 把插件发布到 GitHub Releases，让用户用 owner/repo 安装和自动更新，以及提交到社区目录。
+iris: 0.0.26
 ---
-
-import VersionNote from '../../../components/VersionNote.astro';
-
-<VersionNote />
 
 用户安装插件最方便的方式，是在 Iris 里输入你的 GitHub 仓库地址。为此，你需要在仓库的 GitHub Release 里放两样东西：`.irisplugin` 安装包和 `SHA256SUMS`。
 
@@ -86,7 +83,14 @@ Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，�
 
 ## 提交到社区目录
 
-「设置 → 插件 → 发现」里的社区目录来自 iris 仓库的 [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json)。想收录你的插件，向 iris 仓库提一个 PR，在 `entries` 里加一条：
+「设置 → 插件 → 发现」里的社区目录由 [iris-plugins](https://github.com/iris-plugins) 组织维护。收录流程：
+
+1. 在 [iris-plugins/.github](https://github.com/iris-plugins/.github/issues/new) 开一个 Issue，标题写「收录申请：插件名」，附上仓库地址、一个可安装的 Release，以及下面这样的目录条目。
+2. 维护者审核代码、权限和发布包。
+3. 通过后，仓库转移进 iris-plugins 组织，你继续当维护者。GitHub 会保留 Star、Issue 和 Release，旧地址自动跳转，已经装了插件的用户照常收到更新。
+4. 维护者把条目加进目录。
+
+收录要求（开源许可证、最小权限、README 要写什么等）见组织的[贡献指南](https://github.com/iris-plugins/.github/blob/main/CONTRIBUTING.md)。
 
 ```json
 {
@@ -96,18 +100,19 @@ Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，�
   "summary": "深蓝色主题，推荐极简界面样式。",
   "summary_en": "A deep blue theme that suggests the Minimal chrome style.",
   "kind": "theme",
-  "github_spec": "yourname/iris-plugin-midnight",
+  "github_spec": "iris-plugins/iris-plugin-midnight",
   "author": "Your Name",
   "tags": ["theme", "dark"],
-  "homepage": "https://github.com/yourname/iris-plugin-midnight",
+  "homepage": "https://github.com/iris-plugins/iris-plugin-midnight",
+  "min_iris_version": "0.0.16",
   "permissions_hint": ["ui_theme"]
 }
 ```
 
 - `name`、`summary` 在中文界面显示，`name_en`、`summary_en` 在英文界面显示。
 - `kind` 是 `theme`、`source` 或 `tool`。
-- `github_spec` 的写法和用户手动安装时一样。
-- `min_iris_version`（可选）：宿主版本低于它时不允许安装。用了新版本才有的字段时记得填。
+- `github_spec` 的写法和用户手动安装时一样。转移进组织后写组织下的地址。
+- `min_iris_version`（可选）：Iris 版本低于它时不允许安装。按[设置最低版本](/iris-website/plugins/overview/#设置最低版本)来定。
 - `permissions_hint` 只是浏览时的提示，实际权限以包里的 `plugin.json` 和审核框为准。
 
-完整字段和长度限制见 iris 仓库的 [社区目录规范](https://github.com/Alpenl/iris/blob/main/docs/PLUGIN_REGISTRY.md)。
+Iris v0.0.26 从 iris 仓库的 [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json) 读取目录，完整字段和长度限制见[社区目录规范](https://github.com/Alpenl/iris/blob/v0.0.26/docs/PLUGIN_REGISTRY.md)。

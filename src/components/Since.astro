@@ -1,0 +1,35 @@
+---
+// `<Since v="0.0.26" />`: the Iris release a field or feature first works in.
+// Links to that release's entry on the versions page, so `npm run check` fails
+// when the entry is missing.
+import { versionsUrl } from '../versions';
+
+interface Props {
+	v: string;
+}
+
+const { v } = Astro.props;
+const en = Astro.currentLocale === 'en';
+---
+
+<a class="since" href={versionsUrl(Astro.currentLocale, v)} title={en ? `Supported from Iris v${v}` : `Iris v${v} 起支持`}>{en ? `v${v}+` : `v${v} 起`}</a>
+
+<style>
+	.since {
+		display: inline-block;
+		padding: 0 0.35rem;
+		border: 1px solid var(--iris-rule);
+		border-radius: 4px;
+		font-family: var(--__sl-font-mono);
+		font-size: 0.75em;
+		line-height: 1.5;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		white-space: nowrap;
+		vertical-align: 0.1em;
+	}
+
+	.since:hover {
+		color: var(--sl-color-text-accent);
+	}
+</style>

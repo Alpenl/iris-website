@@ -1,24 +1,22 @@
 ---
 title: "Quick start: Rust plugin"
 description: Generate a Rust Wasm plugin with the scaffold, then build, test, package and install it in Iris.
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../../components/VersionNote.astro';
 import { Steps } from '@astrojs/starlight/components';
-
-<VersionNote />
 
 This page uses the scaffold in the iris repository to generate a minimal plugin. It shows a status badge in the dock and provides one command. Each time the command runs, a counter goes up and a notification appears.
 
 ## What you need
 
-- Iris v0.0.23 or later (this page was tested on v0.0.23). For differences from earlier versions, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- Iris v0.0.26 or later. This page is checked against v0.0.26, and the repository and SDK below are pinned to that release too. For differences from earlier versions, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 - [rustup](https://rustup.rs). The `rust-toolchain.toml` the scaffold writes pins Rust 1.100.0 and the `wasm32-unknown-unknown` target, and rustup installs them for you.
 - Python 3.11 or later. The `python3` that comes with macOS is 3.9 and fails with `No module named 'tomllib'`, so install a newer one (for example `brew install python`).
-- A copy of the iris repository, to run the scaffold script:
+- A copy of the iris repository at the same release as this page, to run the scaffold script:
 
   ```bash
-  git clone https://github.com/Alpenl/iris.git
+  git clone --branch v0.0.26 --depth 1 https://github.com/Alpenl/iris.git
   ```
 
 ## Steps
@@ -48,7 +46,7 @@ This page uses the scaffold in the iris repository to generate a minimal plugin.
 
    ```toml title="Cargo.toml"
    [dependencies]
-   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", tag = "v0.0.23" }
+   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", tag = "v0.0.26" }
    ```
 
 3. Run the unit tests. The SDK comes with `MockHost`, so the tests run on your machine without Iris:
@@ -118,4 +116,4 @@ If the permissions and network declaration did not grow, hot reload keeps the pl
 
 - What each manifest field means: [manifest and permissions reference](/iris-website/en/reference/manifest/)
 - Share it with others: [Package and publish](/iris-website/en/plugins/publish/)
-- Fuller examples: [`examples/plugins/watch-stats`](https://github.com/Alpenl/iris/tree/main/examples/plugins/watch-stats) and [`virtual-audio`](https://github.com/Alpenl/iris/tree/main/examples/plugins/virtual-audio) in the iris repository, and the official WebDAV plugin in [`crates/iris-plugin-webdav`](https://github.com/Alpenl/iris/tree/main/crates/iris-plugin-webdav).
+- Fuller examples: [`examples/plugins/watch-stats`](https://github.com/Alpenl/iris/tree/v0.0.26/examples/plugins/watch-stats) and [`virtual-audio`](https://github.com/Alpenl/iris/tree/v0.0.26/examples/plugins/virtual-audio) in the iris repository, and the official WebDAV plugin in [`crates/iris-plugin-webdav`](https://github.com/Alpenl/iris/tree/v0.0.26/crates/iris-plugin-webdav).

@@ -1,11 +1,10 @@
 ---
 title: Theme
 description: Every field of the theme object in plugin.json, with defaults and ranges, plus chrome styles and the shell layout.
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../../components/VersionNote.astro';
-
-<VersionNote />
+import Since from '../../../../components/Since.astro';
 
 A theme goes in the `theme` object of `plugin.json`, and the plugin needs the `ui_theme` permission. A Wasm plugin can also replace or clear its own theme at runtime with the `SetTheme` command.
 
@@ -128,8 +127,8 @@ This is only a suggestion. **It only takes effect when the user's Chrome Style s
 | `hide_dividers` | boolean | Hide divider lines: titlebar and dock borders, sidebar section lines and edges, and the vertical lines between button groups in the dock. Spacing stays the same |
 | `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | Where entries such as Settings go in the sidebar. `auto` puts them at the bottom of the sidebar when the title bar is hidden, and nowhere otherwise |
 | `viewport_drag_window` | boolean | Whether dragging the video moves the window |
-| `fit_window_to_video` | boolean | Whether the window fits the video's aspect ratio (no black bars, and resizing keeps the ratio). On by default for `minimal`, off for the other styles. If the user sets Fit Window to Video to On or Off in Settings, the user's choice wins. Supported from Iris v0.0.17; earlier versions ignore it |
-| `sidebar_width` | number | Suggested sidebar width, clamped to 160–640. Only applies to the current run, and a width the user set by dragging wins |
+| `fit_window_to_video` <Since v="0.0.17" /> | boolean | Whether the window fits the video's aspect ratio (no black bars, and resizing keeps the ratio). Off by default in every style; in v0.0.17–v0.0.24 it was on by default for `minimal`. Fitting pauses while the sidebar is open (from v0.0.25). If the user sets Fit Window to Video to On or Off in Settings, the user's choice wins. v0.0.14–v0.0.16 ignore the field |
+| `sidebar_width` | number | Suggested sidebar width, clamped to 160–640 and narrowed further when the window is too narrow. Only applies to the current run, and a width the user set by dragging wins. When it isn't set, the sidebar width follows the window width (from v0.0.25) |
 | `floating_dock_max_width` | number | Maximum width of the floating dock. `0` means full width; other values are clamped to 420–1600 |
 | `dock_margin` | number | Space around a floating or hover dock, clamped to 0–48 |
 
@@ -194,4 +193,4 @@ If any icon breaks these rules, the whole theme fails validation and the plugin 
 }
 ```
 
-For real, working examples, see [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate) and [`examples/plugins`](https://github.com/Alpenl/iris/tree/main/examples/plugins) in the iris repository.
+For real, working examples, see [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate) and [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.26/examples/plugins) in the iris repository.

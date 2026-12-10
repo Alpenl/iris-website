@@ -1,6 +1,7 @@
 ---
 // Site title plus a few top-level links, shown in the header on wide screens.
 import Default from '@astrojs/starlight/components/SiteTitle.astro';
+import { DOCS, versionsUrl } from '../versions';
 
 const en = Astro.currentLocale === 'en';
 const base = import.meta.env.BASE_URL + (en ? 'en/' : '');
@@ -14,6 +15,13 @@ const links = [
 
 <div class="title-nav">
 	<Default />
+	<a
+		class="docs-version"
+		href={versionsUrl(Astro.currentLocale, DOCS.iris)}
+		title={en ? `These docs describe Iris v${DOCS.iris}` : `本站文档对应 Iris v${DOCS.iris}`}
+	>
+		v{DOCS.iris}
+	</a>
 	<nav aria-label={en ? 'Main' : '主导航'}>
 		{
 			links.map((l) => (
@@ -46,7 +54,7 @@ const links = [
 		}
 	}
 
-	a {
+	nav a {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
@@ -61,18 +69,42 @@ const links = [
 		white-space: nowrap;
 	}
 
-	a:hover {
+	nav a:hover {
 		border-color: var(--iris-rule);
 		background: var(--iris-panel);
 		color: var(--iris-heading);
 	}
 
-	a[aria-current='true'] {
+	nav a[aria-current='true'] {
 		color: var(--sl-color-text-accent);
 	}
 
-	a span {
+	nav a span {
 		font-size: 0.75em;
 		opacity: 0.6;
+	}
+
+	.docs-version {
+		display: none;
+		margin-inline-start: -0.5rem;
+		padding: 0.05rem 0.45rem;
+		border: 1px solid var(--iris-rule);
+		border-radius: 4px;
+		font-family: var(--__sl-font-mono);
+		font-size: 0.75rem;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.docs-version:hover {
+		background: var(--iris-panel);
+		color: var(--sl-color-text-accent);
+	}
+
+	@media (min-width: 40rem) {
+		.docs-version {
+			display: inline-block;
+		}
 	}
 </style>

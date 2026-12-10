@@ -1,11 +1,10 @@
 ---
 title: 插件开发概览
 description: Iris 插件能做什么、怎样运行、受什么限制，以及各 Iris 版本的兼容情况。
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../components/VersionNote.astro';
-
-<VersionNote />
+import Since from '../../../components/Since.astro';
 
 Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plugin.json` 清单，可选一个 `plugin.wasm` 模块和 `assets/` 目录。
 
@@ -23,9 +22,9 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 - Wasm 模块运行在 [Wasmtime](https://wasmtime.dev) 沙箱里，目标是 `wasm32-unknown-unknown`，**没有 WASI**：插件不能直接读写文件、开网络连接或启动进程，这些事都要向宿主提交请求，由宿主按权限执行。
 - 宿主和插件之间用有界的 JSON 消息通信（插件协议 2，ABI 2）。单条消息上限 64 KiB。
 - 宿主调用插件是事件驱动的：窗口打开、开始播放、用户点了按钮或命令，宿主都会发一个事件，插件返回一组命令（比如更新状态徽标、弹提示）。网络请求等耗时操作是异步的，结果以事件的形式送回，插件的回调里不能阻塞等待。
-- 同一个插件的所有窗口共享一份插件内存，最多四个活跃窗口。SDK 里的 `WindowMap` 帮你按窗口分开保存状态。
+- 一个插件只运行一份实例，所有窗口共用它的内存。Iris 从 v0.0.26 起可以开多个窗口，同时最多四个窗口运行插件，再开的窗口不加载插件。宿主发来的事件会注明来自哪个窗口，用 SDK 里的 `WindowMap` 按窗口分开保存状态。
 
-协议的完整定义在 iris 仓库的 [`crates/iris-api`](https://github.com/Alpenl/iris/tree/main/crates/iris-api)，Rust SDK 在 [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/main/crates/iris-plugin-sdk)。
+协议的完整定义在 iris 仓库的 [`crates/iris-api`](https://github.com/Alpenl/iris/tree/v0.0.26/crates/iris-api)，Rust SDK 在 [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/v0.0.26/crates/iris-plugin-sdk)。
 
 ## 权限
 
@@ -44,28 +43,30 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 ## 兼容性
 
-插件协议版本（`protocol: 2`、`abi: 2`）相同，**不代表**所有字段在每个 Iris 版本上都能用。清单里没有「最低 Iris 版本」字段，旧版本遇到不认识的字段时，多数情况下会直接拒绝安装。
+插件协议版本（`protocol: 2`、`abi: 2`）相同，**不代表**所有字段在每个 Iris 版本上都能用。清单里没有「最低 Iris 版本」字段，旧版本遇到不认识的字段时，多数情况下会直接拒绝安装。下表按版本列出各功能从哪一版开始可用，以及更早的版本会怎样处理；每一版的详细变化见[版本与变更](/iris-website/reference/versions/)。
 
-| 功能 | v0.0.13 | v0.0.14、v0.0.15 | v0.0.16 | v0.0.17–v0.0.22 | v0.0.23 及以后 |
-|---|---|---|---|---|---|
-| 协议 2 / ABI 2 基本功能 | 支持 | 支持 | 支持 | 支持 | 支持 |
-| `preferred_chrome_style: "minimal"` | 不认识，拒绝安装 | 支持 | 支持 | 支持 | 支持 |
-| 主题的 `shell`、`accent_text`、`corner_radius_md`、`corner_radius_sm` | 不认识，拒绝安装 | 支持 | 支持 | 支持 | 支持 |
-| 主题的 `shell.fit_window_to_video` | 不认识，拒绝安装 | 忽略该字段 | 忽略该字段 | 支持 | 支持 |
-| 主题里写了宿主不认识的字段 | 拒绝安装 | 忽略该字段 | 忽略该字段 | 忽略该字段 | 忽略该字段 |
-| 清单的 `subscribe_events`、`settings_command_id` | 不认识，拒绝安装 | 支持 | 支持 | 支持 | 支持 |
-| 清单的 `presets`（工作区预设） | 不认识，拒绝安装 | 不认识，拒绝安装 | 不认识，拒绝安装 | 不认识，拒绝安装 | 支持 |
-| 清单顶层写了宿主不认识的字段 | 拒绝安装 | 仍然拒绝安装 | 仍然拒绝安装 | 仍然拒绝安装 | 仍然拒绝安装 |
-| 图标 SVG 没写尺寸（`viewBox`，或 `width` 加 `height`） | 接受 | 接受 | 拒绝安装 | 拒绝安装 | 拒绝安装 |
+| 功能 | 起始版本 | 更早的版本上 |
+|---|---|---|
+| 协议 2 / ABI 2 基本功能 | <Since v="0.0.13" /> | 本站不覆盖 |
+| `preferred_chrome_style: "minimal"` | <Since v="0.0.14" /> | 不认识，拒绝安装 |
+| 主题的 `shell`、`accent_text`、`corner_radius_md`、`corner_radius_sm` | <Since v="0.0.14" /> | 不认识，拒绝安装 |
+| 主题里写了宿主不认识的字段时忽略它 | <Since v="0.0.14" /> | v0.0.13 拒绝安装 |
+| 清单的 `subscribe_events`、`settings_command_id` | <Since v="0.0.14" /> | 不认识，拒绝安装 |
+| 图标 SVG 必须写尺寸（`viewBox`，或 `width` 加 `height`） | <Since v="0.0.16" /> | 没写尺寸的图标也接受 |
+| 主题的 `shell.fit_window_to_video` | <Since v="0.0.17" /> | v0.0.14–v0.0.16 忽略；v0.0.13 拒绝安装 |
+| 清单的 `presets`（工作区预设） | <Since v="0.0.23" /> | 不认识，拒绝安装 |
+| 预设的 `layout.exclusive_sidebar` | <Since v="0.0.26" /> | v0.0.23–v0.0.25 忽略 |
+| 清单顶层写了宿主不认识的字段 | — | 所有版本都拒绝安装 |
 
-各版本的变化：
+还有两处行为变化会影响已有的插件：
 
-- **v0.0.16** 没有新增插件字段，只把图标 SVG 的规则收紧了（见[主题参考](/iris-website/reference/theme/#图标)）。旧版本接受的图标在 v0.0.16 上可能被拒。
-- **v0.0.17** 给主题的 `shell` 加了 `fit_window_to_video`（窗口贴合视频）。v0.0.14–v0.0.16 会忽略它，所以写上也不影响在这些版本上安装。
-- **v0.0.18–v0.0.22** 没有改插件协议。
-- **v0.0.23** 加了清单顶层的 `presets`，以及运行时的 `SetPresets`、`ActivatePreset` 命令和 `PresetActivated`、`PresetDeactivated` 事件，见[工作区预设](/iris-website/reference/presets/)。`presets` 在顶层，旧版本不认识就会拒绝安装整个插件。
+- **v0.0.25** 起，主题不写 `shell.fit_window_to_video` 时，`minimal` 样式也不再贴合视频。需要贴合就明确写 `true`。
+- **v0.0.24** 修好了 v0.0.23 上几个影响预设的问题：显示较长的中文预设描述时可能崩溃，切换媒体后 `SetPresets` 可能被丢弃。
 
-本站文档按 v0.0.23 编写和实测。提交到社区目录时（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)），按插件实际用到的功能设 `min_iris_version`：
+## 设置最低版本
 
-- 清单里写了 `presets`：设为 `"0.0.23"`。
+提交到社区目录时（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)），按插件实际用到的功能设 `min_iris_version`，取上表里你用到的功能中最新的起始版本：
+
+- 预设依赖 `exclusive_sidebar` 才好用：设为 `"0.0.26"`。旧版本会忽略这个字段，插件照常能装，只是侧栏不独占；能接受的话可以不提高。
+- 清单里写了 `presets`：设为 `"0.0.24"`。
 - 没写 `presets`、按 v0.0.16 的图标规则写的插件：设为 `"0.0.16"`。只有在更早的版本上实际试过，才把它调低。

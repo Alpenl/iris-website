@@ -1,15 +1,14 @@
 ---
 title: Workspace presets
 description: How a plugin provides workspace presets — the presets field in plugin.json, every setting it can change, the permissions it needs, and the runtime commands and events.
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../../components/VersionNote.astro';
-
-<VersionNote />
+import Since from '../../../../components/Since.astro';
 
 A workspace preset is a named set of interface and playback settings, such as "Focus: minimal chrome, window fits the video, sidebar closed". The user switches to it in one click, and switching back to Default restores their own settings.
 
-A plugin can ship its own presets. This **needs Iris v0.0.23 or later**. `presets` is a top-level manifest field, so older versions don't know it and refuse to install the whole plugin (see [Compatibility](/iris-website/en/plugins/overview/#compatibility)).
+A plugin can ship its own presets <Since v="0.0.23" />. `presets` is a top-level manifest field, so older versions don't know it and refuse to install the whole plugin (see [Compatibility](/iris-website/en/plugins/overview/#compatibility)). v0.0.23 can crash while showing a long Chinese preset description, so when you submit to the community directory, set `min_iris_version` to `"0.0.24"`.
 
 ## Where the user sees them
 
@@ -86,6 +85,7 @@ Every setting in `layout` and `playback` is optional. Anything you leave out kee
 | `photo_filmstrip` | boolean | Whether to show the filmstrip when viewing photos |
 | `osd_anchor` | `top_center` / `top_left` / `top_right` / `bottom_center` | Where on-screen messages appear |
 | `window_size` | `[width, height]` | Window size: width 480–7680, height 300–4320 |
+| `exclusive_sidebar` <Since v="0.0.26" /> | boolean | The plugin takes over the sidebar while the preset is active. Needs the `ui_sidebar` permission; see [Exclusive sidebar](#exclusive-sidebar) |
 
 ## playback
 
@@ -111,6 +111,38 @@ Every setting in `layout` and `playback` is optional. Anything you leave out kee
 
 Settings marked "needs `control_playback`" are **silently ignored** when the plugin doesn't have that permission. The rest of the preset still applies.
 
+## Exclusive sidebar
+
+This suits plugins that provide the whole sidebar, such as a "browse" mode for a video site plugin. Set `"exclusive_sidebar": true` in `layout` <Since v="0.0.26" />, and while the preset is active:
+
+- The sidebar shows only this plugin's panel. Tabs such as Files, Library and Queue are hidden.
+- Other plugins' sidebar panels, toolbar buttons and status badges are hidden too.
+- With no media open, the middle of the window no longer offers to open local files or recent items; it only shows a short hint.
+
+The sidebar is only taken over when both of these hold; otherwise it stays as usual and the rest of the preset still applies:
+
+- The plugin has the `ui_sidebar` permission.
+- The plugin has put up a sidebar panel. If the plugin isn't ready yet, has crashed or has cleared its panel, the normal sidebar comes back, so the sidebar is never left empty.
+
+Taking over only changes what is shown. The user's saved sidebar tab isn't changed, and switching to another preset brings everything back. The preset menu, Settings and the app menu always stay, so the user can always leave. v0.0.23–v0.0.25 ignore the field.
+
+```json title="plugin.json"
+{
+  "presets": [
+    {
+      "id": "browse",
+      "name": "Browse",
+      "layout": {
+        "directory_open": true,
+        "exclusive_sidebar": true
+      }
+    }
+  ]
+}
+```
+
+In the Rust SDK, use `PresetLayoutBuilder::new().exclusive_sidebar(true)`.
+
 ## What the host keeps
 
 - A preset can't enable or disable other plugins, and can't use another plugin's theme.
@@ -123,7 +155,7 @@ Unlike the top level of the manifest, `layout` and `playback` ignore fields they
 
 ## Switching at runtime
 
-A Wasm plugin can also change its presets and ask to switch at runtime. Use the `iris_plugin_sdk::preset` module of the Rust SDK:
+A Wasm plugin can also change its presets and ask to switch at runtime (v0.0.24 or later is recommended: on v0.0.23 a `SetPresets` sent by the plugin could be dropped after switching media). Use the `iris_plugin_sdk::preset` module of the Rust SDK:
 
 ```rust
 use iris_plugin_sdk::api::{PresetChromeStyle, PresetFitWindow};

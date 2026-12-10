@@ -1,15 +1,14 @@
 ---
 title: 工作区预设
 description: 插件怎样提供工作区预设：plugin.json 里的 presets 字段、全部可调项、权限要求，以及运行时的命令和事件。
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../components/VersionNote.astro';
-
-<VersionNote />
+import Since from '../../../components/Since.astro';
 
 工作区预设是一组命名好的界面和播放设置，比如「专注模式：极简界面、窗口贴合视频、收起侧栏」。用户一键切过去，切回「默认工作区」就恢复原来的设置。
 
-插件可以带自己的预设，**需要 Iris v0.0.23 或更新版本**。`presets` 是清单顶层字段，更早的版本不认识，会拒绝安装整个插件（见[兼容性](/iris-website/plugins/overview/#兼容性)）。
+插件可以带自己的预设 <Since v="0.0.23" />。`presets` 是清单顶层字段，更早的版本不认识，会拒绝安装整个插件（见[兼容性](/iris-website/plugins/overview/#兼容性)）。v0.0.23 显示较长的中文预设描述时可能崩溃，所以提交到社区目录时建议把 `min_iris_version` 设为 `"0.0.24"`。
 
 ## 用户在哪里看到
 
@@ -86,6 +85,7 @@ import VersionNote from '../../../components/VersionNote.astro';
 | `photo_filmstrip` | 布尔 | 看图时是否显示底部胶片条 |
 | `osd_anchor` | `top_center` / `top_left` / `top_right` / `bottom_center` | 画面提示文字的位置 |
 | `window_size` | `[宽, 高]` | 窗口大小，宽取 480–7680，高取 300–4320 |
+| `exclusive_sidebar` <Since v="0.0.26" /> | 布尔 | 预设生效时由本插件独占侧栏，需要 `ui_sidebar` 权限，见[独占侧栏](#独占侧栏) |
 
 ## playback
 
@@ -111,6 +111,38 @@ import VersionNote from '../../../components/VersionNote.astro';
 
 标着「需要 `control_playback`」的项，插件没有这个权限时会被**静默忽略**，预设的其他部分照常生效。
 
+## 独占侧栏
+
+适合整个侧栏都由插件提供的场景，比如视频站插件的「浏览模式」。在 `layout` 里写 `"exclusive_sidebar": true` <Since v="0.0.26" />，预设生效时：
+
+- 侧栏只显示本插件的面板，「文件」「媒体库」「队列」等标签都隐藏；
+- 其他插件的侧栏面板、工具栏按钮和状态徽标也隐藏；
+- 没有媒体时，画面中间不再显示打开本地文件和最近播放，只留一句提示。
+
+独占要同时满足两条，否则侧栏保持普通样子，预设的其他部分照常生效：
+
+- 插件有 `ui_sidebar` 权限；
+- 插件已经提供了侧栏面板。插件还没准备好、崩溃了或者清空了面板时，侧栏会退回普通样子，不会留下一个空侧栏。
+
+独占只影响显示，不会改用户保存的侧栏标签，切回其他预设就恢复原样。预设菜单、设置和应用菜单始终都在，用户随时能退出。v0.0.23–v0.0.25 会忽略这个字段。
+
+```json title="plugin.json"
+{
+  "presets": [
+    {
+      "id": "browse",
+      "name": "浏览",
+      "layout": {
+        "directory_open": true,
+        "exclusive_sidebar": true
+      }
+    }
+  ]
+}
+```
+
+Rust SDK 里用 `PresetLayoutBuilder::new().exclusive_sidebar(true)`。
+
 ## 宿主保留的东西
 
 - 预设不能启用或停用其他插件，也不能用其他插件的主题。
@@ -123,7 +155,7 @@ import VersionNote from '../../../components/VersionNote.astro';
 
 ## 运行时切换
 
-Wasm 插件还可以在运行时改预设、请求切换。用 Rust SDK 的 `iris_plugin_sdk::preset` 模块：
+Wasm 插件还可以在运行时改预设、请求切换（建议 v0.0.24 及以上：v0.0.23 上切换媒体后，插件发出的 `SetPresets` 可能被丢弃）。用 Rust SDK 的 `iris_plugin_sdk::preset` 模块：
 
 ```rust
 use iris_plugin_sdk::api::{PresetChromeStyle, PresetFitWindow};

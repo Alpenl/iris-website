@@ -1,18 +1,16 @@
 ---
 title: 快速开始：主题
 description: 不写代码，只用一个 plugin.json 做一个 Iris 主题，打包并安装。
+iris: 0.0.26
 ---
 
-import VersionNote from '../../../components/VersionNote.astro';
 import { Steps } from '@astrojs/starlight/components';
-
-<VersionNote />
 
 纯主题插件只有一个 `plugin.json`，不含 Wasm 代码。这一页从零做一个深色主题，打包成 `.irisplugin`，再装进 Iris。
 
 ## 准备
 
-- Iris v0.0.23 或更新版本（本页在 v0.0.23 上实测）。和更早版本的差别见[兼容性](/iris-website/plugins/overview/#兼容性)。
+- Iris v0.0.26 或更新版本，本页按这一版核对。这个主题本身在 v0.0.14 及以后的版本都能装，差别见[兼容性](/iris-website/plugins/overview/#兼容性)。
 - 一个文本编辑器。
 - 打包工具二选一：Python 3.11 及以上（用 iris 仓库里的 `iris-plugin.py`；macOS 自带的 `python3` 是 3.9，太旧，可以 `brew install python`），或者系统自带的 `zip` 命令。
 
@@ -58,7 +56,7 @@ import { Steps } from '@astrojs/starlight/components';
    **方法一：用 `iris-plugin.py`。** 它会先检查清单，再生成确定性的安装包和 `SHA256SUMS`：
 
    ```bash
-   git clone https://github.com/Alpenl/iris.git
+   git clone --branch v0.0.26 --depth 1 https://github.com/Alpenl/iris.git
    python3 iris/scripts/iris-plugin.py pack ./midnight
    ```
 
@@ -88,6 +86,6 @@ import { Steps } from '@astrojs/starlight/components';
 ## 参考示例
 
 - [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate)：一个完整的纯主题仓库，带自动发布流程。
-- iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/main/examples/plugins)：`slate-minimal`、`daylight-studio`、`nordic-glass`、`pot-studio`、`cinema-ui` 五个主题示例，其中有 `shell` 布局和自定义 SVG 图标的写法。
+- iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.26/examples/plugins)：`slate-minimal`、`daylight-studio`、`nordic-glass`、`pot-studio`、`cinema-ui` 五个主题示例，其中有 `shell` 布局和自定义 SVG 图标的写法。
 
 准备发给别人用时，见[打包与发布](/iris-website/plugins/publish/)。

@@ -1,0 +1,113 @@
+---
+title: Versions and changes
+description: Which Iris release these docs describe, where the docs for older releases are, and what changed for plugins in each Iris release.
+iris: 0.0.26
+---
+
+import docs from '../../../../versions.json';
+import Since from '../../../../components/Since.astro';
+
+## The release these docs describe
+
+These docs describe **Iris v{docs.iris}**, checked against commit <a href={`https://github.com/Alpenl/iris/commit/${docs.commit}`}><code>{docs.commit.slice(0, 7)}</code></a> on {docs.checked}. The plugin protocol is {docs.protocol} and the ABI is {docs.abi}.
+
+Version numbers appear in three places on the site:
+
+- **The header**: the version next to the site title is the release above.
+- **Under each page title**: the release the page was last written for and checked against. When it is older than the header's release it turns orange, which means the page hasn't been checked against the newer release yet.
+- **Next to fields and features**: a badge such as <Since v="0.0.26" /> means it works from that release on. It links to that release's changes below.
+
+Iris is still before 0.1.0, so use the latest release; Iris tells you about updates in the app. If your plugin should also work on older releases, check the [compatibility table](/iris-website/en/plugins/overview/#compatibility), then [set the minimum version](/iris-website/en/plugins/overview/#setting-the-minimum-version) in the community directory.
+
+## Docs for older releases
+
+Each time the docs move to a newer Iris release, the docs repository gets an `iris-v<version>` tag on the last version before the move. If you use an older Iris, you can read the docs source from that time:
+
+| Iris release | Docs snapshot |
+|---|---|
+| v0.0.26 | This site |
+| v0.0.23–v0.0.25 | [`iris-v0.0.23`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.23/src/content/docs) |
+| v0.0.16–v0.0.22 | [`iris-v0.0.16`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.16/src/content/docs) |
+| v0.0.14, v0.0.15 | [`iris-v0.0.14`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.14/src/content/docs) |
+
+The snapshots are source files on GitHub, not a built site.
+
+## Changes by release
+
+Only changes that matter for writing or using plugins are listed. For the full changelog, see [Iris Releases](https://github.com/Alpenl/iris/releases).
+
+### v0.0.26
+
+2026-12-10 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.26)
+
+- **New preset field `layout.exclusive_sidebar`**: while the preset is active, the sidebar shows only this plugin's panel, and other plugins' panels, toolbar buttons and status badges are hidden. It needs the `ui_sidebar` permission; see [Workspace presets](/iris-website/en/reference/presets/#exclusive-sidebar). v0.0.23–v0.0.25 ignore the field and still install the plugin.
+- **Multiple windows**: users can open a new window (<kbd>⌘</kbd><kbd>N</kbd> / <kbd>Ctrl</kbd><kbd>N</kbd>) or choose **Open in New Window** from the context menu. Opening another video, photo or folder while the current window is playing opens it in a new window. Plugins run in up to four windows at a time; windows opened after that have only Iris's built-in features. A plugin has one instance shared by all windows; see [How plugins run](/iris-website/en/plugins/overview/#how-plugins-run) for keeping state per window.
+- The minimal style gained a top info bar on hover. On macOS the pin button is now a fourth, blue window button. The Windows titlebar is 30 px tall by default.
+- Plugin network requests reuse connections, so network videos from plugins start sooner.
+
+### v0.0.25
+
+2026-12-09 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.25)
+
+- **The minimal style no longer fits the window to the video by default**: when a theme doesn't set `shell.fit_window_to_video`, it is off in every style. Set it to `true` in the theme if you want it. Fitting pauses while the sidebar is open. See the [theme reference](/iris-website/en/reference/theme/#shell-layout).
+- The sidebar width now follows the window width by default. A theme's `shell.sidebar_width` still wins, and a width the user drags to wins over both.
+- Sidebar lists have two row heights: large covers (2×, the default) and compact (1×). Entries from plugin sources use the same rows.
+- The dock and the sidebar's bottom status bar now appear as soon as the pointer is over them and hide as soon as it leaves.
+
+### v0.0.24
+
+2026-12-08 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.24)
+
+This release only has fixes, no new fields. These v0.0.23 problems affect plugins and are fixed:
+
+- Iris could crash when shortening multi-byte text such as Chinese, for example a long Chinese preset description.
+- A plugin's `SetPresets` could be dropped after switching media.
+- The entry count in the `SelectionGranted` event was wrong.
+- The preset list didn't refresh after a plugin was uninstalled or updated from GitHub.
+- Plugins with only a `plugin.json` and no Wasm, and plugins that hadn't subscribed to an event, still received broadcast events.
+
+### v0.0.23
+
+2026-12-08 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.23)
+
+- **New top-level manifest field `presets` (workspace presets)**, plus the runtime commands `SetPresets` and `ActivatePreset` and the events `PresetActivated` and `PresetDeactivated`; see [Workspace presets](/iris-website/en/reference/presets/). Because `presets` is top-level, older releases don't recognize it and refuse the whole plugin.
+
+### v0.0.18–v0.0.22
+
+2026-12-07 to 2026-12-08
+
+No plugin protocol changes. v0.0.22 renamed the sidebar's Sources tab to Library.
+
+### v0.0.17
+
+2026-12-07 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.17)
+
+- The theme's `shell` gained `fit_window_to_video`, and Settings gained the matching **Fit Window to Video** option. v0.0.14–v0.0.16 ignore the field.
+
+### v0.0.16
+
+2026-12-07 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.16)
+
+- Icon SVGs must state their size (`viewBox`, or `width` and `height`) and may not exceed 1024 px; see the [theme reference](/iris-website/en/reference/theme/#icons). Icons that older releases accepted may be refused here.
+
+### v0.0.15
+
+2026-12-07 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.15)
+
+- No new fields. The theme's `shell.hide_dividers` also hides the lines between button groups in the dock.
+
+### v0.0.14
+
+2026-12-07 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.14)
+
+The plugin protocol is still 2 and the ABI is still 2, but many fields were added:
+
+- Theme: `preferred_chrome_style: "minimal"` (the minimal style), the `shell` layout, `accent_text`, `corner_radius_md` and `corner_radius_sm`. From this release on, theme fields the host doesn't know are ignored instead of refusing the plugin.
+- Manifest: `subscribe_events` and `settings_command_id`.
+- The plugins page in Settings now has three tabs: Installed, Discover and Permissions.
+
+### v0.0.13
+
+2026-12-04 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.13)
+
+The earliest release these docs cover. It supports the basics of plugin protocol 2 and ABI 2.
