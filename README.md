@@ -1,6 +1,6 @@
 # iris-website
 
-Source for the [Iris](https://github.com/Alpenl/iris) website and plugin documentation, published at <https://alpenl.github.io/iris-website/>.
+Source for the [Iris](https://github.com/Alpenl/iris) website and plugin documentation, published at <https://iris-plugins.github.io/iris-website/>.
 
 This repository is the source of truth for plugin author docs. The iris repository keeps `docs/PLUGIN_V2_ARCHITECTURE.md` as the internal protocol contract.
 

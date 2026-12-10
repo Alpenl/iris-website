@@ -34,7 +34,7 @@ const sidebar = [
 ];
 
 export default defineConfig({
-	site: 'https://alpenl.github.io',
+	site: 'https://iris-plugins.github.io',
 	base: '/iris-website',
 	trailingSlash: 'always',
 	integrations: [
@@ -91,7 +91,7 @@ export default defineConfig({
 				en: { label: 'English', lang: 'en' },
 			},
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Alpenl/iris' }],
-			editLink: { baseUrl: 'https://github.com/Alpenl/iris-website/edit/main/' },
+			editLink: { baseUrl: 'https://github.com/iris-plugins/iris-website/edit/main/' },
 			lastUpdated: true,
 			sidebar,
 		}),
