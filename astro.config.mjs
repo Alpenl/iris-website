@@ -9,7 +9,9 @@ const sidebar = [
 		translations: { en: 'Using Iris' },
 		items: [
 			{ label: '安装 Iris', translations: { en: 'Install Iris' }, slug: 'guide/install' },
+			{ label: '侧栏：播放列表与浏览', translations: { en: 'Sidebar: Playlist and Browse' }, slug: 'guide/sidebar' },
 			{ label: '安装与管理插件', translations: { en: 'Install and manage plugins' }, slug: 'guide/plugins' },
+			{ label: '常用插件', translations: { en: 'Featured plugins' }, slug: 'guide/featured-plugins' },
 		],
 	},
 	{

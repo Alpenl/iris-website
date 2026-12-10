@@ -5,7 +5,7 @@ iris: 0.0.26
 ---
 
 :::caution[For Iris releases after the two-page sidebar ships]
-This page describes the two-page sidebar, which **has not been released yet** ([Alpenl/iris#207](https://github.com/Alpenl/iris/issues/207)). Iris v0.0.26 and earlier still have four tabs: Files, Library, Plugins and Queue.
+This page describes the two-page sidebar, which has been merged into Iris's main branch ([Alpenl/iris#207](https://github.com/Alpenl/iris/issues/207)) and ships in the next release. For how users work with it, see [Sidebar: Playlist and Browse](/iris-website/en/guide/sidebar/). Iris v0.0.26 and earlier still have four tabs: Files, Library, Plugins and Queue.
 
 The two-page sidebar **doesn't change the plugin API**: every field and command on this page already exists in v0.0.26. Published plugins work in the new sidebar without a rebuild; only where things are shown changes.
 :::
@@ -15,7 +15,7 @@ The two-page sidebar **doesn't change the plugin API**: every field and command 
 The new sidebar has only two pages:
 
 - **Playlist**: what plays next. From top to bottom: the source header (source name + "n / N · play next when done"), the [plugin action buttons](#plugin-action-buttons), now playing, your queue, up next (from the source), and played (collapsed by default).
-- **Browse**: find something else to watch. The home page has Continue watching, Places and Plugin panels; open one and use the breadcrumb to go back. Local folders, NAS and video sites are all in Places. Browsing never changes the playlist.
+- **Browse**: find something else to watch. The home page has Continue watching, Locations and Plugin panels; open one and use the breadcrumb to go back. Local folders, NAS and video sites are all in Locations. Browsing never changes the playlist.
 
 Plugins no longer get a page of their own.
 
@@ -23,14 +23,14 @@ Plugins no longer get a page of their own.
 
 | A plugin provides | Appears | Example |
 |---|---|---|
-| Sources (`sources`) | All of a plugin's sources take **a single item** in Places on the Browse home page. Its name is the plugin's `name` and its icon is the first source's `icon`. Inside, each source is a tab, in manifest order. With only one source there is no tab row | YouTube's sources → Home / Subscriptions / Playlists / History |
-| Search (`supports_search`) | The search box above the tab row, using the existing search flow. A plugin can also treat a pasted link or ID as a search query | A Bilibili BV ID |
+| Sources (`sources`) | All of a plugin's sources take **a single item** in Locations on the Browse home page. Its name is the plugin's `name` and its icon is the first source's `icon`. Inside, each source is a tab, in manifest order. With only one source there is no tab row | YouTube's six sources → Home / Trending / Live / Subscriptions / Playlists / History |
+| Search (`supports_search`) | The search box above the tab row, using the existing search flow. A plugin can also treat a pasted link or ID as a search query | Pasting a video link or `PL…` playlist ID into YouTube's Home tab |
 | Sign-in (`requires_auth`) | When signed out, a sign-in card in place of the tab: the plugin name and a Sign in button. The button runs the `auth_command_id` command; the modal flow after that is unchanged | Bilibili QR sign-in |
 | Actions for the current video (`commands` with `context_menu: true`) | A row of buttons under the Playlist page header; see [plugin action buttons](#plugin-action-buttons) | Danmaku on/off, skip sponsor, switch line |
 | Episodes / parts (`playlist` in the resolved media) | Listed by the host under Up next on the Playlist page. Many episodes with number-only titles use the [number grid](#number-grid) | A 96-episode short drama, Bilibili parts |
 | Settings (the sidebar panel, `SetSidebar`) | Plugins with sources: the gear on the right of the breadcrumb opens Home / plugin name / Settings. Plugins without sources: listed under Plugin panels at the end of the Browse home page; opening one shows its panel | Quality, subtitles, default line; composition guides |
 | Account status | On that settings page | The signed-in account, sign out |
-| Connection storage (`source_provider`, such as WebDAV) | Like any other sources: one item in Places, each connection a tab | A NAS at home |
+| Connection storage (`source_provider`, such as WebDAV) | Like any other sources: one item in Locations, each connection a tab | A NAS at home |
 | Exclusive preset (`exclusive_sidebar`) | Both pages stay; the root of Browse is locked to that plugin | Binge mode |
 
 ### Naming sources: "Plugin name · short label"
@@ -45,7 +45,7 @@ Once a source sits inside its plugin's item, the tab doesn't need to repeat the 
 ]
 ```
 
-Places that still show the full name (such as Library in older Iris releases) then still tell which plugin a source belongs to.
+Locations that still show the full name (such as Library in older Iris releases) then still tell which plugin a source belongs to.
 
 **Don't change a source's `id`.** The host keeps records for a source under its `id`; to rename it, change only `name`.
 
