@@ -1,7 +1,7 @@
 ---
 title: Versions and changes
 description: Which Iris release these docs describe, where the docs for older releases are, and what changed for plugins in each Iris release.
-iris: 0.0.26
+iris: 0.0.30
 ---
 
 import docs from '../../../../versions.json';
@@ -25,7 +25,8 @@ Each time the docs move to a newer Iris release, the docs repository gets an `ir
 
 | Iris release | Docs snapshot |
 |---|---|
-| v0.0.26 | This site |
+| v0.0.27–v0.0.30 | This site |
+| v0.0.26 | [`iris-v0.0.26`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.26/src/content/docs) |
 | v0.0.23–v0.0.25 | [`iris-v0.0.23`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.23/src/content/docs) |
 | v0.0.16–v0.0.22 | [`iris-v0.0.16`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.16/src/content/docs) |
 | v0.0.14, v0.0.15 | [`iris-v0.0.14`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.14/src/content/docs) |
@@ -35,6 +36,41 @@ The snapshots are source files on GitHub, not a built site.
 ## Changes by release
 
 Only changes that matter for writing or using plugins are listed. For the full changelog, see [Iris Releases](https://github.com/Alpenl/iris/releases).
+
+### v0.0.30
+
+2026-12-11 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.30)
+
+- **Sideloading in release builds**: turn on Developer Mode (off by default) in Settings → Plugins → Discover, and Dev Folder… loads a plugin from a local folder with hot reload. You no longer need to build Iris yourself with the dev tools. Loading still opens a permission review, and a reload that asks for more permissions is reviewed again. See [Quick start: Rust plugin](/iris-website/en/plugins/rust-quickstart/#hot-reload-during-development).
+- **The community directory is open to any repository**: it no longer shows only entries from the iris-plugins organization, so a plugin can stay in its author's own account and still be listed. Review is unchanged. See [Submit to the community directory](/iris-website/en/plugins/publish/#submit-to-the-community-directory).
+- Each WebDAV server is now its own entry in Locations on the Browse page. Adding and editing happen in the sidebar, and the connection is tested before saving. When a server can't be reached, the reason and buttons such as Retry and Update Password appear right there.
+- When a plugin network address the user confirmed answers with an HTTPS 302 redirect to a public address, Iris follows it (for example, a WebDAV download redirected to object storage). Private network addresses are still blocked.
+- Privacy Mode: while it is on, recent playback is neither shown nor recorded.
+- Seekbar hover previews, local video thumbnails in the sidebar, and an Open File action for double-click or middle-click.
+
+### v0.0.29
+
+2026-12-11 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.29)
+
+- **The sidebar has two pages, Playlist and Browse**: a plugin's sources become one entry in Locations on the Browse page, its settings panel opens from the gear, and a preset that takes over the sidebar locks Browse to that plugin. The plugin API didn't change, so published plugins work without a rebuild. For where plugin content appears, see [Sidebar](/iris-website/en/plugins/sidebar/); for how users work with it, see [Sidebar: Playlist and Browse](/iris-website/en/guide/sidebar/).
+- In a narrow window the sidebar becomes a drawer over the video.
+- Next and Previous stay in the source that is playing instead of jumping to another folder or source being browsed in the sidebar.
+
+### v0.0.28
+
+2026-12-10 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.28)
+
+- Installing, checking for updates or reviewing a plugin that still uses the old API (such as a `presets` array) now says clearly that the plugin's API version is too old, instead of showing a generic parse error.
+- Faster relaunch after an update.
+
+### v0.0.27
+
+2026-12-10 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.27)
+
+- **Plugin API version `api_version`**: the manifest must have `"api_version": "0.0.1"`. The host checks it with Cargo's `^` rule and refuses to install or load a plugin when the field is missing or incompatible. v0.0.26 and earlier don't know the field, so a newly packaged plugin needs v0.0.27 or later. Old plugins that are already installed still show in Settings but don't run. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- **One preset per plugin**: the manifest's `presets` array became a single object, `preset`, with no `id`. The runtime commands are now `SetPreset { preset }` and `ActivatePreset { active }`, and the events `PresetActivated` and `PresetDeactivated` carry no fields. See [Workspace presets](/iris-website/en/reference/presets/).
+- **Five playback modes**: Pause at End, Repeat One, Play Next, Repeat All and Shuffle. A preset's `playback.on_eof` gains `repeat_all` and `shuffle`.
+- The community directory in Discover is now read from `registry.json` in the [iris-plugins/.github](https://github.com/iris-plugins/.github) repository.
 
 ### v0.0.26
 

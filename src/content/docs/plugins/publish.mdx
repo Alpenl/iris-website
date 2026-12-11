@@ -1,7 +1,7 @@
 ---
 title: 打包与发布
 description: 把插件发布到 GitHub Releases，让用户用 owner/repo 安装和自动更新，以及提交到社区目录。
-iris: 0.0.26
+iris: 0.0.30
 ---
 
 用户安装插件最方便的方式，是在 Iris 里输入你的 GitHub 仓库地址。为此，你需要在仓库的 GitHub Release 里放两样东西：`.irisplugin` 安装包和 `SHA256SUMS`。
@@ -91,7 +91,7 @@ Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，�
 
 收录要求（开源许可证、最小权限、README 要写什么等）见组织的[贡献指南](https://github.com/iris-plugins/.github/blob/main/CONTRIBUTING.md)。
 
-目前已发布的 Iris 只在目录里显示 iris-plugins 组织下的条目，其他仓库的条目会被跳过，要等支持它的 Iris 版本发布后才显示；在那之前，用户仍可以用 `owner/repo` 手动安装你的插件。
+Iris v0.0.30 起，目录显示所有收录的条目。v0.0.27–v0.0.29 只显示 iris-plugins 组织下的条目，其他仓库的条目会被跳过；用这些版本的用户仍可以用 `owner/repo` 手动安装你的插件。
 
 ```json
 {
@@ -105,7 +105,8 @@ Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，�
   "author": "Your Name",
   "tags": ["theme", "dark"],
   "homepage": "https://github.com/yourname/iris-plugin-midnight",
-  "min_iris_version": "0.0.16",
+  "min_iris_version": "0.0.27",
+  "api_version": "0.0.1",
   "permissions_hint": ["ui_theme"]
 }
 ```
@@ -114,7 +115,8 @@ Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，�
 - `kind` 是 `theme`、`source` 或 `tool`。
 - `github_spec` 的写法和用户手动安装时一样，填你自己的仓库。
 - `author` 写你的名字或 GitHub 用户名。目录卡片会同时显示仓库地址，用户以仓库地址为准。
-- `min_iris_version`（可选）：Iris 版本低于它时不允许安装。按[设置最低版本](/iris-website/plugins/overview/#设置最低版本)来定。
+- `min_iris_version`（可选）：Iris 版本低于它时不允许安装。按[设置最低版本](/iris-website/plugins/overview/#设置最低版本)来定，按现在的写法打包的插件写 `"0.0.27"`。
+- `api_version`（可选）：和包里 `plugin.json` 的 `api_version` 一致。Iris 发现不兼容时不允许安装，并提示更新插件或 Iris。
 - `permissions_hint` 只是浏览时的提示，实际权限以包里的 `plugin.json` 和审核框为准。
 
-Iris v0.0.26 从 iris 仓库的 [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json) 读取目录，完整字段和长度限制见[社区目录规范](https://github.com/Alpenl/iris/blob/v0.0.26/docs/PLUGIN_REGISTRY.md)。
+完整字段和长度限制见[社区目录规范](https://github.com/Alpenl/iris/blob/v0.0.30/docs/PLUGIN_REGISTRY.md)。v0.0.26 及更早的 Iris 读的是 iris 仓库里的 [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json)，只为这些旧版本保留，新插件不用提交到那里。

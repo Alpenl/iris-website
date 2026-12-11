@@ -1,11 +1,11 @@
 ---
 title: 'Sidebar: Playlist and Browse'
 description: How the two sidebar pages work. Playlist is what plays next, Browse is for finding something else. Covers the queue, locations, plugin tabs and settings, and the sidebar in narrow windows.
-iris: 0.0.26
+iris: 0.0.30
 ---
 
-:::caution[For Iris releases with the two-page sidebar]
-The two-page sidebar described here has been merged into Iris's main branch ([Alpenl/iris#207](https://github.com/Alpenl/iris/issues/207)) and ships in the next release. Iris v0.0.26 and earlier still have four tabs: Files, Library, Plugins and Queue.
+:::note
+The two-page sidebar is available from Iris v0.0.29. v0.0.28 and earlier have four tabs: Files, Library, Plugins and Queue.
 :::
 
 The two buttons at the top of the sidebar switch between its two pages:
@@ -53,7 +53,7 @@ The row is hidden when what is playing doesn't come from a plugin.
 The Browse home page has three parts:
 
 - **Continue Watching**: what you didn't finish, with how far you got. Prune Missing removes files that can no longer be found; Clear removes the whole list.
-- **Locations**: local folders, your bookmarks, WebDAV storage and plugins. Below them are + Add WebDAV Storage and Open Network Stream….
+- **Locations**: local folders, your bookmarks, WebDAV storage and plugins. Below them are + Add WebDAV Storage and Open Network Stream…. Each WebDAV server has its own entry here; the dot next to it shows whether it can be reached, and right-clicking lets you edit or remove it.
 - **Plugin Panels**: plugins that provide only a panel and no content, such as 构图辅助线 (composition guides).
 
 Open anything and a breadcrumb appears at the top (for example "Home / Bilibili"). Click Home to go back.
@@ -76,7 +76,7 @@ Open a folder from Locations to filter, sort, switch between the compact list an
 
 ### WebDAV storage
 
-Click + Add WebDAV Storage and fill in:
+Click + Add WebDAV Storage and fill in, right in the sidebar:
 
 | Field | Notes |
 |---|---|
@@ -86,7 +86,9 @@ Click + Add WebDAV Storage and fill in:
 | User name, password | With user name and password, fill in both; with a token, put the token in the password field. The password is stored in the system keychain (Credential Manager on Windows), not in the settings file |
 | Start in folder | Leave empty to start at the root, or enter a path such as `/Movies` |
 
-NAS boxes, Nextcloud, AList, dufs and other WebDAV servers all work. If Iris can't connect, the error explains why and what to do next, such as "The server says the user name or password is wrong".
+When you're done you can click Test first; on success it shows a check mark and how many items the folder has. Save & Connect tests too, then saves and opens the folder.
+
+NAS boxes, Nextcloud, AList, dufs and other WebDAV servers all work. If Iris can't connect, the folder list dims and a card above it explains why and what to do next (such as "The server says the user name or password is wrong"), with buttons such as Update Password, Retry or Edit Settings.
 
 :::note
 The WebDAV dialog is currently written only in Chinese.

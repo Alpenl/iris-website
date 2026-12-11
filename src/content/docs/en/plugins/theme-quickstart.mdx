@@ -1,7 +1,7 @@
 ---
 title: "Quick start: theme"
 description: Make an Iris theme from a single plugin.json with no code, then package and install it.
-iris: 0.0.26
+iris: 0.0.30
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -14,7 +14,7 @@ Open [iris-theme-template](https://github.com/iris-plugins/iris-theme-template) 
 
 ## What you need
 
-- Iris v0.0.26 or later; this page is checked against that release. The theme itself installs on v0.0.14 and later; for the differences, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- Iris v0.0.27 or later; this page is checked against v0.0.30. The manifest's `api_version` is only known from v0.0.27; for the differences, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 - A text editor.
 - One of two ways to package: Python 3.11 or later, to use `iris-plugin.py` from the iris repository (the `python3` that comes with macOS is 3.9, which is too old; try `brew install python`), or the `zip` command that comes with your OS.
 
@@ -31,6 +31,7 @@ Open [iris-theme-template](https://github.com/iris-plugins/iris-theme-template) 
      "version": "0.1.0",
      "protocol": 2,
      "abi": 2,
+     "api_version": "0.0.1",
      "author": "Your Name",
      "description": "A deep blue Iris theme.",
      "entry": null,
@@ -51,6 +52,7 @@ Open [iris-theme-template](https://github.com/iris-plugins/iris-theme-template) 
 
    Notes:
    - `id` must be unique. `yourname.themename` works well. It can't start with `iris.`, which is reserved for official plugins.
+   - `api_version` is the plugin API version, currently `"0.0.1"`. It doesn't follow Iris's version.
    - `entry` is `null`, meaning there is no Wasm module.
    - `permissions` must include `ui_theme`, or the theme won't show up in settings.
    - Any `theme` field you leave out keeps the Iris default. See the [theme reference](/iris-website/en/reference/theme/) for every field.
@@ -60,7 +62,7 @@ Open [iris-theme-template](https://github.com/iris-plugins/iris-theme-template) 
    **Option 1: `iris-plugin.py`.** It checks the manifest first, then writes a reproducible package and a `SHA256SUMS` file:
 
    ```bash
-   git clone --branch v0.0.26 --depth 1 https://github.com/Alpenl/iris.git
+   git clone --branch v0.0.30 --depth 1 https://github.com/Alpenl/iris.git
    python3 iris/scripts/iris-plugin.py pack ./midnight
    ```
 
@@ -90,6 +92,6 @@ If the UI becomes unusable, press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd
 ## Examples
 
 - [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate): a complete theme-only repository with an automated release workflow.
-- [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.26/examples/plugins) in the iris repository: five example themes, `slate-minimal`, `daylight-studio`, `nordic-glass`, `pot-studio` and `cinema-ui`, including a `shell` layout and custom SVG icons.
+- [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.30/examples/plugins) in the iris repository: five example themes, `slate-minimal`, `daylight-studio`, `nordic-glass`, `pot-studio` and `cinema-ui`, including a `shell` layout and custom SVG icons.
 
 When you're ready to share it, see [Package and publish](/iris-website/en/plugins/publish/).

@@ -1,7 +1,7 @@
 ---
 title: 插件开发概览
 description: Iris 插件能做什么、怎样运行、受什么限制，以及各 Iris 版本的兼容情况。
-iris: 0.0.26
+iris: 0.0.30
 ---
 
 import Since from '../../../components/Since.astro';
@@ -12,19 +12,20 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 | | 声明式（主题、预设） | Wasm 插件 |
 |---|---|---|
-| 内容 | 只有 `plugin.json`，`entry` 为 `null`，写 `theme`、`presets` 或两者都写 | `plugin.json` + `plugin.wasm` |
+| 内容 | 只有 `plugin.json`，`entry` 为 `null`，写 `theme`、`preset` 或两者都写 | `plugin.json` + `plugin.wasm` |
 | 要写代码吗 | 不用 | 用 Rust（或其他能编译到 `wasm32-unknown-unknown` 的语言） |
-| 能做什么 | 配色、尺寸、字体、图标、推荐界面样式；[工作区预设](/iris-website/reference/presets/)（v0.0.23 起） | 数据源、侧栏和弹窗、状态和工具栏按钮、画面叠层、命令、网络访问等，也可以在运行时设置主题和预设 |
+| 能做什么 | 配色、尺寸、字体、图标、推荐界面样式；[工作区预设](/iris-website/reference/presets/) | 数据源、侧栏和弹窗、状态和工具栏按钮、画面叠层、命令、网络访问等，也可以在运行时设置主题和预设 |
 | 从哪开始 | [快速开始：主题](/iris-website/plugins/theme-quickstart/) | [快速开始：Rust 插件](/iris-website/plugins/rust-quickstart/) |
 
 ## 运行方式
 
 - Wasm 模块运行在 [Wasmtime](https://wasmtime.dev) 沙箱里，目标是 `wasm32-unknown-unknown`，**没有 WASI**：插件不能直接读写文件、开网络连接或启动进程，这些事都要向宿主提交请求，由宿主按权限执行。
 - 宿主和插件之间用有界的 JSON 消息通信（插件协议 2，ABI 2）。单条消息上限 64 KiB。
+- 插件接口另有一个版本号 `api_version` <Since v="0.0.27" />，目前是 `0.0.1`，和 Iris 本身的版本号分开：Iris 升级时它通常不变，只有插件接口变了才升。Rust SDK `iris-plugin-sdk` 在 crates.io 上的版本和它一致。
 - 宿主调用插件是事件驱动的：窗口打开、开始播放、用户点了按钮或命令，宿主都会发一个事件，插件返回一组命令（比如更新状态徽标、弹提示）。网络请求等耗时操作是异步的，结果以事件的形式送回，插件的回调里不能阻塞等待。
 - 一个插件只运行一份实例，所有窗口共用它的内存。Iris 从 v0.0.26 起可以开多个窗口，同时最多四个窗口运行插件，再开的窗口不加载插件。宿主发来的事件会注明来自哪个窗口，用 SDK 里的 `WindowMap` 按窗口分开保存状态。
 
-协议的完整定义在 iris 仓库的 [`crates/iris-api`](https://github.com/Alpenl/iris/tree/v0.0.26/crates/iris-api)，Rust SDK 在 [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/v0.0.26/crates/iris-plugin-sdk)。
+协议的完整定义在 iris 仓库的 [`crates/iris-api`](https://github.com/Alpenl/iris/tree/v0.0.30/crates/iris-api)，Rust SDK 在 [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/v0.0.30/crates/iris-plugin-sdk)。
 
 ## 权限
 
@@ -43,7 +44,12 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 ## 兼容性
 
-插件协议版本（`protocol: 2`、`abi: 2`）相同，**不代表**所有字段在每个 Iris 版本上都能用。清单里没有「最低 Iris 版本」字段，旧版本遇到不认识的字段时，多数情况下会直接拒绝安装。下表按版本列出各功能从哪一版开始可用，以及更早的版本会怎样处理；每一版的详细变化见[版本与变更](/iris-website/reference/versions/)。
+从 v0.0.27 起，清单必须写 `api_version`，宿主按 Cargo 的 `^` 规则判断插件接口是否兼容，不兼容时拒绝安装并提示更新插件。这带来一条分界线：
+
+- 写了 `api_version` 的插件（现在的模板、脚手架和 SDK 都会写）只能装在 **v0.0.27 及更新**的 Iris 上，v0.0.26 及更早的版本不认识这个字段，会拒绝安装。
+- 没写 `api_version` 的旧插件在 v0.0.27 及更新的版本上装不上；已经装好的仍会显示在设置里，但不会运行，重新打包后再装即可。
+
+同一个 `api_version` 下，也**不代表**所有字段在每个 Iris 版本上都能用。旧版本遇到不认识的字段时，多数情况下会直接拒绝安装。下表按版本列出各功能从哪一版开始可用，以及更早的版本会怎样处理；每一版的详细变化见[版本与变更](/iris-website/reference/versions/)。
 
 | 功能 | 起始版本 | 更早的版本上 |
 |---|---|---|
@@ -54,19 +60,21 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 | 清单的 `subscribe_events`、`settings_command_id` | <Since v="0.0.14" /> | 不认识，拒绝安装 |
 | 图标 SVG 必须写尺寸（`viewBox`，或 `width` 加 `height`） | <Since v="0.0.16" /> | 没写尺寸的图标也接受 |
 | 主题的 `shell.fit_window_to_video` | <Since v="0.0.17" /> | v0.0.14–v0.0.16 忽略；v0.0.13 拒绝安装 |
-| 清单的 `presets`（工作区预设） | <Since v="0.0.23" /> | 不认识，拒绝安装 |
+| 清单的 `presets`（多个工作区预设） | v0.0.23–v0.0.26 | 不认识，拒绝安装；v0.0.27 起已移除 |
 | 预设的 `layout.exclusive_sidebar` | <Since v="0.0.26" /> | v0.0.23–v0.0.25 忽略 |
+| 清单的 `api_version`、单个 `preset` | <Since v="0.0.27" /> | 不认识，拒绝安装 |
+| 预设的 `on_eof: "repeat_all"`、`"shuffle"` | <Since v="0.0.27" /> | 不认识，拒绝安装 |
 | 清单顶层写了宿主不认识的字段 | — | 所有版本都拒绝安装 |
 
-还有两处行为变化会影响已有的插件：
+还有几处行为变化会影响已有的插件：
+
+- **v0.0.29** 起侧栏改为「播放列表」「浏览」两页，插件接口没变，已发布的插件不用重新编译，只是显示位置变了，见[侧栏](/iris-website/plugins/sidebar/)。
 
 - **v0.0.25** 起，主题不写 `shell.fit_window_to_video` 时，`minimal` 样式也不再贴合视频。需要贴合就明确写 `true`。
 - **v0.0.24** 修好了 v0.0.23 上几个影响预设的问题：显示较长的中文预设描述时可能崩溃，切换媒体后 `SetPresets` 可能被丢弃。
 
 ## 设置最低版本
 
-提交到社区目录时（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)），按插件实际用到的功能设 `min_iris_version`，取上表里你用到的功能中最新的起始版本：
+提交到社区目录时（见[打包与发布](/iris-website/plugins/publish/#提交到社区目录)），把 `min_iris_version` 设为 `"0.0.27"`：清单里写了 `api_version`，更早的版本本来就装不上，写明之后旧版本会直接提示用户先升级 Iris。
 
-- 预设依赖 `exclusive_sidebar` 才好用：设为 `"0.0.26"`。旧版本会忽略这个字段，插件照常能装，只是侧栏不独占；能接受的话可以不提高。
-- 清单里写了 `presets`：设为 `"0.0.24"`。
-- 没写 `presets`、按 v0.0.16 的图标规则写的插件：设为 `"0.0.16"`。只有在更早的版本上实际试过，才把它调低。
+v0.0.27 之后插件接口没有变化，本站写到的功能在 v0.0.27 及更新的版本上都能用，不需要设得更高。

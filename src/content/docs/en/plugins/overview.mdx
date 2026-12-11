@@ -1,7 +1,7 @@
 ---
 title: Plugin overview
 description: What Iris plugins can do, how they run, what limits them, and which Iris versions support what.
-iris: 0.0.26
+iris: 0.0.30
 ---
 
 import Since from '../../../../components/Since.astro';
@@ -10,21 +10,22 @@ An Iris plugin is an `.irisplugin` package (a ZIP file). It has a `plugin.json` 
 
 ## Two kinds of plugin
 
-| | Declarative (theme, presets) | Wasm plugin |
+| | Declarative (theme, preset) | Wasm plugin |
 |---|---|---|
-| Contents | Just `plugin.json`, with `entry` set to `null` and a `theme`, `presets`, or both | `plugin.json` + `plugin.wasm` |
+| Contents | Just `plugin.json`, with `entry` set to `null` and a `theme`, a `preset`, or both | `plugin.json` + `plugin.wasm` |
 | Code needed | None | Rust, or another language that compiles to `wasm32-unknown-unknown` |
-| What it can do | Colors, sizes, fonts, icons, and a suggested chrome style; [workspace presets](/iris-website/en/reference/presets/) (from v0.0.23) | Data sources, sidebar panels and dialogs, status and toolbar buttons, viewport overlays, commands, network access and more. It can also set a theme and presets at runtime |
+| What it can do | Colors, sizes, fonts, icons, and a suggested chrome style; a [workspace preset](/iris-website/en/reference/presets/) | Data sources, sidebar panels and dialogs, status and toolbar buttons, viewport overlays, commands, network access and more. It can also set a theme and a preset at runtime |
 | Start here | [Quick start: theme](/iris-website/en/plugins/theme-quickstart/) | [Quick start: Rust plugin](/iris-website/en/plugins/rust-quickstart/) |
 
 ## How plugins run
 
 - The Wasm module runs in a [Wasmtime](https://wasmtime.dev) sandbox and targets `wasm32-unknown-unknown`, **with no WASI**. A plugin cannot read or write files, open network connections or start processes on its own. It asks the host, and the host does it if the plugin has permission.
 - The host and the plugin exchange bounded JSON messages (plugin protocol 2, ABI 2). One message can be at most 64 KiB.
+- The plugin API has its own version, `api_version` <Since v="0.0.27" />, currently `0.0.1`. It is separate from Iris's version: it usually stays the same when Iris is updated and only goes up when the plugin API changes. The Rust SDK `iris-plugin-sdk` on crates.io has the same version.
 - The host calls the plugin when something happens: a window opens, playback starts, the user clicks a button or runs a command. The plugin answers with a list of commands, such as updating a status badge or showing a notification. Slow work such as network requests is asynchronous: the result comes back later as another event, and a callback must not block waiting for it.
 - A plugin runs as one instance, and all windows share its memory. From v0.0.26 Iris can open several windows; plugins run in up to four of them at a time, and windows opened after that don't load plugins. Events from the host say which window they come from; use the SDK's `WindowMap` to keep state per window.
 
-The full protocol is defined in [`crates/iris-api`](https://github.com/Alpenl/iris/tree/v0.0.26/crates/iris-api) in the iris repository, and the Rust SDK is in [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/v0.0.26/crates/iris-plugin-sdk).
+The full protocol is defined in [`crates/iris-api`](https://github.com/Alpenl/iris/tree/v0.0.30/crates/iris-api) in the iris repository, and the Rust SDK is in [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/v0.0.30/crates/iris-plugin-sdk).
 
 ## Permissions
 
@@ -43,7 +44,12 @@ Plugins cannot change the following, so the user can always get the UI back:
 
 ## Compatibility
 
-The same plugin protocol (`protocol: 2`, `abi: 2`) **does not mean** every field works in every Iris version. The manifest has no "minimum Iris version" field, and an older Iris usually refuses to install a plugin that uses a field it doesn't know. The table below shows the release each feature works from and what earlier releases do with it. For everything that changed in each release, see [Versions and changes](/iris-website/en/reference/versions/).
+From v0.0.27 the manifest must have `api_version`. The host checks it with Cargo's `^` rule and refuses an incompatible plugin with a message to update it. This draws a line:
+
+- A plugin with `api_version` (the templates, the scaffolder and the SDK all write it) installs only on Iris **v0.0.27 or later**. v0.0.26 and earlier don't know the field and refuse the install.
+- An old plugin without `api_version` won't install on v0.0.27 or later. One that is already installed still shows in Settings but doesn't run; repackage it and install it again.
+
+The same `api_version` also **does not mean** every field works in every Iris version. An older Iris usually refuses to install a plugin that uses a field it doesn't know. The table below shows the release each feature works from and what earlier releases do with it. For everything that changed in each release, see [Versions and changes](/iris-website/en/reference/versions/).
 
 | Feature | From | In earlier releases |
 |---|---|---|
@@ -54,19 +60,21 @@ The same plugin protocol (`protocol: 2`, `abi: 2`) **does not mean** every field
 | Manifest `subscribe_events`, `settings_command_id` | <Since v="0.0.14" /> | Unknown, install refused |
 | Icon SVGs must state a size (`viewBox`, or `width` plus `height`) | <Since v="0.0.16" /> | Icons without a size are accepted |
 | Theme `shell.fit_window_to_video` | <Since v="0.0.17" /> | v0.0.14–v0.0.16 ignore it; v0.0.13 refuses the install |
-| Manifest `presets` (workspace presets) | <Since v="0.0.23" /> | Unknown, install refused |
+| Manifest `presets` (several workspace presets) | v0.0.23–v0.0.26 | Unknown, install refused; removed in v0.0.27 |
 | Preset `layout.exclusive_sidebar` | <Since v="0.0.26" /> | v0.0.23–v0.0.25 ignore it |
+| Manifest `api_version`, single `preset` | <Since v="0.0.27" /> | Unknown, install refused |
+| Preset `on_eof: "repeat_all"`, `"shuffle"` | <Since v="0.0.27" /> | Unknown, install refused |
 | A top-level manifest field the host doesn't know | — | Refused by every release |
 
-Two behavior changes also affect existing plugins:
+Some behavior changes also affect existing plugins:
+
+- From **v0.0.29** the sidebar has two pages, Playlist and Browse. The plugin API didn't change, so published plugins work without a rebuild; only where they appear changed. See [Sidebar](/iris-website/en/plugins/sidebar/).
 
 - From **v0.0.25**, when a theme doesn't set `shell.fit_window_to_video`, the `minimal` style no longer fits the window to the video either. Set it to `true` if you want it.
 - **v0.0.24** fixed v0.0.23 problems that affect presets: Iris could crash while showing a long Chinese preset description, and `SetPresets` could be dropped after switching media.
 
 ## Setting the minimum version
 
-When you submit to the community directory (see [Package and publish](/iris-website/en/plugins/publish/#submit-to-the-community-directory)), set `min_iris_version` by the features your plugin actually uses: take the newest "From" release among the features you use.
+When you submit to the community directory (see [Package and publish](/iris-website/en/plugins/publish/#submit-to-the-community-directory)), set `min_iris_version` to `"0.0.27"`. The manifest has `api_version`, so earlier releases can't install it anyway; with the minimum set, they tell the user to update Iris first.
 
-- A preset only works well with `exclusive_sidebar`: set it to `"0.0.26"`. Older releases ignore the field, so the plugin still installs there, just without taking over the sidebar; if that is acceptable you can leave the minimum lower.
-- The manifest has `presets`: set it to `"0.0.24"`.
-- No `presets`, and icons follow the v0.0.16 rules: set it to `"0.0.16"`. Lower it only if you have actually tried the plugin on an earlier version.
+The plugin API hasn't changed since v0.0.27. Every feature on this site works on v0.0.27 and later, so there is no need to set it higher.
