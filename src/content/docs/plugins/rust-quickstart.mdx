@@ -46,11 +46,11 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    └── src/lib.rs
    ```
 
-2. 改 SDK 依赖。脚手架在 iris 仓库里运行时，会把 SDK 写成指向本地的相对路径。把 `Cargo.toml` 里这一行改成固定版本的 git 依赖，项目才能脱离本地的 iris 仓库单独构建：
+2. 改 SDK 依赖。脚手架在 iris 仓库里运行时，会把 SDK 写成指向本地的相对路径。把 `Cargo.toml` 里这一行改成 crates.io 上的 [`iris-plugin-sdk`](https://crates.io/crates/iris-plugin-sdk)，项目才能脱离本地的 iris 仓库单独构建。SDK 的版本跟随插件接口版本（与 `plugin.json` 的 `api_version` 一致），不跟随 Iris 版本：
 
    ```toml title="Cargo.toml"
    [dependencies]
-   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", tag = "v0.0.26" }
+   iris-plugin-sdk = "0.0.1"
    ```
 
 3. 运行单元测试。SDK 自带 `MockHost`，测试在本机直接跑，不需要 Iris：

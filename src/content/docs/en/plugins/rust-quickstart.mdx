@@ -46,11 +46,11 @@ Open [iris-plugin-template](https://github.com/iris-plugins/iris-plugin-template
    └── src/lib.rs
    ```
 
-2. Change the SDK dependency. When the scaffold runs from the iris repository, it points the SDK at a relative local path. Change that line in `Cargo.toml` to a git dependency pinned to a release so the project builds without your local iris checkout:
+2. Change the SDK dependency. When the scaffold runs from the iris repository, it points the SDK at a relative local path. Change that line in `Cargo.toml` to [`iris-plugin-sdk`](https://crates.io/crates/iris-plugin-sdk) from crates.io so the project builds without your local iris checkout. The SDK version follows the plugin interface version (the same as `api_version` in `plugin.json`), not the Iris version:
 
    ```toml title="Cargo.toml"
    [dependencies]
-   iris-plugin-sdk = { git = "https://github.com/Alpenl/iris.git", tag = "v0.0.26" }
+   iris-plugin-sdk = "0.0.1"
    ```
 
 3. Run the unit tests. The SDK comes with `MockHost`, so the tests run on your machine without Iris:
