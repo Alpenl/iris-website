@@ -4,9 +4,13 @@ description: Make an Iris theme from a single plugin.json with no code, then pac
 iris: 0.0.26
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { Steps, Aside } from '@astrojs/starlight/components';
 
 A theme-only plugin is just a `plugin.json` with no Wasm code. This page builds a dark theme from scratch, packages it as an `.irisplugin`, and installs it in Iris.
+
+<Aside type="tip" title="Faster: the template repository">
+Open [iris-theme-template](https://github.com/iris-plugins/iris-theme-template) on GitHub and click **Use this template** to create a repository in your own account. No iris checkout and no Python 3.11 needed. Pushing a `v*` tag publishes a release. Follow the template README to rename it. This page builds everything from scratch, for when you want to see each step.
+</Aside>
 
 ## What you need
 

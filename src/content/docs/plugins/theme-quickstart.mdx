@@ -4,9 +4,13 @@ description: 不写代码，只用一个 plugin.json 做一个 Iris 主题，打
 iris: 0.0.26
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { Steps, Aside } from '@astrojs/starlight/components';
 
 纯主题插件只有一个 `plugin.json`，不含 Wasm 代码。这一页从零做一个深色主题，打包成 `.irisplugin`，再装进 Iris。
+
+<Aside type="tip" title="更快的方式：模板仓库">
+在 GitHub 上打开 [iris-theme-template](https://github.com/iris-plugins/iris-theme-template)，点 **Use this template** 在自己的账号下建仓库，不需要 clone iris 仓库，也不需要 Python 3.11：推送 `v*` 标签就会自动发版。照着模板 README 改名即可。这一页讲的是从零开始的做法，适合想弄清每一步的人。
+</Aside>
 
 ## 准备
 
