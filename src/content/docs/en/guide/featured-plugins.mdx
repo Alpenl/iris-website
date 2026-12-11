@@ -1,0 +1,61 @@
+---
+title: Featured plugins
+description: 'The WebDAV and composition-guide plugins that come with Iris, plus YouTube, Baidu Netdisk, Bilibili, Hongguo and the Slate theme from the iris-plugins organization: how to install them and where they appear.'
+iris: 0.0.26
+---
+
+:::caution[Written for the two-page sidebar]
+This page describes where each plugin appears in the [two-page sidebar](/iris-website/en/guide/sidebar/), which ships in the next Iris release. The plugin versions adapted to it also become installable only once each plugin publishes a new release. In v0.0.26 and earlier, plugin content is under the Library tab and plugin settings under the Plugins tab.
+:::
+
+## Included with Iris
+
+These two plugins are installed with Iris.
+
+| Plugin | Where | What it does |
+|---|---|---|
+| WebDAV | Browse → Locations → + Add WebDAV Storage | Plays files from NAS, Nextcloud, AList, dufs and other WebDAV storage. See [WebDAV storage](/iris-website/en/guide/sidebar/#webdav-storage) |
+| 构图辅助线 (composition guides) | Browse → Plugin Panels | Draws rule-of-thirds, golden-ratio, centre-cross, cinema-frame and safe-area guides over the picture |
+
+## Plugins from the iris-plugins organization
+
+You can find them in the community directory under Settings → Plugins → Discover, or install them by entering the repository from the table under Manual Install → GitHub Repository…. See [Install and manage plugins](/iris-website/en/guide/plugins/).
+
+Their interfaces are written in Chinese.
+
+| Plugin | Repository | Tabs in Browse | Buttons on the Playlist page |
+|---|---|---|---|
+| YouTube | `iris-plugins/iris-plugin-youtube` | 首页 / 趋势 / 直播 / 订阅 / 片单 / 历史 (Home, Trending, Live, Subscriptions, Playlists, History) | Skip sponsored segments on/off; reload subtitles and chapters |
+| 百度网盘 (Baidu Netdisk) | `iris-plugins/iris-plugin-baidupan` | 文件 / 视频 / 照片 / 音频 (Files, Videos, Photos, Audio) | Switch to original file; switch to 1080P transcode |
+| 哔哩哔哩 (Bilibili) | `iris-plugins/iris-plugin-bilibili` | 推荐 / 热门 / 番剧 / 直播 / 关注 / 收藏 / 历史 (Recommended, Popular, Anime, Live, Following, Favourites, History) | Danmaku on/off; reload danmaku |
+| 红果短剧 (Hongguo short dramas) | `iris-plugins/iris-plugin-hongguo` | 推荐 / 榜单 / 分类 / 收藏 / 历史 (Recommended, Charts, Categories, Favourites, History) | Favourite, danmaku, speed, switch portrait/landscape |
+| Slate 极简 (Slate Minimal) | `iris-plugins/iris-plugin-slate` | A theme, no tabs | None |
+
+Each plugin's account and settings are behind the gear to the right of the breadcrumb on its page.
+
+### YouTube
+
+- Paste a video link, an 11-character video ID, a `PL…` playlist ID or an `@channel` into the search box on the Home tab and it comes up first. You can also open links with <kbd>⌘</kbd><kbd>U</kbd> (<kbd>Ctrl</kbd><kbd>U</kbd> on Windows).
+- Settings are grouped into Account, Playback and Advanced. With the video source set to automatic, YouTube falls back to a backup server when the direct connection fails.
+
+### Baidu Netdisk
+
+- Sign in by scanning a QR code with the Baidu Netdisk app; the plugin notices the scan by itself. Cookie and Open Platform token sign-in are under Other sign-in methods.
+- Settings are grouped into Account, Playback, Browse and Advanced. Storage usage shows on the account row and refreshes when you open Settings.
+- While playing, the switch buttons change the stream on the spot; the default stream is set under Playback in Settings.
+
+### Bilibili
+
+- Video parts and anime episodes go under Up Next on the Playlist page.
+- To play a BV, av or ep number or a live room number directly, run the "输入 BV / av / ep / 直播间号播放…" command from the command palette.
+- The Bilibili mode (B站模式) preset in the preset menu opens Browse straight into Bilibili and plays the next item automatically.
+
+### Hongguo
+
+- A drama's episodes go under Up Next on the Playlist page, as a number grid when there are many.
+- Three binge-watching presets: portrait 9:16, landscape 16:9, and an always-on-top portrait mode. While one is active, Browse opens straight into Hongguo.
+- Optionally sign in by scanning a QR code with the Hongguo app to merge favourites and watch history with your account.
+
+### Slate Minimal
+
+A cool-grey dark theme with square controls. After installing it, choose Slate 极简 in Settings → Appearance → Theme & Fonts. Keep Chrome Style on Auto to get the floating layout the theme suggests.

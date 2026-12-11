@@ -80,7 +80,7 @@ import Since from '../../../components/Since.astro';
 | `directory_side` | `left` / `right` | 侧栏在左边还是右边 |
 | `directory_width` | 数字 | 侧栏宽度，取 160–640 |
 | `directory_open` | 布尔 | 侧栏是否展开 |
-| `sidebar_mode` | `files` / `sources` / `queue` / `plugins` | 侧栏显示哪一页：文件 / 媒体库 / 队列 / 插件 |
+| `sidebar_mode` | `files` / `sources` / `queue` / `plugins` | 侧栏显示哪一页：文件 / 媒体库 / 队列 / 插件。在[两页侧栏](/iris-website/guide/sidebar/)的版本里，`queue` 打开「播放列表」，其余三个值都打开「浏览」 |
 | `always_on_top` | 布尔 | 窗口置顶。需要 `control_playback` 权限，没有就忽略 |
 | `photo_filmstrip` | 布尔 | 看图时是否显示底部胶片条 |
 | `osd_anchor` | `top_center` / `top_left` / `top_right` / `bottom_center` | 画面提示文字的位置 |
@@ -125,6 +125,8 @@ import Since from '../../../components/Since.astro';
 - 插件已经提供了侧栏面板。插件还没准备好、崩溃了或者清空了面板时，侧栏会退回普通样子，不会留下一个空侧栏。
 
 独占只影响显示，不会改用户保存的侧栏标签，切回其他预设就恢复原样。预设菜单、设置和应用菜单始终都在，用户随时能退出。v0.0.23–v0.0.25 会忽略这个字段。
+
+在[两页侧栏](/iris-website/guide/sidebar/)的版本里，独占不再隐藏页面：侧栏保留「播放列表」和「浏览」两页，浏览页的根锁定为本插件（没有首页），插件的设置面板从齿轮进入。
 
 ```json title="plugin.json"
 {

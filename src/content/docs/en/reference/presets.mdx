@@ -80,7 +80,7 @@ Every setting in `layout` and `playback` is optional. Anything you leave out kee
 | `directory_side` | `left` / `right` | Which side the sidebar is on |
 | `directory_width` | number | Sidebar width, 160–640 |
 | `directory_open` | boolean | Whether the sidebar is open |
-| `sidebar_mode` | `files` / `sources` / `queue` / `plugins` | Which sidebar tab to show: Files / Library / Queue / Plugins |
+| `sidebar_mode` | `files` / `sources` / `queue` / `plugins` | Which sidebar tab to show: Files / Library / Queue / Plugins. With the [two-page sidebar](/iris-website/en/guide/sidebar/), `queue` opens Playlist and the other three open Browse |
 | `always_on_top` | boolean | Keep the window on top. Needs `control_playback`; ignored without it |
 | `photo_filmstrip` | boolean | Whether to show the filmstrip when viewing photos |
 | `osd_anchor` | `top_center` / `top_left` / `top_right` / `bottom_center` | Where on-screen messages appear |
@@ -125,6 +125,8 @@ The sidebar is only taken over when both of these hold; otherwise it stays as us
 - The plugin has put up a sidebar panel. If the plugin isn't ready yet, has crashed or has cleared its panel, the normal sidebar comes back, so the sidebar is never left empty.
 
 Taking over only changes what is shown. The user's saved sidebar tab isn't changed, and switching to another preset brings everything back. The preset menu, Settings and the app menu always stay, so the user can always leave. v0.0.23–v0.0.25 ignore the field.
+
+With the [two-page sidebar](/iris-website/en/guide/sidebar/), taking over no longer hides pages: the sidebar keeps Playlist and Browse, Browse is locked to this plugin with no home page, and the plugin's panel opens from the gear.
 
 ```json title="plugin.json"
 {

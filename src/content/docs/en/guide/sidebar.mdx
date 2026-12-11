@@ -1,0 +1,101 @@
+---
+title: 'Sidebar: Playlist and Browse'
+description: How the two sidebar pages work. Playlist is what plays next, Browse is for finding something else. Covers the queue, locations, plugin tabs and settings, and the sidebar in narrow windows.
+iris: 0.0.26
+---
+
+:::caution[For Iris releases with the two-page sidebar]
+The two-page sidebar described here has been merged into Iris's main branch ([Alpenl/iris#207](https://github.com/Alpenl/iris/issues/207)) and ships in the next release. Iris v0.0.26 and earlier still have four tabs: Files, Library, Plugins and Queue.
+:::
+
+The two buttons at the top of the sidebar switch between its two pages:
+
+- **Playlist**: what plays next.
+- **Browse**: find something else to watch.
+
+Looking around other folders or sites in Browse never changes what is playing or what plays next.
+
+## Playlist
+
+From top to bottom:
+
+| Area | What it shows |
+|---|---|
+| Title | Where the current item came from (a folder or plugin name), with "n / N" and what happens at the end, such as Then next, Pause at end or Repeat all |
+| Plugin buttons | While a plugin's video plays, a few buttons from that plugin, such as toggling danmaku or switching streams. See [Plugin buttons](#plugin-buttons) |
+| Now Playing | The current file |
+| Your Queue | What you added yourself. See [The queue](#the-queue) |
+| Up Next · From Source | What comes after the current file in its source, such as the next episode in the same folder |
+| Played | Collapsed by default; expand it to go back |
+
+Click any row to play from there.
+
+### The queue
+
+Right-click any file, folder or plugin item and choose Add to Queue to put it in Your Queue. The queue **comes before the source**: when the current file ends, the queue plays first, and when the queue is done Iris goes back to the source and plays its next item.
+
+For example: you are watching episode 2 from a folder and add a film to the queue. After episode 2 the film plays, and after the film Iris continues with episode 3.
+
+Use the + next to the queue to add files, and the folder button to import or export `.m3u` / `.m3u8` playlists or clear the queue. Queue items that have played move to Played.
+
+### Episodes and parts
+
+Episodes and parts listed by a plugin also go under Up Next. When there are more than 30 and every title is a plain number such as "Episode N", they are shown as a number grid instead: 6 per row, in blocks of 30, with watched episodes dimmed.
+
+### Plugin buttons
+
+While a plugin's video is playing, a row of that plugin's buttons appears under the Playlist title, such as Bilibili's danmaku toggle, Baidu Netdisk's switch to the original file, or Hongguo's favourite button. They are the same plugin commands as in the video's context menu.
+
+The row is hidden when what is playing doesn't come from a plugin.
+
+## Browse
+
+The Browse home page has three parts:
+
+- **Continue Watching**: what you didn't finish, with how far you got. Prune Missing removes files that can no longer be found; Clear removes the whole list.
+- **Locations**: local folders, your bookmarks, WebDAV storage and plugins. Below them are + Add WebDAV Storage and Open Network Stream….
+- **Plugin Panels**: plugins that provide only a panel and no content, such as 构图辅助线 (composition guides).
+
+Open anything and a breadcrumb appears at the top (for example "Home / Bilibili"). Click Home to go back.
+
+### Plugins in Locations
+
+**Each plugin takes one entry in Locations**, named after the plugin; the number on the right is how many tabs it has. Inside:
+
+- A plugin with several content sources shows a row of tabs, such as YouTube's Home / Trending / Live / Subscriptions / Playlists / History.
+- Tabs that support search have a search box above them.
+- Tabs that need an account show "Sign in to see this content" and a Sign In button until you sign in. The button starts the plugin's own sign-in, such as scanning a QR code.
+
+### Plugin settings
+
+A plugin's account and settings are behind the **gear** to the right of the breadcrumb, which opens "Home / plugin name / Settings". The plugin's own page shows only content; quality, streams and accounts live in Settings.
+
+### Local folders
+
+Open a folder from Locations to filter, sort, switch between the compact list and large covers, or pin the folder as a bookmark so it appears in Locations next time.
+
+### WebDAV storage
+
+Click + Add WebDAV Storage and fill in:
+
+| Field | Notes |
+|---|---|
+| Name | Any name, such as "Home NAS" |
+| Address | The WebDAV address, such as `https://nas.local:5006/dav`. Don't put your user name or password in the address |
+| Sign-in | User name and password / Token / None |
+| User name, password | With user name and password, fill in both; with a token, put the token in the password field. The password is stored in the system keychain (Credential Manager on Windows), not in the settings file |
+| Start in folder | Leave empty to start at the root, or enter a path such as `/Movies` |
+
+NAS boxes, Nextcloud, AList, dufs and other WebDAV servers all work. If Iris can't connect, the error explains why and what to do next, such as "The server says the user name or password is wrong".
+
+:::note
+The WebDAV dialog is currently written only in Chinese.
+:::
+
+## Presets that give a plugin the whole sidebar
+
+Some plugins bring presets such as a binge-watching mode or a Bilibili mode. While such a preset is active, the sidebar still has Playlist and Browse, but Browse opens straight into that plugin with no home page. Switch back to Default or another preset and the sidebar returns to normal.
+
+## The sidebar in narrow windows
+
+The sidebar's width follows the window. When the window is too narrow for both the sidebar and the picture (less than 824 wide), the sidebar becomes a drawer over the picture: a translucent scrim covers the picture while it is open, and the drawer closes when you click the scrim or pick something to play. Widen the window and the sidebar returns beside the picture.
