@@ -49,7 +49,7 @@ SHA-256 只保证用户拿到的文件和 Release 里的一致，不能证明作
 
 ## 用 GitHub Actions 自动发布
 
-`iris-plugin.py init` 生成的项目里已经有 `.github/workflows/release.yml`：推送 `v*` 标签时，它会构建（Wasm 插件还会先跑 `cargo test`）、打包，并把 `.irisplugin` 和 `SHA256SUMS` 上传到 Release。
+用模板仓库（[插件](https://github.com/iris-plugins/iris-plugin-template)、[主题](https://github.com/iris-plugins/iris-theme-template)）建的项目和 `iris-plugin.py init` 生成的项目里都已经有 `.github/workflows/release.yml`：推送 `v*` 标签时，它会构建（Wasm 插件还会先跑 `cargo test`）、打包，并把 `.irisplugin` 和 `SHA256SUMS` 上传到 Release。
 
 发布一个新版本：
 
@@ -83,14 +83,15 @@ Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，�
 
 ## 提交到社区目录
 
-「设置 → 插件 → 发现」里的社区目录由 [iris-plugins](https://github.com/iris-plugins) 组织维护。收录流程：
+「设置 → 插件 → 发现」里的社区目录是 [iris-plugins/.github](https://github.com/iris-plugins/.github) 仓库里的 `registry.json`。仓库留在你自己的账号下，不需要转移。收录流程：
 
-1. 在 [iris-plugins/.github](https://github.com/iris-plugins/.github/issues/new) 开一个 Issue，标题写「收录申请：插件名」，附上仓库地址、一个可安装的 Release，以及下面这样的目录条目。
-2. 维护者审核代码、权限和发布包。
-3. 通过后，仓库转移进 iris-plugins 组织，你继续当维护者。GitHub 会保留 Star、Issue 和 Release，旧地址自动跳转，已经装了插件的用户照常收到更新。
-4. 维护者把条目加进目录。
+1. Fork [iris-plugins/.github](https://github.com/iris-plugins/.github)，在 `registry.json` 的 `entries` 末尾加一条下面这样的记录，提 PR。
+2. PR 的 CI 会按 Iris 的同一套规则校验字段，并检查仓库是公开的、有开源许可证、最新 Release 里有 `<id>-v<版本>.irisplugin` 和 `SHA256SUMS`。想先在本地自查，在 fork 里运行 `python3 scripts/validate_registry.py registry.json --online`。
+3. 维护者审核代码、权限和发布包，通过后合并，目录随即更新。
 
 收录要求（开源许可证、最小权限、README 要写什么等）见组织的[贡献指南](https://github.com/iris-plugins/.github/blob/main/CONTRIBUTING.md)。
+
+目前已发布的 Iris 只在目录里显示 iris-plugins 组织下的条目，其他仓库的条目会被跳过，要等支持它的 Iris 版本发布后才显示；在那之前，用户仍可以用 `owner/repo` 手动安装你的插件。
 
 ```json
 {
@@ -100,10 +101,10 @@ Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，�
   "summary": "深蓝色主题，推荐极简界面样式。",
   "summary_en": "A deep blue theme that suggests the Minimal chrome style.",
   "kind": "theme",
-  "github_spec": "iris-plugins/iris-plugin-midnight",
+  "github_spec": "yourname/iris-plugin-midnight",
   "author": "Your Name",
   "tags": ["theme", "dark"],
-  "homepage": "https://github.com/iris-plugins/iris-plugin-midnight",
+  "homepage": "https://github.com/yourname/iris-plugin-midnight",
   "min_iris_version": "0.0.16",
   "permissions_hint": ["ui_theme"]
 }
@@ -111,7 +112,8 @@ Iris → 设置 → 插件 → 发现 → 手动安装 → GitHub 仓库…，�
 
 - `name`、`summary` 在中文界面显示，`name_en`、`summary_en` 在英文界面显示。
 - `kind` 是 `theme`、`source` 或 `tool`。
-- `github_spec` 的写法和用户手动安装时一样。转移进组织后写组织下的地址。
+- `github_spec` 的写法和用户手动安装时一样，填你自己的仓库。
+- `author` 写你的名字或 GitHub 用户名。目录卡片会同时显示仓库地址，用户以仓库地址为准。
 - `min_iris_version`（可选）：Iris 版本低于它时不允许安装。按[设置最低版本](/iris-website/plugins/overview/#设置最低版本)来定。
 - `permissions_hint` 只是浏览时的提示，实际权限以包里的 `plugin.json` 和审核框为准。
 

@@ -4,9 +4,13 @@ description: Generate a Rust Wasm plugin with the scaffold, then build, test, pa
 iris: 0.0.26
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { Steps, Aside } from '@astrojs/starlight/components';
 
 This page uses the scaffold in the iris repository to generate a minimal plugin. It shows a status badge in the dock and provides one command. Each time the command runs, a counter goes up and a notification appears.
+
+<Aside type="tip" title="Faster: the template repository">
+Open [iris-plugin-template](https://github.com/iris-plugins/iris-plugin-template) on GitHub and click **Use this template** to create a repository in your own account. No iris checkout and no Python 3.11 needed. The SDK dependency, tests and packaging script are already set up, and pushing a `v*` tag publishes a release. Follow the template README to rename it. This page builds everything from scratch, for when you want to see each step.
+</Aside>
 
 ## What you need
 

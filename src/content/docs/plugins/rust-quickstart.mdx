@@ -4,9 +4,13 @@ description: 用脚手架生成一个 Rust Wasm 插件，构建、测试、打�
 iris: 0.0.26
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { Steps, Aside } from '@astrojs/starlight/components';
 
 这一页用 iris 仓库自带的脚手架生成一个最小插件：它在底栏显示一个状态徽标，提供一条命令，每执行一次计数加一并弹出提示。
+
+<Aside type="tip" title="更快的方式：模板仓库">
+在 GitHub 上打开 [iris-plugin-template](https://github.com/iris-plugins/iris-plugin-template)，点 **Use this template** 在自己的账号下建仓库，不需要 clone iris 仓库，也不需要 Python 3.11：SDK 依赖、单测和打包脚本都已配好，推送 `v*` 标签就会自动发版。照着模板 README 改名即可。这一页讲的是从零开始的做法，适合想弄清每一步的人。
+</Aside>
 
 ## 准备
 
