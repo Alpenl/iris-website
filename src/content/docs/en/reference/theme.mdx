@@ -1,7 +1,7 @@
 ---
 title: Theme
-description: Every field of the theme object in plugin.json, with defaults and ranges, plus chrome styles and the shell layout.
-iris: 0.0.26
+description: Every field of the theme object in plugin.json, with defaults and ranges, plus the recommended layout and shell.
+iris: 0.0.35
 ---
 
 import Since from '../../../../components/Since.astro';
@@ -86,61 +86,62 @@ Sizes are in logical pixels. Values out of range are clamped into it.
 | `corner_radius` | 0 | 0–32 | Large corner radius |
 | `corner_radius_md` | `corner_radius` × 0.65 | 0–32 | Medium corner radius |
 | `corner_radius_sm` | `corner_radius` × 0.40 | 0–32 | Small corner radius |
-| `density` | `standard` | `compact` / `standard` / `comfortable` | Control density; heights are multiplied by 0.90 / 1.0 / 1.12 |
+| `density` | `standard` | `compact` / `standard` / `comfortable` | v0.0.33 and earlier: control heights are multiplied by 0.90 / 1.0 / 1.12. No effect from v0.0.34 |
 
-A number you write must be finite and between 0 and 512, or the theme fails validation. The height on screen is also multiplied by the user's UI scale setting (85%–135%), and is always at least tall enough for the text.
+A number you write must be finite and between 0 and 512, or the theme fails validation.
 
-## Chrome styles
+These sizes are for the Standard [interface size](/iris-website/en/guide/appearance/#interface-size). When the user picks another one, Iris scales them in proportion and keeps them tall enough for the text. From v0.0.34 `density` no longer changes control heights, though writing it isn't an error; for a tighter look, set the three heights yourself. On Windows the default title bar height is 32.
 
-`preferred_chrome_style` suggests a chrome style:
+## Recommended layout
 
-| Value | Name in settings | Title bar | Dock |
-|---|---|---|---|
-| `standard` | Standard | Always shown | Always shown |
-| `dual_row` | Dual Row | Always shown | Always shown (two-row layout) |
-| `floating` | Floating | Appears on hover | Floating, hides automatically |
-| `minimal` | Minimal | Hidden | Appears when the pointer moves to the bottom of the video |
+The window and control styles are the user's choice. A theme can only recommend them <Since v="0.0.31" />: Iris shows the recommendation in Settings → Appearance → Theme & Fonts, and it applies when the user clicks Apply. Earlier releases followed it directly when the user had chosen to follow the theme.
 
-`floating` and `minimal` also let you drag the video to move the window. `minimal` also hides the layout dividers, and the entries from the title bar move to the bottom of the sidebar.
+What `preferred_chrome_style` recommends:
 
-This is only a suggestion. **It only takes effect when the user's Chrome Style setting is Auto.** If the user picks a style themselves, their choice wins.
+| Value | Window | Controls |
+|---|---|---|
+| `standard` | Standard | Bottom Bar |
+| `dual_row` | Standard | Dual Row |
+| `floating` | Frameless | Floating |
+| `minimal` | Frameless | Bottom Bar |
 
 ## Shell layout
 
-`shell` adjusts the layout item by item on top of the suggested style. It also only takes effect when Chrome Style is Auto:
+Three fields in `shell` take effect directly:
 
 ```json
 "theme": {
   "preferred_chrome_style": "floating",
   "shell": {
-    "dock": "bottom_hover",
     "hide_dividers": true,
-    "dock_margin": 12
+    "dock_margin": 12,
+    "floating_dock_max_width": 960
   }
 }
 ```
 
 | Field | Value | Meaning |
 |---|---|---|
-| `titlebar` | `docked` / `overlay_hover` / `hidden` | Title bar: always shown / appears on hover / hidden |
-| `dock` | `docked` / `floating_auto_hide` / `bottom_hover` / `hidden` | Dock: always shown / floating and auto-hiding / appears at the bottom on hover / hidden |
 | `hide_dividers` | boolean | Hide divider lines: titlebar and dock borders, sidebar section lines and edges, and the vertical lines between button groups in the dock. Spacing stays the same |
-| `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | Where entries such as Settings go in the sidebar. `auto` puts them at the bottom of the sidebar when the title bar is hidden, and nowhere otherwise |
-| `viewport_drag_window` | boolean | Whether dragging the video moves the window |
-| `fit_window_to_video` <Since v="0.0.17" /> | boolean | Whether the window fits the video's aspect ratio (no black bars, and resizing keeps the ratio). Off by default in every style; in v0.0.17–v0.0.24 it was on by default for `minimal`. Fitting pauses while the sidebar is open (from v0.0.25). If the user sets Fit Window to Video to On or Off in Settings, the user's choice wins. v0.0.14–v0.0.16 ignore the field |
-| `sidebar_width` | number | Suggested sidebar width, clamped to 160–640 and narrowed further when the window is too narrow. Only applies to the current run, and a width the user set by dragging wins. When it isn't set, the sidebar width follows the window width (from v0.0.25) |
-| `floating_dock_max_width` | number | Maximum width of the floating dock. `0` means full width; other values are clamped to 420–1600 |
-| `dock_margin` | number | Space around a floating or hover dock, clamped to 0–48 |
+| `floating_dock_max_width` | number | Maximum width of the floating controls. `0` means full width; other values are clamped to 420–1600 |
+| `dock_margin` | number | Space around the floating controls, clamped to 0–48 |
+
+Two fields change the recommended layout:
+
+| Field | Value | Recommendation |
+|---|---|---|
+| `titlebar` | `docked` / `overlay_hover` / `hidden` | `docked` recommends the standard window, the other two frameless |
+| `dock` | `docked` / `floating_auto_hide` / `bottom_hover` / `hidden` | `floating_auto_hide` recommends floating controls; the others change nothing |
+
+These fields have no effect from v0.0.31, though writing them isn't an error: `sidebar_entries`, `viewport_drag_window`, `fit_window_to_video` and `sidebar_width`. Set them only to support earlier releases.
 
 The ranges checked when validating are `sidebar_width` 0–1024, `floating_dock_max_width` 0–4096 and `dock_margin` 0–128. A value outside them makes the theme fail validation.
 
-## Keys the new sidebar uses
+## Keys the sidebar uses
 
-For Iris releases after the two-page sidebar (Playlist / Browse, see [Sidebar](/iris-website/en/plugins/sidebar/)) ships.
+The [two-page sidebar](/iris-website/en/plugins/sidebar/) <Since v="0.0.29" /> **adds no theme keys**, so themes don't need to change `plugin.json` for it. Each surface comes from an existing key:
 
-The new sidebar **adds no theme keys**, so themes don't need to change `plugin.json` for it. Each surface comes from an existing key:
-
-| Key | Used in the new sidebar for |
+| Key | Used for |
 |---|---|
 | `sidebar_bg` | Sidebar background |
 | `window_bg` | Background of the Playlist / Browse switch and of the search box |
@@ -203,11 +204,10 @@ If any icon breaks these rules, the whole theme fails validation and the plugin 
   "timeline_ab": "#E0AF68",
   "corner_radius": 6,
   "dock_height": 34,
-  "density": "compact",
   "mono_font": "IBM Plex Mono",
   "preferred_chrome_style": "minimal",
-  "shell": { "sidebar_entries": "bottom" }
+  "shell": { "hide_dividers": true }
 }
 ```
 
-For real, working examples, see [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate) and [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.26/examples/plugins) in the iris repository.
+For real, working examples, see [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate) and [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.35/examples/plugins) in the iris repository.

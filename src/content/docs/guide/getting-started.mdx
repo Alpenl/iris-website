@@ -1,0 +1,83 @@
+---
+title: 快速上手
+description: 打开第一个文件，认识界面，记住几个常用快捷键；从 mpv、PotPlayer 或 IINA 换过来怎么设置。
+iris: 0.0.35
+---
+
+还没装好的话，先看[安装 Iris](/iris-website/guide/install/)。
+
+## 1. 打开文件
+
+下面几种方式都可以：
+
+- 把视频、照片、音频或整个文件夹拖进窗口；
+- 按 <kbd>⌘</kbd><kbd>O</kbd>（Windows 上是 <kbd>Ctrl</kbd><kbd>O</kbd>）选文件，加按 <kbd>Shift</kbd> 选文件夹；
+- 按 <kbd>⌘</kbd><kbd>U</kbd> / <kbd>Ctrl</kbd><kbd>U</kbd>，粘贴 HTTP 或 HTTPS 链接，支持 HLS；
+- 把 Iris 设成默认播放器，以后双击文件就能打开，见[设为默认播放器](#设为默认播放器)。
+
+能识别这些扩展名：
+
+| 类型 | 扩展名 |
+|---|---|
+| 视频 | mp4、m4v、mkv、mov、webm、avi、ts、m2ts、flv、wmv、mpg、mpeg |
+| 音频 | mp3、flac、wav、m4a、aac、ogg、opus、alac、aiff、wma |
+| 照片 | jpg、jpeg、png、webp、gif、heic、heif、avif、tif、tiff、bmp |
+
+## 2. 认识界面
+
+![Iris 正在播放视频：左边是侧栏，下面是控制栏](../../../assets/shots/player-zh.webp)
+
+- **画面**：单击暂停或继续，双击切换全屏，滚轮调音量，右键打开菜单。
+- **控制栏**：在画面下方，有进度条、播放、音量、字幕、音轨和倍速。放不下的按钮收进「更多」。
+- **侧栏**：按 <kbd>Tab</kbd> 打开。「播放列表」显示正在放什么、接下来放什么；「浏览」用来找别的看。详见[侧栏](/iris-website/guide/sidebar/)。
+- **命令面板**：按 <kbd>⌘</kbd><kbd>P</kbd> / <kbd>Ctrl</kbd><kbd>P</kbd>，输入几个字就能找到操作、最近的文件、主题和插件命令，支持拼音首字母。
+
+![命令面板](../../../assets/shots/palette-zh.webp)
+
+## 3. 记住这几个键
+
+| 操作 | macOS | Windows |
+|---|---|---|
+| 播放 / 暂停 | <kbd>空格</kbd> | <kbd>空格</kbd> |
+| 快退 / 快进 5 秒 | <kbd>←</kbd> <kbd>→</kbd> | <kbd>←</kbd> <kbd>→</kbd> |
+| 快退 / 快进 30 秒 | <kbd>⇧</kbd><kbd>←</kbd> <kbd>⇧</kbd><kbd>→</kbd> | <kbd>Shift</kbd><kbd>←</kbd> <kbd>Shift</kbd><kbd>→</kbd> |
+| 音量 | <kbd>↑</kbd> <kbd>↓</kbd> | <kbd>↑</kbd> <kbd>↓</kbd> |
+| 全屏 | <kbd>F</kbd> | <kbd>F</kbd> |
+| 侧栏 | <kbd>Tab</kbd> | <kbd>Tab</kbd> |
+| 减速 / 加速 / 恢复原速 | <kbd>[</kbd> <kbd>]</kbd> <kbd>⌫</kbd> | <kbd>[</kbd> <kbd>]</kbd> <kbd>Backspace</kbd> |
+| 命令面板 | <kbd>⌘</kbd><kbd>P</kbd> | <kbd>Ctrl</kbd><kbd>P</kbd> |
+| 设置 | <kbd>⌘</kbd><kbd>,</kbd> | <kbd>Ctrl</kbd><kbd>,</kbd> |
+
+完整的表在[快捷键与鼠标](/iris-website/guide/shortcuts/)。
+
+## 4. 调成顺手的样子
+
+打开设置，先看这三处：
+
+- **外观**：选主题、窗口样式和界面大小，见[外观与预设](/iris-website/guide/appearance/)；
+- **播放**：设定播完之后做什么、鼠标滚轮和双击做什么；
+- **快捷键**：选一套熟悉的方案，或者逐个改键。
+
+界面语言默认跟随系统，可以在「设置 → 常规」里切换中文和英文，不用重启。
+
+## 从别的播放器换过来
+
+在「设置 → 快捷键」里选对应的方案，大部分按键就和原来一样了。
+
+| 你之前用 | 选这个方案 | 需要知道的 |
+|---|---|---|
+| mpv | mpv 经典 | <kbd>9</kbd> <kbd>0</kbd> 调音量，<kbd>S</kbd> 截图，<kbd>Q</kbd> 退出。Iris 用 libmpv 播放，但不读 `mpv.conf`，也不运行 Lua 脚本 |
+| PotPlayer | PotPlayer 风格 | <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> 调倍速，<kbd>D</kbd> <kbd>F</kbd> 逐帧，<kbd>Enter</kbd> 全屏，<kbd>F5</kbd> 设置 |
+| IINA | IINA 风格 | <kbd>⌘</kbd><kbd>←</kbd> <kbd>⌘</kbd><kbd>→</kbd> 换上一个 / 下一个，<kbd>⌘</kbd><kbd>L</kbd> 循环，<kbd>⇧</kbd><kbd>S</kbd> 换字幕 |
+
+## 设为默认播放器
+
+- **macOS**：在访达里右键一个文件，选「显示简介」，「打开方式」选 Iris，再点「全部更改」。每种格式要各设一次。
+- **Windows**：在 Iris 的「设置 → 常规」里点「注册文件关联并打开默认应用设置」，然后在系统的默认应用里选 Iris。不需要管理员权限。
+
+## 接下来
+
+- [播放视频与音频](/iris-website/guide/playback/)
+- [字幕与音轨](/iris-website/guide/subtitles-audio/)
+- [安装插件](/iris-website/guide/plugins/)，添加更多内容来源和主题
+- [每个版本加了什么](/iris-website/guide/whats-new/)

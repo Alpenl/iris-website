@@ -1,7 +1,7 @@
 ---
 title: 版本与变更
 description: 本站文档对应哪个 Iris 版本，旧版本的文档在哪里，以及每个 Iris 版本里和插件有关的变化。
-iris: 0.0.26
+iris: 0.0.35
 ---
 
 import docs from '../../../versions.json';
@@ -25,7 +25,9 @@ Iris 还在 0.1.0 之前，建议一直用最新版，Iris 会在应用内提示
 
 | Iris 版本 | 文档快照 |
 |---|---|
-| v0.0.26 | 当前站点 |
+| v0.0.31–v0.0.35 | 当前站点 |
+| v0.0.27–v0.0.30 | [`iris-v0.0.30`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.30/src/content/docs) |
+| v0.0.26 | [`iris-v0.0.26`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.26/src/content/docs) |
 | v0.0.23–v0.0.25 | [`iris-v0.0.23`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.23/src/content/docs) |
 | v0.0.16–v0.0.22 | [`iris-v0.0.16`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.16/src/content/docs) |
 | v0.0.14、v0.0.15 | [`iris-v0.0.14`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.14/src/content/docs) |
@@ -35,6 +37,70 @@ Iris 还在 0.1.0 之前，建议一直用最新版，Iris 会在应用内提示
 ## 各版本的变化
 
 这里只列和插件开发、插件使用有关的变化。完整的更新日志见 [Iris Releases](https://github.com/Alpenl/iris/releases)。
+
+### v0.0.35
+
+2026-12-12 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.35)
+
+- 插件接口没有变化。
+- 「继续观看」里的项目如果缺少对应的插件，会提示安装插件，也可以移除这条记录。
+- 插件媒体流收到不完整的 HTTP 206 响应后会继续读取。
+
+### v0.0.34
+
+2026-12-12 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.34)
+
+- **界面大小改为四档**：主题的高度按用户选的档位放大或缩小。主题的 `density` 不再影响控件高度，见[尺寸](/iris-website/reference/theme/#尺寸)。
+- 修复几处插件问题：升级或重新加载时的资源请求、WebDAV 插件的配置更新，以及重定向的权限检查。
+
+### v0.0.32、v0.0.33
+
+2026-12-11
+
+没有改插件接口。内置的「极简」预设已取消，用它的人会自动换成对应的无边框布局。
+
+### v0.0.31
+
+2026-12-11 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.31)
+
+- **布局由用户决定**：窗口（标准、无边框）和控制栏（贴底、悬浮胶囊、双行）分开设置。主题的 `preferred_chrome_style` 和 `shell` 的布局字段只作推荐，用户点「应用」才生效；`hide_dividers`、`floating_dock_max_width` 和 `dock_margin` 仍直接生效。见[布局推荐](/iris-website/reference/theme/#布局推荐)。
+- 预设的 `chrome_style` 换算成窗口和控制栏的组合，`auto` 保持用户现在的布局，见 [layout](/iris-website/reference/presets/#layout)。
+- 提供数据源或链接解析的插件，工具栏按钮和状态徽标只在播放它的内容时显示。底栏变窄时显示的按钮也更少，见[清单与权限](/iris-website/reference/manifest/#权限)。
+
+### v0.0.30
+
+2026-12-11 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.30)
+
+- **正式版也能侧载插件**：「设置 → 插件 → 发现」里打开「开发者模式」（默认关）后，可以用「开发目录…」从本地目录载入插件并热重载，不用再自己编译带开发工具的版本。载入时仍会弹出权限审核，权限变多时重新审核。见[快速开始：Rust 插件](/iris-website/plugins/rust-quickstart/#开发时热重载)。
+- **社区目录对所有仓库开放**：不再只显示 iris-plugins 组织下的条目，插件仓库留在作者自己的账号下也能收录，审核方式不变。见[提交到社区目录](/iris-website/plugins/publish/#提交到社区目录)。
+- WebDAV 服务器直接成为浏览页「位置」里的一项，添加和编辑在侧栏里完成，保存前会先测试连接；连不上时就地显示原因和「重试」「更新密码」等按钮。
+- 用户确认过的插件网络地址返回 HTTPS 302 跳转到公网地址时会跟随（比如 WebDAV 下载跳到对象存储），私有网络地址仍然拦截。
+- 隐私模式：打开后不显示、也不记录最近播放。
+- 时间线悬停预览画面，侧栏显示本地视频的缩略图；鼠标双击或中键可以设为「打开文件」。
+
+### v0.0.29
+
+2026-12-11 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.29)
+
+- **侧栏改为「播放列表」「浏览」两页**：插件的数据源合成浏览页「位置」里的一项，设置面板从齿轮进入；独占侧栏的预设把浏览页的根锁定为该插件。插件接口没变，已发布的插件不用重新编译。插件内容出现在哪里见[侧栏](/iris-website/plugins/sidebar/)，用户怎么用见[侧栏：播放列表与浏览](/iris-website/guide/sidebar/)。
+- 窗口太窄时侧栏改成浮在画面上的抽屉。
+- 「下一个」「上一个」只在正在播放的来源里切换，不会跳到侧栏里正在浏览的其他文件夹或数据源。
+
+### v0.0.28
+
+2026-12-10 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.28)
+
+- 安装、检查更新或审核还在用旧接口（比如写着 `presets` 数组）的插件时，会明确提示「插件接口版本过旧」之类的原因，而不是笼统的解析错误。
+- 更新后重启更快。
+
+### v0.0.27
+
+2026-12-10 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.27)
+
+- **插件接口版本 `api_version`**：清单必须写 `"api_version": "0.0.1"`，宿主按 Cargo 的 `^` 规则判断兼容，不写或不兼容时拒绝安装和加载。v0.0.26 及更早的版本不认识这个字段，所以新打包的插件要 v0.0.27 起才能装。已经装好的旧插件仍显示在设置里，但不会运行。见[兼容性](/iris-website/plugins/overview/#兼容性)。
+- **预设改为每个插件一个**：清单的 `presets` 数组换成单个对象 `preset`（没有 `id`）；运行时命令改为 `SetPreset { preset }` 和 `ActivatePreset { active }`，事件 `PresetActivated`、`PresetDeactivated` 不再带参数。见[工作区预设](/iris-website/reference/presets/)。
+- **播放模式合成五种**：播完暂停、单曲循环、顺序连播、列表循环、随机循环。预设的 `playback.on_eof` 新增 `repeat_all` 和 `shuffle`。
+- 「发现」里的社区目录改为读取 [iris-plugins/.github](https://github.com/iris-plugins/.github) 仓库的 `registry.json`。
 
 ### v0.0.26
 
@@ -108,6 +174,6 @@ Iris 还在 0.1.0 之前，建议一直用最新版，Iris 会在应用内提示
 
 ### v0.0.13
 
-2026-12-04 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.13)
+2026-12-05 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.13)
 
 本站文档覆盖的最早版本，支持插件协议 2 和 ABI 2 的基本功能。

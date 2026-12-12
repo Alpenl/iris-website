@@ -1,10 +1,12 @@
 ---
 title: Manifest and permissions
 description: Every plugin.json field, its limits, and the 17 permissions.
-iris: 0.0.26
+iris: 0.0.35
 ---
 
-Every plugin package has a `plugin.json` at its root. It is strictly checked JSON: **if the top level has a field Iris doesn't know, the whole plugin is refused**. The insides of `theme` and `presets` are the exceptions; see the [theme reference](/iris-website/en/reference/theme/#forward-compatibility) and [Workspace presets](/iris-website/en/reference/presets/#forward-compatibility).
+import Since from '../../../../components/Since.astro';
+
+Every plugin package has a `plugin.json` at its root. It is strictly checked JSON: **if the top level has a field Iris doesn't know, the whole plugin is refused**. The insides of `theme` and `preset` are the exceptions; see the [theme reference](/iris-website/en/reference/theme/#forward-compatibility) and [Workspace presets](/iris-website/en/reference/presets/#forward-compatibility).
 
 ## Minimal examples
 
@@ -15,6 +17,7 @@ Every plugin package has a `plugin.json` at its root. It is strictly checked JSO
   "version": "0.1.0",
   "protocol": 2,
   "abi": 2,
+  "api_version": "0.0.1",
   "entry": "plugin.wasm",
   "permissions": ["ui_status"]
 }
@@ -27,6 +30,7 @@ Every plugin package has a `plugin.json` at its root. It is strictly checked JSO
   "version": "0.1.0",
   "protocol": 2,
   "abi": 2,
+  "api_version": "0.0.1",
   "entry": null,
   "permissions": ["ui_theme"],
   "theme": { "name": "Midnight", "window_bg": "#0F1420" }
@@ -42,24 +46,25 @@ Every plugin package has a `plugin.json` at its root. It is strictly checked JSO
 | `version` | string | yes | Version: one line, at most 64 bytes. SemVer such as `0.1.0` is recommended |
 | `protocol` | number | yes | Always `2` |
 | `abi` | number | yes | Always `2` |
+| `api_version` <Since v="0.0.27" /> | string | yes | Plugin API version, currently `"0.0.1"`. Must be `major.minor.patch`, at most 32 bytes. The host checks compatibility with Cargo's `^` rule; when the field is missing or incompatible, install and loading are refused with a message to update the plugin. For Rust plugins it matches the `iris-plugin-sdk` version |
 | `author` | string | no | Author, at most 256 bytes |
 | `description` | string | no | Summary, at most 2048 bytes |
-| `entry` | string or `null` | yes | `"plugin.wasm"` for a Wasm plugin (no other value is allowed), `null` for a declarative plugin (theme or presets only). When `entry` is `null`, at least one of `theme` and `presets` must be present |
+| `entry` | string or `null` | yes | `"plugin.wasm"` for a Wasm plugin (no other value is allowed), `null` for a declarative plugin (theme or preset only). When `entry` is `null`, at least one of `theme` and `preset` must be present |
 | `permissions` | array of strings | no | Requested permissions; see [Permissions](#permissions). No duplicates |
 | `network` | object | no | What the plugin may reach on the network; see [Network](#network) |
 | `commands` | array | no | Commands; see [Commands](#commands). At most 256 |
 | `sources` | array | no | Data sources; see [Sources](#sources). Only useful with the `media_source` permission. At most 256 |
 | `source_provider` | object | no | A data source the user can add connections to; see [Sources](#sources) |
 | `theme` | object | no | A theme; see the [theme reference](/iris-website/en/reference/theme/). Needs the `ui_theme` permission |
-| `presets` | array | no | Workspace presets; see [Workspace presets](/iris-website/en/reference/presets/). At most 16. Supported from Iris v0.0.23 |
+| `preset` <Since v="0.0.27" /> | object | no | A workspace preset, at most one per plugin; see [Workspace presets](/iris-website/en/reference/presets/). The `presets` array of v0.0.23–v0.0.26 was removed and is refused |
 | `url_patterns` | array of strings | no | Web page addresses a `url_resolver` plugin can handle; see [URL patterns](#url-patterns). At most 64 |
 | `sensitive_keys` | array of strings | no | Sensitive parameter names specific to the plugin (such as cookie names). The host masks their values in logs. At most 64, each 3–128 bytes, only letters, digits, `_` and `-`, deduplicated without regard to case |
 | `subscribe_events` | array of strings | no | Extra host events to receive: `media_closed`, `media_ended`, `seeked`, `workspace_changed`, `queue_changed`. Without subscribing, the plugin doesn't get them. No duplicates, at most 64 |
 | `settings_command_id` | string | no | Shows a Settings button on the plugin's detail page that runs this command. Must be an ID declared in `commands` |
 
-`subscribe_events` and `settings_command_id` make the install fail on Iris v0.0.13, and `presets` makes it fail on every version before v0.0.23. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+`subscribe_events` and `settings_command_id` make the install fail on Iris v0.0.13; `api_version` and `preset` make it fail on v0.0.26 and earlier, so a plugin packaged the current way needs Iris v0.0.27 or later. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 
-The removed `chrome` field is refused. Use `theme.preferred_chrome_style` for the chrome style instead.
+The removed `chrome` field is refused. Use `theme.preferred_chrome_style` to recommend a layout instead.
 
 ### ID rules
 
@@ -95,7 +100,7 @@ A command in the right-click menu does not get the selected file or any extra pe
 
 ## Sources
 
-`sources` declares the data sources a plugin provides. They appear under Library in the sidebar (before Iris v0.0.22 this tab was called Sources). With the [two-page sidebar](/iris-website/en/guide/sidebar/), all of a plugin's sources become one entry in Locations on the Browse page, one tab per source; see [Sidebar](/iris-website/en/plugins/sidebar/) for naming them.
+`sources` declares the data sources a plugin provides. From the [two-page sidebar](/iris-website/en/guide/sidebar/) of v0.0.29, all of a plugin's sources become one entry in Locations on the Browse page, one tab per source; see [Sidebar](/iris-website/en/plugins/sidebar/) for naming them.
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -184,4 +189,4 @@ For local network services such as a NAS, the plugin asks the user to confirm th
 
 Writing logs with the `Log` command needs no permission. The host limits it to 20 lines per second and redacts it like all other logs.
 
-When several plugins put things in the dock, the host limits how many are visible: at most 2 status badges and 4 toolbar buttons. The rest go into an overflow menu.
+For plugins that provide sources or resolve links, status badges and toolbar buttons show only while something from that plugin is playing <Since v="0.0.31" />. The host limits how many fit by the width of the dock: 2–6 status badges, and 2 toolbar buttons below 1120, then 4, 8 and 12 from 1120, 1440 and 1760. The rest go into an overflow menu, and in a very narrow dock all buttons move into More. At larger interface sizes the width is scaled back down before counting.

@@ -1,10 +1,12 @@
 ---
 title: 清单与权限
 description: plugin.json 全部字段、取值限制和 17 项权限的说明。
-iris: 0.0.26
+iris: 0.0.35
 ---
 
-每个插件包的根目录都有一个 `plugin.json`。它是严格校验的 JSON：**顶层出现不认识的字段，整个插件会被拒绝安装**。`theme` 和 `presets` 内部是例外，见[主题参考](/iris-website/reference/theme/#前向兼容)和[工作区预设](/iris-website/reference/presets/#前向兼容)。
+import Since from '../../../components/Since.astro';
+
+每个插件包的根目录都有一个 `plugin.json`。它是严格校验的 JSON：**顶层出现不认识的字段，整个插件会被拒绝安装**。`theme` 和 `preset` 内部是例外，见[主题参考](/iris-website/reference/theme/#前向兼容)和[工作区预设](/iris-website/reference/presets/#前向兼容)。
 
 ## 最小示例
 
@@ -15,6 +17,7 @@ iris: 0.0.26
   "version": "0.1.0",
   "protocol": 2,
   "abi": 2,
+  "api_version": "0.0.1",
   "entry": "plugin.wasm",
   "permissions": ["ui_status"]
 }
@@ -27,6 +30,7 @@ iris: 0.0.26
   "version": "0.1.0",
   "protocol": 2,
   "abi": 2,
+  "api_version": "0.0.1",
   "entry": null,
   "permissions": ["ui_theme"],
   "theme": { "name": "Midnight", "window_bg": "#0F1420" }
@@ -42,24 +46,25 @@ iris: 0.0.26
 | `version` | 字符串 | 是 | 版本号，单行，最多 64 字节。建议用 SemVer，如 `0.1.0` |
 | `protocol` | 数字 | 是 | 固定为 `2` |
 | `abi` | 数字 | 是 | 固定为 `2` |
+| `api_version` <Since v="0.0.27" /> | 字符串 | 是 | 插件接口版本，目前写 `"0.0.1"`。必须是 `主.次.修订` 三段，最多 32 字节。宿主按 Cargo 的 `^` 规则判断兼容；不写或不兼容时拒绝安装和加载，并提示更新插件。Rust 插件和 `iris-plugin-sdk` 的版本保持一致 |
 | `author` | 字符串 | 否 | 作者，最多 256 字节 |
 | `description` | 字符串 | 否 | 简介，最多 2048 字节 |
-| `entry` | 字符串或 `null` | 是 | Wasm 插件写 `"plugin.wasm"`（只能是这个值），声明式插件（只有主题或预设）写 `null`。`entry` 为 `null` 时，`theme` 和 `presets` 至少要写一个 |
+| `entry` | 字符串或 `null` | 是 | Wasm 插件写 `"plugin.wasm"`（只能是这个值），声明式插件（只有主题或预设）写 `null`。`entry` 为 `null` 时，`theme` 和 `preset` 至少要写一个 |
 | `permissions` | 字符串数组 | 否 | 申请的权限，见[权限](#权限)。不能重复 |
 | `network` | 对象 | 否 | 网络访问范围，见[网络声明](#网络声明) |
 | `commands` | 数组 | 否 | 命令，见[命令](#命令)。最多 256 条 |
 | `sources` | 数组 | 否 | 数据源，见[数据源](#数据源)。需要 `media_source` 权限才有意义。最多 256 个 |
 | `source_provider` | 对象 | 否 | 让用户能「添加连接」的数据源，见[数据源](#数据源) |
 | `theme` | 对象 | 否 | 主题，见[主题参考](/iris-website/reference/theme/)。需要 `ui_theme` 权限 |
-| `presets` | 数组 | 否 | 工作区预设，见[工作区预设](/iris-website/reference/presets/)。最多 16 个。Iris v0.0.23 起支持 |
+| `preset` <Since v="0.0.27" /> | 对象 | 否 | 工作区预设，每个插件最多一个，见[工作区预设](/iris-website/reference/presets/)。v0.0.23–v0.0.26 的数组 `presets` 已移除，写了会被拒绝 |
 | `url_patterns` | 字符串数组 | 否 | `url_resolver` 插件能处理的网页地址，见[地址匹配](#地址匹配)。最多 64 条 |
 | `sensitive_keys` | 字符串数组 | 否 | 插件特有的敏感参数名（如 Cookie 名），宿主写日志时会把它们的值打码。最多 64 个，每个 3–128 字节，只能含字母、数字、`_`、`-`，不区分大小写去重 |
 | `subscribe_events` | 字符串数组 | 否 | 额外订阅的宿主事件：`media_closed`、`media_ended`、`seeked`、`workspace_changed`、`queue_changed`。不订阅就收不到。不能重复，最多 64 个 |
 | `settings_command_id` | 字符串 | 否 | 在插件详情页显示「插件设置」按钮，点击时执行这条命令。必须是 `commands` 里声明过的 ID |
 
-`subscribe_events` 和 `settings_command_id` 在 Iris v0.0.13 上会导致安装失败，`presets` 在 v0.0.23 之前的版本上都会导致安装失败，见[兼容性](/iris-website/plugins/overview/#兼容性)。
+`subscribe_events` 和 `settings_command_id` 在 Iris v0.0.13 上会导致安装失败；`api_version` 和 `preset` 在 v0.0.26 及更早的版本上会导致安装失败，所以按现在的写法打包的插件需要 Iris v0.0.27 或更新版本，见[兼容性](/iris-website/plugins/overview/#兼容性)。
 
-已经移除的 `chrome` 字段会被拒绝，界面样式改用 `theme.preferred_chrome_style`。
+已经移除的 `chrome` 字段会被拒绝，推荐布局改用 `theme.preferred_chrome_style`。
 
 ### ID 规则
 
@@ -95,7 +100,7 @@ iris: 0.0.26
 
 ## 数据源
 
-`sources` 声明插件提供的数据源，会出现在侧栏的「媒体库」里（Iris v0.0.22 之前这个标签叫「数据源」）。在[两页侧栏](/iris-website/guide/sidebar/)的版本里，一个插件的全部数据源合成浏览页「位置」里的一项，每个数据源是一个标签，命名建议见[侧栏 · 数据源的命名](/iris-website/plugins/sidebar/#数据源的命名插件名--短标签)。
+`sources` 声明插件提供的数据源。从 v0.0.29 的[两页侧栏](/iris-website/guide/sidebar/)起，一个插件的全部数据源合成浏览页「位置」里的一项，每个数据源是一个标签，命名建议见[侧栏 · 数据源的命名](/iris-website/plugins/sidebar/#数据源的命名插件名--短标签)。
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
@@ -184,4 +189,4 @@ iris: 0.0.26
 
 不需要任何权限就能做的事：通过 `Log` 命令写日志（宿主限流到每秒 20 条，并统一脱敏）。
 
-多个插件同时往底栏放东西时，宿主限制可见数量：状态徽标最多 2 个，工具栏按钮最多 4 个，多出来的收进溢出菜单。
+提供数据源或链接解析的插件，状态徽标和工具栏按钮只在播放它的内容时显示 <Since v="0.0.31" />。宿主按底栏宽度限制数量：状态徽标显示 2–6 个；工具栏按钮在宽度小于 1120 时显示 2 个，达到 1120、1440、1760 时分别是 4、8、12 个。多出来的收进溢出菜单，底栏太窄时所有按钮都移进「更多」。界面调大后，按放大前的宽度折算。

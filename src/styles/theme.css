@@ -372,6 +372,11 @@ site-search button[data-open-modal] > kbd kbd {
 	color: var(--iris-heading);
 }
 
+/* Starlight adds a block margin to a list item's last element child, even when it is inline. */
+.sl-markdown-content li > kbd:last-child {
+	margin-bottom: 0;
+}
+
 .sl-markdown-content hr {
 	border: none;
 	border-top: 1px dashed var(--iris-rule-strong);

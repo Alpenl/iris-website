@@ -1,7 +1,7 @@
 ---
 title: Install Iris
 description: Download Iris, and open the unsigned installer for the first time.
-iris: 0.0.26
+iris: 0.0.35
 ---
 
 Iris runs on macOS (Apple Silicon and Intel) and Windows (x86_64). Linux is not supported yet.
@@ -39,12 +39,18 @@ Iris never writes to your local or remote media. Settings, watch history and plu
 | macOS | `~/Library/Application Support/Iris/` | Keychain | `~/Library/Logs/Iris/iris.log` |
 | Windows | `%APPDATA%\Iris\` | Credential Manager | `%LOCALAPPDATA%\Iris\iris.log` |
 
+## Updates
+
+By default Iris checks for new versions in the background, downloads them and asks you to restart to install. To stop automatic downloads, choose Notify Only or Off in Settings → About. For what changed in each release, see [What each release added](/iris-website/en/guide/whats-new/).
+
+Once Iris is installed, continue with [Getting started](/iris-website/en/guide/getting-started/).
+
 ## Build from source
 
-You need Rust 1.100.0 (the repository's `rust-toolchain.toml` makes rustup install it) and libmpv. On macOS, run `brew install mpv`. For Windows, see the [iris README](https://github.com/Alpenl/iris#building-from-source).
+You need Rust 1.100.0 (the repository's `rust-toolchain.toml` makes rustup install it) and libmpv. On macOS, run `brew install mpv`. For Windows, see the [iris README](https://github.com/Alpenl/iris#build-from-source).
 
 ```bash
-git clone --branch v0.0.26 https://github.com/Alpenl/iris.git
+git clone --branch v0.0.35 https://github.com/Alpenl/iris.git
 cd iris
 cargo build --release
 ./target/release/iris

@@ -5,13 +5,28 @@ import { inlineScript as langRedirect } from './src/lang-redirect.js';
 
 const sidebar = [
 	{
+		label: '开始',
+		translations: { en: 'Start here' },
+		items: [
+			{ label: '安装 Iris', translations: { en: 'Install Iris' }, slug: 'guide/install' },
+			{ label: '快速上手', translations: { en: 'Getting started' }, slug: 'guide/getting-started' },
+			{ label: '每个版本加了什么', translations: { en: 'What each release added' }, slug: 'guide/whats-new' },
+		],
+	},
+	{
 		label: '使用',
 		translations: { en: 'Using Iris' },
 		items: [
-			{ label: '安装 Iris', translations: { en: 'Install Iris' }, slug: 'guide/install' },
+			{ label: '播放视频与音频', translations: { en: 'Play video and audio' }, slug: 'guide/playback' },
+			{ label: '字幕与音频', translations: { en: 'Subtitles and audio' }, slug: 'guide/subtitles-audio' },
+			{ label: '看照片', translations: { en: 'View photos' }, slug: 'guide/photos' },
 			{ label: '侧栏：播放列表与浏览', translations: { en: 'Sidebar: Playlist and Browse' }, slug: 'guide/sidebar' },
+			{ label: '外观与预设', translations: { en: 'Appearance and presets' }, slug: 'guide/appearance' },
+			{ label: '快捷键与鼠标', translations: { en: 'Shortcuts and mouse' }, slug: 'guide/shortcuts' },
 			{ label: '安装与管理插件', translations: { en: 'Install and manage plugins' }, slug: 'guide/plugins' },
 			{ label: '常用插件', translations: { en: 'Featured plugins' }, slug: 'guide/featured-plugins' },
+			{ label: '数据、隐私与备份', translations: { en: 'Data, privacy and backup' }, slug: 'guide/privacy' },
+			{ label: '故障排查', translations: { en: 'Troubleshooting' }, slug: 'guide/troubleshooting' },
 		],
 	},
 	{
@@ -33,6 +48,13 @@ const sidebar = [
 			{ label: '主题', translations: { en: 'Theme' }, slug: 'reference/theme' },
 			{ label: '工作区预设', translations: { en: 'Workspace presets' }, slug: 'reference/presets' },
 			{ label: '版本与变更', translations: { en: 'Versions and changes' }, slug: 'reference/versions' },
+		],
+	},
+	{
+		label: '社区',
+		translations: { en: 'Community' },
+		items: [
+			{ label: '社区与参与', translations: { en: 'Community and contributing' }, slug: 'community' },
 		],
 	},
 ];

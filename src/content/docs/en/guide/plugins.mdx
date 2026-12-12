@@ -1,7 +1,7 @@
 ---
 title: Install and manage plugins
 description: Install plugins from the community directory, GitHub or a local package, review permissions, and manage updates.
-iris: 0.0.26
+iris: 0.0.35
 ---
 
 import Since from '../../../../components/Since.astro';
@@ -63,9 +63,9 @@ The Permissions tab groups the permissions held by all installed plugins by cate
 
 After installing a theme plugin, choose it in Settings → Appearance → Theme & Fonts.
 
-A theme can suggest a Chrome Style. For example, Minimal hides the title bar and only shows the dock when the pointer moves to the bottom of the video. Iris only follows the theme's suggestion when the Chrome Style setting is Auto. If you choose another style yourself, your choice wins.
+Themes change only colors, sizes, fonts and icons <Since v="0.0.31" />. You choose the window and control styles yourself under Window & Controls on the same page, and changing themes doesn't touch them.
 
-A theme can also make the window fit the video's aspect ratio. If you don't want that, set Fit Window to Video to Off in Settings → Appearance → Layout & Overlays.
+Some themes recommend a layout. Iris then shows a hint such as "Slate recommends: Frameless · Floating". Click Apply to use it, or ignore it and keep what you have.
 
 If a theme makes the UI unusable, press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd> (<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd> on Windows) to restore the default appearance. This also switches back to the default theme.
 
@@ -73,9 +73,7 @@ If a theme makes the UI unusable, press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kb
 
 A plugin can bring workspace presets, such as "Focus" or "Browse". They sit next to Iris's built-in presets, grouped under Plugin Presets, and you switch to them in Settings → Appearance → Presets, the preset menu or the command palette. Switching back to Default restores your own settings.
 
-Some presets let the plugin take over the sidebar <Since v="0.0.26" />: the sidebar shows only that plugin's panel, and tabs such as Files, Library and Queue, as well as other plugins' buttons and badges, are hidden for the time being. Switch back to Default or another preset and the sidebar returns to normal; your saved sidebar settings aren't changed.
-
-With the [two-page sidebar](/iris-website/en/guide/sidebar/), these presets no longer hide pages: the sidebar keeps Playlist and Browse, and Browse opens straight into the plugin. See [Presets that give a plugin the whole sidebar](/iris-website/en/guide/sidebar/#presets-that-give-a-plugin-the-whole-sidebar).
+Some presets let the plugin take over the sidebar <Since v="0.0.26" />: the sidebar keeps Playlist and Browse, but Browse opens straight into the plugin, and other plugins' buttons and badges are hidden for the time being. See [Presets that give a plugin the whole sidebar](/iris-website/en/guide/sidebar/#presets-that-give-a-plugin-the-whole-sidebar). Switch back to Default or another preset and the sidebar returns to normal; your saved sidebar settings aren't changed. v0.0.26–v0.0.28 still have the four-tab sidebar, where taking over leaves only that plugin's panel.
 
 ## Multiple windows
 
