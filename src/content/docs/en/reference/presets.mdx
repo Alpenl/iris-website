@@ -1,12 +1,12 @@
 ---
 title: Workspace presets
 description: How a plugin provides workspace presets — the preset field in plugin.json, every setting it can change, the permissions it needs, and the runtime commands and events.
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import Since from '../../../../components/Since.astro';
 
-A workspace preset is a named set of interface and playback settings, such as "Focus: minimal chrome, window fits the video, sidebar closed". The user switches to it in one click, and switching back to Default restores their own settings.
+A workspace preset is a named set of interface and playback settings, such as "Focus: frameless window, fitted to the video, sidebar closed". The user switches to it in one click, and switching back to Default restores their own settings.
 
 Each plugin can ship one preset <Since v="0.0.27" />, in the top-level `preset` field of the manifest. v0.0.23–v0.0.26 used an array, `presets`, which could hold several; it was removed in v0.0.27. A plugin that still writes `presets` won't install on newer versions, and one that writes `preset` won't install on older versions (see [Compatibility](/iris-website/en/plugins/overview/#compatibility)).
 
@@ -71,9 +71,9 @@ Every setting in `layout` and `playback` is optional. Anything you leave out kee
 
 | Field | Values | Notes |
 |---|---|---|
-| `theme` | `"self"` or a built-in theme ID | `"self"` uses this plugin's theme. It needs `ui_theme` and is ignored without it. Built-in themes: `graphite` `oled` `nord` `warm` `daylight` `paper`. Another plugin's theme can't be used |
-| `chrome_style` | `auto` / `standard` / `floating` / `dual_row` / `minimal` | Chrome style: follow theme / standard / floating / dual row / minimal |
-| `fit_window_to_video` | `auto` / `on` / `off` | Fit window to video: follow layout / on / off |
+| `theme` | `"self"` or a built-in theme ID | `"self"` uses this plugin's theme. It needs `ui_theme` and is ignored without it. Built-in themes: `graphite` `oled` `nord` `warm` `daylight` `paper`. `nord` and `warm` pass validation, but v0.0.35 has no colors for them and shows the default Graphite instead, so avoid them for now. Another plugin's theme can't be used |
+| `chrome_style` | `auto` / `standard` / `floating` / `dual_row` / `minimal` | Window and controls (from v0.0.31): `auto` keeps the user's layout; `standard` is Standard + Bottom Bar; `floating` is Frameless + Floating; `dual_row` is Standard + Dual Row; `minimal` is Frameless + Bottom Bar |
+| `fit_window_to_video` | `auto` / `on` / `off` | Fit window to video. From v0.0.31 `auto` means `off` |
 | `directory_side` | `left` / `right` | Which side the sidebar is on |
 | `directory_width` | number | Sidebar width, 160–640 |
 | `directory_open` | boolean | Whether the sidebar is open |

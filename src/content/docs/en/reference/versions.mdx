@@ -1,7 +1,7 @@
 ---
 title: Versions and changes
 description: Which Iris release these docs describe, where the docs for older releases are, and what changed for plugins in each Iris release.
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import docs from '../../../../versions.json';
@@ -25,7 +25,8 @@ Each time the docs move to a newer Iris release, the docs repository gets an `ir
 
 | Iris release | Docs snapshot |
 |---|---|
-| v0.0.27–v0.0.30 | This site |
+| v0.0.31–v0.0.35 | This site |
+| v0.0.27–v0.0.30 | [`iris-v0.0.30`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.30/src/content/docs) |
 | v0.0.26 | [`iris-v0.0.26`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.26/src/content/docs) |
 | v0.0.23–v0.0.25 | [`iris-v0.0.23`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.23/src/content/docs) |
 | v0.0.16–v0.0.22 | [`iris-v0.0.16`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.16/src/content/docs) |
@@ -36,6 +37,35 @@ The snapshots are source files on GitHub, not a built site.
 ## Changes by release
 
 Only changes that matter for writing or using plugins are listed. For the full changelog, see [Iris Releases](https://github.com/Alpenl/iris/releases).
+
+### v0.0.35
+
+2026-12-12 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.35)
+
+- No change to the plugin API.
+- If something under Continue Watching needs a plugin that isn't there, Iris offers to install it or remove the item.
+- Plugin media streams keep reading after a short HTTP 206 response.
+
+### v0.0.34
+
+2026-12-12 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.34)
+
+- **Four interface sizes**: heights from a theme scale with the size the user picks. A theme's `density` no longer changes control heights. See [Sizes](/iris-website/en/reference/theme/#sizes).
+- Plugin fixes: source requests during upgrade or reload, configuration updates in the WebDAV plugin, and permission checks on redirects.
+
+### v0.0.32, v0.0.33
+
+2026-12-11
+
+No change to the plugin API. The built-in Minimal preset is gone; anyone using it is moved to the matching frameless layout.
+
+### v0.0.31
+
+2026-12-11 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.31)
+
+- **Layout is the user's choice**: the window (Standard, Frameless) and the controls (Bottom Bar, Floating, Dual Row) are set separately. A theme's `preferred_chrome_style` and the layout fields in `shell` are only recommendations, applied when the user clicks Apply. `hide_dividers`, `floating_dock_max_width` and `dock_margin` still take effect directly. See [Recommended layout](/iris-website/en/reference/theme/#recommended-layout).
+- A preset's `chrome_style` maps to a window and control style; `auto` keeps the user's layout. See [layout](/iris-website/en/reference/presets/#layout).
+- For plugins that provide sources or resolve links, toolbar buttons and status badges appear only while something from that plugin is playing. Fewer buttons show in a narrow dock. See [Manifest and permissions](/iris-website/en/reference/manifest/#permissions).
 
 ### v0.0.30
 
@@ -144,6 +174,6 @@ The plugin protocol is still 2 and the ABI is still 2, but many fields were adde
 
 ### v0.0.13
 
-2026-12-04 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.13)
+2026-12-05 · [Release notes](https://github.com/Alpenl/iris/releases/tag/v0.0.13)
 
 The earliest release these docs cover. It supports the basics of plugin protocol 2 and ABI 2.

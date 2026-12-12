@@ -1,7 +1,7 @@
 ---
 title: 主题
-description: plugin.json 里 theme 对象的全部字段、默认值、取值范围，以及界面样式和 shell 布局。
-iris: 0.0.30
+description: plugin.json 里 theme 对象的全部字段、默认值、取值范围，以及布局推荐和 shell。
+iris: 0.0.35
 ---
 
 import Since from '../../../components/Since.astro';
@@ -86,61 +86,62 @@ import Since from '../../../components/Since.astro';
 | `corner_radius` | 0 | 0–32 | 大圆角 |
 | `corner_radius_md` | `corner_radius` × 0.65 | 0–32 | 中圆角 |
 | `corner_radius_sm` | `corner_radius` × 0.40 | 0–32 | 小圆角 |
-| `density` | `standard` | `compact` / `standard` / `comfortable` | 控件密度，高度分别乘 0.90 / 1.0 / 1.12 |
+| `density` | `standard` | `compact` / `standard` / `comfortable` | v0.0.33 及更早：控件高度分别乘 0.90 / 1.0 / 1.12。v0.0.34 起无效 |
 
-写入的数值必须是 0–512 之间的有限数，否则主题校验失败。实际显示的高度还会乘上用户设置的界面缩放（85%–135%），并保证至少能放下文字。
+写入的数值必须是 0–512 之间的有限数，否则主题校验失败。
 
-## 界面样式
+上面的尺寸对应「标准」[界面大小](/iris-website/guide/appearance/#界面大小)。用户选了别的档位时，Iris 按比例放大或缩小，并保证至少能放下文字。v0.0.34 起 `density` 不再影响控件高度，写了也不会报错；想要更紧凑，直接改三个高度。Windows 上标题栏的默认高度是 32。
 
-`preferred_chrome_style` 推荐一种界面样式：
+## 布局推荐
 
-| 值 | 设置里的名字 | 标题栏 | 底栏 |
-|---|---|---|---|
-| `standard` | 标准停靠 | 固定显示 | 固定显示 |
-| `dual_row` | 双行工作台 | 固定显示 | 固定显示（双行布局） |
-| `floating` | 悬浮沉浸 | 悬停时浮出 | 悬浮，自动隐藏 |
-| `minimal` | 极简 | 隐藏 | 指针移到画面底部时出现 |
+窗口和控制栏的样式由用户决定。主题只能推荐 <Since v="0.0.31" />，Iris 会在「设置 → 外观 → 主题与字体」里显示这个推荐，用户点「应用」才生效。更早的版本在用户选「跟随主题」时直接采用。
 
-`floating` 和 `minimal` 还允许拖动画面移动窗口；`minimal` 另外隐藏布局分隔线，标题栏里的入口移到侧栏底部。
+`preferred_chrome_style` 对应的推荐：
 
-这只是推荐。**只有用户把「界面样式」设为「跟随主题」时才生效**，用户手动选了样式就以用户为准。
+| 值 | 窗口 | 控制栏 |
+|---|---|---|
+| `standard` | 标准 | 贴底 |
+| `dual_row` | 标准 | 双行 |
+| `floating` | 无边框 | 悬浮胶囊 |
+| `minimal` | 无边框 | 贴底 |
 
 ## shell 布局
 
-`shell` 在推荐样式的基础上逐项调整布局，同样只在「跟随主题」时生效：
+`shell` 里有三个字段直接生效：
 
 ```json
 "theme": {
   "preferred_chrome_style": "floating",
   "shell": {
-    "dock": "bottom_hover",
     "hide_dividers": true,
-    "dock_margin": 12
+    "dock_margin": 12,
+    "floating_dock_max_width": 960
   }
 }
 ```
 
 | 字段 | 取值 | 说明 |
 |---|---|---|
-| `titlebar` | `docked` / `overlay_hover` / `hidden` | 标题栏：固定 / 悬停浮出 / 隐藏 |
-| `dock` | `docked` / `floating_auto_hide` / `bottom_hover` / `hidden` | 底栏：固定 / 悬浮自动隐藏 / 底部悬停出现 / 隐藏 |
 | `hide_dividers` | 布尔 | 隐藏分隔线：标题栏和底栏的边框、侧栏的分区线和边线、底栏按钮分组之间的竖线。间距不变 |
-| `sidebar_entries` | `auto` / `top` / `bottom` / `hidden` | 设置等入口在侧栏的位置。`auto` 表示标题栏隐藏时放在侧栏底部，否则不放 |
-| `viewport_drag_window` | 布尔 | 拖动画面是否移动窗口 |
-| `fit_window_to_video` <Since v="0.0.17" /> | 布尔 | 窗口是否贴合视频比例（去掉黑边、缩放时保持比例）。不写时所有样式都默认关；v0.0.17–v0.0.24 的 `minimal` 样式默认开。侧栏展开时暂停贴合（v0.0.25 起）。用户在设置里把「窗口贴合视频」设为「开启」或「关闭」时，以用户为准。v0.0.14–v0.0.16 会忽略这个字段 |
-| `sidebar_width` | 数字 | 侧栏宽度建议，实际取 160–640，窗口太窄时会再变窄。只在本次运行有效，用户拖动调整过则以用户为准。不写时侧栏宽度随窗口自适应（v0.0.25 起） |
-| `floating_dock_max_width` | 数字 | 悬浮底栏最大宽度。`0` 表示通栏，其他值取 420–1600 |
-| `dock_margin` | 数字 | 悬浮或悬停底栏四周的留白，取 0–48 |
+| `floating_dock_max_width` | 数字 | 悬浮控制栏的最大宽度。`0` 表示通栏，其他值取 420–1600 |
+| `dock_margin` | 数字 | 悬浮控制栏四周的留白，取 0–48 |
+
+两个字段会改变推荐的布局：
+
+| 字段 | 取值 | 推荐 |
+|---|---|---|
+| `titlebar` | `docked` / `overlay_hover` / `hidden` | `docked` 推荐标准窗口，另外两个推荐无边框 |
+| `dock` | `docked` / `floating_auto_hide` / `bottom_hover` / `hidden` | `floating_auto_hide` 推荐悬浮胶囊，其他值不改变推荐 |
+
+下面几个字段 v0.0.31 起不再有作用，写了也不会报错：`sidebar_entries`、`viewport_drag_window`、`fit_window_to_video`、`sidebar_width`。只有要兼顾更早的 Iris 时才需要写。
 
 写入时的校验范围：`sidebar_width` 0–1024、`floating_dock_max_width` 0–4096、`dock_margin` 0–128，超出则主题校验失败。
 
-## 新侧栏用到的键
+## 侧栏用到的键
 
-适用于 Iris 两页侧栏（播放列表 / 浏览，见[侧栏](/iris-website/plugins/sidebar/)）发布之后的版本。
+[两页侧栏](/iris-website/plugins/sidebar/) <Since v="0.0.29" /> **没有新增主题键**，主题不用为它改 `plugin.json`。各个面取自现有的键：
 
-新侧栏**没有新增主题键**，主题不用为它改 `plugin.json`。各个面取自现有的键：
-
-| 键 | 新侧栏里用在 |
+| 键 | 用在 |
 |---|---|
 | `sidebar_bg` | 侧栏底色 |
 | `window_bg` | 「播放列表 / 浏览」切换的底、搜索框的底 |
@@ -203,11 +204,10 @@ SVG 的限制：
   "timeline_ab": "#E0AF68",
   "corner_radius": 6,
   "dock_height": 34,
-  "density": "compact",
   "mono_font": "IBM Plex Mono",
   "preferred_chrome_style": "minimal",
-  "shell": { "sidebar_entries": "bottom" }
+  "shell": { "hide_dividers": true }
 }
 ```
 
-真实可用的例子见 [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate) 和 iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.30/examples/plugins)。
+真实可用的例子见 [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate) 和 iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.35/examples/plugins)。

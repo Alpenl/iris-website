@@ -3,10 +3,10 @@
 // home pages) render this landing page instead of the stock hero.
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
-import heroZh from '../assets/shots/hero-zh-hans.png';
-import heroEn from '../assets/shots/hero-en.png';
-import themeZh from '../assets/shots/theme-zh-hans.png';
-import themeEn from '../assets/shots/theme-en.png';
+import heroZh from '../assets/shots/player-zh.webp';
+import heroEn from '../assets/shots/player-en.webp';
+import themeZh from '../assets/shots/light-zh.webp';
+import themeEn from '../assets/shots/light-en.webp';
 import reviewZh from '../assets/shots/review-zh-hans.png';
 import reviewEn from '../assets/shots/review-en.png';
 import iconVideo from '../icons/video.svg?raw';
@@ -31,14 +31,15 @@ const t = en
 			title: 'A quiet, fast media player',
 			lede: 'Photos, video and audio in one native window. Playback runs on mpv, the interface is written in Rust, and plugins run in a WebAssembly sandbox.',
 			cards: [
-				{ name: 'Iris', tag: 'Player', line: 'Photos, video and audio, one window.', btn: 'Download', key: 'd', href: download, alt: 'Iris playing a video, with the folder in the sidebar' },
-				{ name: 'Plugins', tag: 'Protocol 2', line: 'Themes and sandboxed Wasm plugins.', btn: 'Plugin docs', key: 'p', href: docs('plugins/overview/'), alt: 'Iris with the Daylight Studio example theme' },
+				{ name: 'Iris', tag: 'Player', line: 'Photos, video and audio, one window.', btn: 'Download', key: 'd', href: download, alt: 'Iris playing a video, with the playlist in the sidebar' },
+				{ name: 'Plugins', tag: 'Protocol 2', line: 'Themes and sandboxed Wasm plugins.', btn: 'Plugin docs', key: 'p', href: docs('plugins/overview/'), alt: 'Iris with a light theme' },
 			],
 			player: {
 				kicker: 'Player',
 				title: 'One player for everything you open',
 				sub: 'Built on libmpv, with a native interface that stays out of the way.',
-				btn: 'Install guide',
+				btn: 'Getting started',
+				news: "What's new",
 			},
 			features: [
 				[iconVideo, 'Hardware decoding', 'VideoToolbox on macOS, D3D11VA on Windows.'],
@@ -70,7 +71,7 @@ const t = en
 				download: 'Download',
 				install: 'Installation guide',
 			},
-			foot: { docs: 'Docs', plugins: 'Plugin development', source: 'Site source' },
+			foot: { docs: 'Docs', plugins: 'Plugin development', news: "What's new", community: 'Community', source: 'Site source' },
 			excerpt: 'excerpt',
 		}
 	: {
@@ -78,14 +79,15 @@ const t = en
 			title: '安静、利落的媒体播放器',
 			lede: '照片、视频、音频，一个原生窗口全部搞定。播放交给 mpv，界面用 Rust 写成，插件运行在 WebAssembly 沙箱里。',
 			cards: [
-				{ name: 'Iris', tag: '播放器', line: '照片、视频、音频，一个窗口。', btn: '下载', key: 'd', href: download, alt: 'Iris 播放视频，侧栏浏览当前文件夹' },
-				{ name: '插件', tag: 'Protocol 2', line: '主题与 Wasm 沙箱插件。', btn: '插件文档', key: 'p', href: docs('plugins/overview/'), alt: 'Iris 使用示例主题「晴日工作室」' },
+				{ name: 'Iris', tag: '播放器', line: '照片、视频、音频，一个窗口。', btn: '下载', key: 'd', href: download, alt: 'Iris 播放视频，侧栏显示播放列表' },
+				{ name: '插件', tag: 'Protocol 2', line: '主题与 Wasm 沙箱插件。', btn: '插件文档', key: 'p', href: docs('plugins/overview/'), alt: 'Iris 使用浅色主题' },
 			],
 			player: {
 				kicker: '播放器',
 				title: '打开什么，都用它看',
 				sub: '基于 libmpv，界面原生、轻快，不打扰画面。',
-				btn: '安装说明',
+				btn: '快速上手',
+				news: '版本功能',
 			},
 			features: [
 				[iconVideo, '硬件解码', 'macOS 用 VideoToolbox，Windows 用 D3D11VA。'],
@@ -117,7 +119,7 @@ const t = en
 				download: '下载',
 				install: '安装说明',
 			},
-			foot: { docs: '文档', plugins: '插件开发', source: '网站源码' },
+			foot: { docs: '文档', plugins: '插件开发', news: '版本功能', community: '社区', source: '网站源码' },
 			excerpt: '节选',
 		};
 
@@ -174,7 +176,8 @@ const marks = '<i class="mark l"></i><i class="mark r"></i>';
 				<p class="sub">{t.player.sub}</p>
 			</div>
 			<div class="head-actions">
-				<a class="btn" href={docs('guide/install/')} data-key="i">{t.player.btn}<kbd>I</kbd></a>
+				<a class="btn" href={docs('guide/whats-new/')}>{t.player.news}</a>
+				<a class="btn" href={docs('guide/getting-started/')} data-key="g">{t.player.btn}<kbd>G</kbd></a>
 			</div>
 		</header>
 		<div class="grid">
@@ -283,8 +286,10 @@ _ =&gt; <span class="k">Vec</span>::new(),</code></pre>
 	<footer class="foot">
 		<span class="foot-brand"><Image src={logo} alt="" width={36} />Iris <span class="dim">· MIT OR Apache-2.0</span></span>
 		<nav>
-			<a href={docs('guide/install/')}>{t.foot.docs}</a>
+			<a href={docs('guide/getting-started/')}>{t.foot.docs}</a>
+			<a href={docs('guide/whats-new/')}>{t.foot.news}</a>
 			<a href={docs('plugins/overview/')}>{t.foot.plugins}</a>
+			<a href={docs('community/')}>{t.foot.community}</a>
 			<a href={repo}>GitHub</a>
 			<a href="https://github.com/iris-plugins/iris-website">{t.foot.source}</a>
 		</nav>
@@ -292,7 +297,7 @@ _ =&gt; <span class="k">Vec</span>::new(),</code></pre>
 </div>
 
 <script>
-	// Single-key shortcuts shown on buttons (D, P, I).
+	// Single-key shortcuts shown on buttons (D, P, G).
 	document.addEventListener('keydown', (e) => {
 		if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
 		const el = e.target as HTMLElement | null;

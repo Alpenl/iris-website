@@ -1,0 +1,83 @@
+---
+title: Getting started
+description: Open your first file, find your way around, learn a few keys, and set Iris up if you come from mpv, PotPlayer or IINA.
+iris: 0.0.35
+---
+
+If you haven't installed Iris yet, start with [Install Iris](/iris-website/en/guide/install/).
+
+## 1. Open something
+
+Any of these works:
+
+- Drag a video, photo, audio file or a whole folder into the window.
+- Press <kbd>⌘</kbd><kbd>O</kbd> (<kbd>Ctrl</kbd><kbd>O</kbd> on Windows) to choose a file. Add <kbd>Shift</kbd> to choose a folder.
+- Press <kbd>⌘</kbd><kbd>U</kbd> / <kbd>Ctrl</kbd><kbd>U</kbd> and paste an HTTP or HTTPS link. HLS works too.
+- Make Iris your default player, then double-click files. See [Make Iris the default player](#make-iris-the-default-player).
+
+Iris recognizes these extensions:
+
+| Type | Extensions |
+|---|---|
+| Video | mp4, m4v, mkv, mov, webm, avi, ts, m2ts, flv, wmv, mpg, mpeg |
+| Audio | mp3, flac, wav, m4a, aac, ogg, opus, alac, aiff, wma |
+| Photo | jpg, jpeg, png, webp, gif, heic, heif, avif, tif, tiff, bmp |
+
+## 2. Find your way around
+
+![Iris playing a video, with the sidebar on the left and the controls at the bottom](../../../../assets/shots/player-en.webp)
+
+- **The picture**: click to pause or resume, double-click for fullscreen, scroll to change the volume, right-click for the menu.
+- **The controls**: below the picture, with the seek bar, play, volume, subtitles, audio tracks and speed. Buttons that don't fit move into More.
+- **The sidebar**: press <kbd>Tab</kbd>. Playlist shows what's playing and what's next; Browse is for finding something else. See [Sidebar](/iris-website/en/guide/sidebar/).
+- **The command palette**: press <kbd>⌘</kbd><kbd>P</kbd> / <kbd>Ctrl</kbd><kbd>P</kbd> and type a few letters to find actions, recent files, themes and plugin commands.
+
+![The command palette](../../../../assets/shots/palette-en.webp)
+
+## 3. Learn these keys
+
+| Action | macOS | Windows |
+|---|---|---|
+| Play / pause | <kbd>Space</kbd> | <kbd>Space</kbd> |
+| Seek 5 seconds | <kbd>←</kbd> <kbd>→</kbd> | <kbd>←</kbd> <kbd>→</kbd> |
+| Seek 30 seconds | <kbd>⇧</kbd><kbd>←</kbd> <kbd>⇧</kbd><kbd>→</kbd> | <kbd>Shift</kbd><kbd>←</kbd> <kbd>Shift</kbd><kbd>→</kbd> |
+| Volume | <kbd>↑</kbd> <kbd>↓</kbd> | <kbd>↑</kbd> <kbd>↓</kbd> |
+| Fullscreen | <kbd>F</kbd> | <kbd>F</kbd> |
+| Sidebar | <kbd>Tab</kbd> | <kbd>Tab</kbd> |
+| Slower / faster / normal speed | <kbd>[</kbd> <kbd>]</kbd> <kbd>⌫</kbd> | <kbd>[</kbd> <kbd>]</kbd> <kbd>Backspace</kbd> |
+| Command palette | <kbd>⌘</kbd><kbd>P</kbd> | <kbd>Ctrl</kbd><kbd>P</kbd> |
+| Settings | <kbd>⌘</kbd><kbd>,</kbd> | <kbd>Ctrl</kbd><kbd>,</kbd> |
+
+The full table is in [Shortcuts and mouse](/iris-website/en/guide/shortcuts/).
+
+## 4. Make it yours
+
+Three places in Settings are worth a look first:
+
+- **Appearance**: pick a theme, a window style and an interface size. See [Appearance and presets](/iris-website/en/guide/appearance/).
+- **Playback**: choose what happens when a file ends, and what the scroll wheel and double-click do.
+- **Shortcuts**: pick a scheme you already know, or rebind single keys.
+
+The interface follows your system language. Switch between English and Chinese in Settings → General without restarting.
+
+## Coming from another player?
+
+Pick the matching scheme in Settings → Shortcuts and most keys work the way you're used to.
+
+| You used | Choose | Good to know |
+|---|---|---|
+| mpv | mpv Classic | <kbd>9</kbd> <kbd>0</kbd> for volume, <kbd>S</kbd> for a screenshot, <kbd>Q</kbd> to quit. Iris plays through libmpv, but it doesn't read `mpv.conf` or run Lua scripts |
+| PotPlayer | PotPlayer | <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> for speed, <kbd>D</kbd> <kbd>F</kbd> to step frames, <kbd>Enter</kbd> for fullscreen, <kbd>F5</kbd> for settings |
+| IINA | IINA | <kbd>⌘</kbd><kbd>←</kbd> <kbd>⌘</kbd><kbd>→</kbd> for previous / next, <kbd>⌘</kbd><kbd>L</kbd> to loop, <kbd>⇧</kbd><kbd>S</kbd> to change subtitles |
+
+## Make Iris the default player
+
+- **macOS**: right-click a file in Finder, choose Get Info, set Open with to Iris, then click Change All. Do this once per format.
+- **Windows**: in Iris, open Settings → General and click Register & Open Default Apps, then choose Iris in the system's default apps. No admin rights needed.
+
+## Next
+
+- [Play video and audio](/iris-website/en/guide/playback/)
+- [Subtitles and audio tracks](/iris-website/en/guide/subtitles-audio/)
+- [Install plugins](/iris-website/en/guide/plugins/) for more sources and themes
+- [What each release added](/iris-website/en/guide/whats-new/)

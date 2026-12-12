@@ -1,0 +1,64 @@
+---
+title: Subtitles and audio
+description: Switch subtitle and audio tracks, load external subtitles, show two languages, adjust timing and style, and set channels, EQ and output device.
+iris: 0.0.35
+---
+
+## Choose subtitles
+
+The subtitle button on the controls lists every subtitle track. The keys you'll use most:
+
+| Action | Key |
+|---|---|
+| Show / hide subtitles | <kbd>V</kbd> |
+| Next subtitle track | <kbd>J</kbd> |
+| Previous / next line | <kbd>Shift</kbd><kbd>,</kbd> / <kbd>Shift</kbd><kbd>.</kbd> |
+
+When a video has several subtitle tracks, Iris picks one using Preferred Subtitle Language in Settings → Subtitles & Audio → Subtitles. The default puts Simplified Chinese first, so change it to English if that's what you want.
+
+## External subtitles
+
+A subtitle file in the same folder with a matching name loads by itself, such as `Movie.mkv` and `Movie.en.srt`.
+
+To load one yourself, drag it into the window, or press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>O</kbd> (<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>O</kbd> on Windows) and choose the file.
+
+## Two languages at once
+
+In the subtitle menu, click 2nd next to a track. It shows at the top of the picture together with the main subtitles. Click again to turn it off.
+
+## Subtitles out of sync
+
+| Action | Key |
+|---|---|
+| Show subtitles 0.1 s earlier | <kbd>Z</kbd> |
+| Show subtitles 0.1 s later | <kbd>X</kbd> |
+| Reset | <kbd>Shift</kbd><kbd>Z</kbd> |
+
+The subtitle menu also has controls for delay, vertical position and scale.
+
+## Subtitle style
+
+Settings → Subtitles & Audio → Subtitles has the font, size, outline, shadow, background and vertical position. Changes apply right away.
+
+ASS subtitles carry their own layout and effects, which Iris keeps by default. To apply your settings to them too, change ASS Style Override:
+
+| Option | Effect |
+|---|---|
+| Original | Shows the file exactly as written |
+| Scale Only | Applies only your subtitle scale |
+| Force Style | Uses your font and style |
+| Strip All | Removes all styling and shows plain text |
+
+## Audio tracks
+
+Click the audio button on the controls, or press <kbd>A</kbd> for the next track. If sound and picture don't line up, <kbd>Alt</kbd><kbd>Z</kbd> / <kbd>Alt</kbd><kbd>X</kbd> moves the sound 0.05 s earlier or later, and <kbd>Alt</kbd><kbd>Shift</kbd><kbd>Z</kbd> resets it.
+
+## Sound settings
+
+These are in Settings → Subtitles & Audio → Audio. Some are in the audio menu too:
+
+- **Output device**: switch to headphones or speakers; it takes effect at once.
+- **Audio Channels**: for surround sound on headphones or two speakers, leave it on Auto Safe, or fix it to stereo or mono.
+- **Audio EQ Preset**: presets for voices, bass, cinema and late night. Late Night narrows the gap between loud and quiet.
+- **Boost Volume Up to 150%**: for quiet files; it may distort slightly.
+- **Speed Pitch Correction**: keeps voices at their normal pitch when you change the speed.

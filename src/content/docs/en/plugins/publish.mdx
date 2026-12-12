@@ -1,7 +1,7 @@
 ---
 title: Package and publish
 description: Publish a plugin on GitHub Releases so users can install and update it with owner/repo, and submit it to the community directory.
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 The easiest way for users to install a plugin is to type your GitHub repository into Iris. For that, the repository's GitHub Release needs two files: the `.irisplugin` package and `SHA256SUMS`.
@@ -98,8 +98,8 @@ From Iris v0.0.30 the directory shows every listed entry. v0.0.27–v0.0.29 only
   "id": "yourname.midnight",
   "name": "Midnight",
   "name_en": "Midnight",
-  "summary": "深蓝色主题，推荐极简界面样式。",
-  "summary_en": "A deep blue theme that suggests the Minimal chrome style.",
+  "summary": "深蓝色主题，推荐无边框窗口。",
+  "summary_en": "A deep blue theme that recommends a frameless window.",
   "kind": "theme",
   "github_spec": "yourname/iris-plugin-midnight",
   "author": "Your Name",
@@ -119,4 +119,4 @@ From Iris v0.0.30 the directory shows every listed entry. v0.0.27–v0.0.29 only
 - `api_version` (optional): the same as `api_version` in the package's `plugin.json`. When Iris finds it incompatible, it refuses the install and asks the user to update the plugin or Iris.
 - `permissions_hint` is only a hint while browsing. The real permissions are the ones in the package's `plugin.json`, shown in the review dialog.
 
-For every field and its length limits, see the [community directory spec](https://github.com/Alpenl/iris/blob/v0.0.30/docs/PLUGIN_REGISTRY.md). Iris v0.0.26 and earlier read [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json) in the iris repository instead. It is kept only for those releases, and new plugins don't need to be added there.
+For every field and its length limits, see the [community directory spec](https://github.com/Alpenl/iris/blob/v0.0.35/docs/PLUGIN_REGISTRY.md). Iris v0.0.26 and earlier read [`examples/registry.json`](https://github.com/Alpenl/iris/blob/main/examples/registry.json) in the iris repository instead. It is kept only for those releases, and new plugins don't need to be added there.

@@ -1,7 +1,7 @@
 ---
 title: 版本与变更
 description: 本站文档对应哪个 Iris 版本，旧版本的文档在哪里，以及每个 Iris 版本里和插件有关的变化。
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import docs from '../../../versions.json';
@@ -25,7 +25,8 @@ Iris 还在 0.1.0 之前，建议一直用最新版，Iris 会在应用内提示
 
 | Iris 版本 | 文档快照 |
 |---|---|
-| v0.0.27–v0.0.30 | 当前站点 |
+| v0.0.31–v0.0.35 | 当前站点 |
+| v0.0.27–v0.0.30 | [`iris-v0.0.30`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.30/src/content/docs) |
 | v0.0.26 | [`iris-v0.0.26`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.26/src/content/docs) |
 | v0.0.23–v0.0.25 | [`iris-v0.0.23`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.23/src/content/docs) |
 | v0.0.16–v0.0.22 | [`iris-v0.0.16`](https://github.com/iris-plugins/iris-website/tree/iris-v0.0.16/src/content/docs) |
@@ -36,6 +37,35 @@ Iris 还在 0.1.0 之前，建议一直用最新版，Iris 会在应用内提示
 ## 各版本的变化
 
 这里只列和插件开发、插件使用有关的变化。完整的更新日志见 [Iris Releases](https://github.com/Alpenl/iris/releases)。
+
+### v0.0.35
+
+2026-12-12 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.35)
+
+- 插件接口没有变化。
+- 「继续观看」里的项目如果缺少对应的插件，会提示安装插件，也可以移除这条记录。
+- 插件媒体流收到不完整的 HTTP 206 响应后会继续读取。
+
+### v0.0.34
+
+2026-12-12 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.34)
+
+- **界面大小改为四档**：主题的高度按用户选的档位放大或缩小。主题的 `density` 不再影响控件高度，见[尺寸](/iris-website/reference/theme/#尺寸)。
+- 修复几处插件问题：升级或重新加载时的资源请求、WebDAV 插件的配置更新，以及重定向的权限检查。
+
+### v0.0.32、v0.0.33
+
+2026-12-11
+
+没有改插件接口。内置的「极简」预设已取消，用它的人会自动换成对应的无边框布局。
+
+### v0.0.31
+
+2026-12-11 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.31)
+
+- **布局由用户决定**：窗口（标准、无边框）和控制栏（贴底、悬浮胶囊、双行）分开设置。主题的 `preferred_chrome_style` 和 `shell` 的布局字段只作推荐，用户点「应用」才生效；`hide_dividers`、`floating_dock_max_width` 和 `dock_margin` 仍直接生效。见[布局推荐](/iris-website/reference/theme/#布局推荐)。
+- 预设的 `chrome_style` 换算成窗口和控制栏的组合，`auto` 保持用户现在的布局，见 [layout](/iris-website/reference/presets/#layout)。
+- 提供数据源或链接解析的插件，工具栏按钮和状态徽标只在播放它的内容时显示。底栏变窄时显示的按钮也更少，见[清单与权限](/iris-website/reference/manifest/#权限)。
 
 ### v0.0.30
 
@@ -144,6 +174,6 @@ Iris 还在 0.1.0 之前，建议一直用最新版，Iris 会在应用内提示
 
 ### v0.0.13
 
-2026-12-04 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.13)
+2026-12-05 · [发布说明](https://github.com/Alpenl/iris/releases/tag/v0.0.13)
 
 本站文档覆盖的最早版本，支持插件协议 2 和 ABI 2 的基本功能。

@@ -1,12 +1,12 @@
 ---
 title: 工作区预设
 description: 插件怎样提供工作区预设：plugin.json 里的 preset 字段、全部可调项、权限要求，以及运行时的命令和事件。
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import Since from '../../../components/Since.astro';
 
-工作区预设是一组命名好的界面和播放设置，比如「专注模式：极简界面、窗口贴合视频、收起侧栏」。用户一键切过去，切回「默认工作区」就恢复原来的设置。
+工作区预设是一组命名好的界面和播放设置，比如「专注模式：无边框窗口、贴合视频、收起侧栏」。用户一键切过去，切回「默认工作区」就恢复原来的设置。
 
 每个插件可以带一个预设 <Since v="0.0.27" />，写在清单顶层的 `preset` 里。v0.0.23–v0.0.26 用的是数组 `presets`（可以写多个），v0.0.27 起已移除：写着 `presets` 的插件在新版本上装不上，写 `preset` 的插件在旧版本上也装不上（见[兼容性](/iris-website/plugins/overview/#兼容性)）。
 
@@ -38,7 +38,7 @@ import Since from '../../../components/Since.astro';
   "theme": { "name": "Focus", "window_bg": "#0F1420" },
   "preset": {
     "name": "专注",
-    "description": "极简界面，窗口贴合视频，收起侧栏",
+    "description": "无边框窗口，贴合视频，收起侧栏",
     "icon": "layers",
     "layout": {
       "theme": "self",
@@ -71,9 +71,9 @@ import Since from '../../../components/Since.astro';
 
 | 字段 | 取值 | 说明 |
 |---|---|---|
-| `theme` | `"self"` 或内置主题 ID | `"self"` 用本插件的主题，需要 `ui_theme` 权限，没有就忽略。内置主题：`graphite` `oled` `nord` `warm` `daylight` `paper`。不能引用其他插件的主题 |
-| `chrome_style` | `auto` / `standard` / `floating` / `dual_row` / `minimal` | 界面样式：跟随主题 / 标准停靠 / 悬浮沉浸 / 双行工作台 / 极简 |
-| `fit_window_to_video` | `auto` / `on` / `off` | 窗口贴合视频：跟随布局 / 开启 / 关闭 |
+| `theme` | `"self"` 或内置主题 ID | `"self"` 用本插件的主题，需要 `ui_theme` 权限，没有就忽略。内置主题：`graphite` `oled` `nord` `warm` `daylight` `paper`。`nord` 和 `warm` 能通过校验，但 v0.0.35 没有对应的配色，会显示成默认的石墨模块，先不要用。不能引用其他插件的主题 |
+| `chrome_style` | `auto` / `standard` / `floating` / `dual_row` / `minimal` | 窗口和控制栏（v0.0.31 起）：`auto` 保持用户现在的布局；`standard` 标准窗口 + 贴底；`floating` 无边框 + 悬浮胶囊；`dual_row` 标准窗口 + 双行；`minimal` 无边框 + 贴底 |
+| `fit_window_to_video` | `auto` / `on` / `off` | 窗口贴合视频。v0.0.31 起 `auto` 等于 `off` |
 | `directory_side` | `left` / `right` | 侧栏在左边还是右边 |
 | `directory_width` | 数字 | 侧栏宽度，取 160–640 |
 | `directory_open` | 布尔 | 侧栏是否展开 |

@@ -1,7 +1,7 @@
 ---
 title: Install and manage plugins
 description: Install plugins from the community directory, GitHub or a local package, review permissions, and manage updates.
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import Since from '../../../../components/Since.astro';
@@ -63,9 +63,9 @@ The Permissions tab groups the permissions held by all installed plugins by cate
 
 After installing a theme plugin, choose it in Settings → Appearance → Theme & Fonts.
 
-A theme can suggest a Chrome Style. For example, Minimal hides the title bar and only shows the dock when the pointer moves to the bottom of the video. Iris only follows the theme's suggestion when the Chrome Style setting is Auto. If you choose another style yourself, your choice wins.
+Themes change only colors, sizes, fonts and icons <Since v="0.0.31" />. You choose the window and control styles yourself under Window & Controls on the same page, and changing themes doesn't touch them.
 
-A theme can also make the window fit the video's aspect ratio. If you don't want that, set Fit Window to Video to Off in Settings → Appearance → Layout & Overlays.
+Some themes recommend a layout. Iris then shows a hint such as "Slate recommends: Frameless · Floating". Click Apply to use it, or ignore it and keep what you have.
 
 If a theme makes the UI unusable, press <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd> (<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd> on Windows) to restore the default appearance. This also switches back to the default theme.
 

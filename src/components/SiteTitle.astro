@@ -7,7 +7,7 @@ const en = Astro.currentLocale === 'en';
 const base = import.meta.env.BASE_URL + (en ? 'en/' : '');
 const path = Astro.url.pathname;
 const links = [
-	{ label: en ? 'Docs' : '文档', href: `${base}guide/install/`, match: /\/guide\// },
+	{ label: en ? 'Docs' : '文档', href: `${base}guide/getting-started/`, match: /\/guide\// },
 	{ label: en ? 'Plugins' : '插件开发', href: `${base}plugins/overview/`, match: /\/(plugins|reference)\// },
 	{ label: en ? 'Releases' : '下载', href: 'https://github.com/Alpenl/iris/releases/latest', external: true },
 ];

@@ -1,7 +1,7 @@
 ---
 title: "Quick start: Rust plugin"
 description: Generate a Rust Wasm plugin with the scaffold, then build, test, package and install it in Iris.
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -15,13 +15,13 @@ Open [iris-plugin-template](https://github.com/iris-plugins/iris-plugin-template
 
 ## What you need
 
-- Iris v0.0.27 or later. This page is checked against v0.0.30, and the repository below is pinned to that release. The SDK follows the plugin API version, currently 0.0.1. For differences from earlier versions, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
+- Iris v0.0.27 or later. This page is checked against v0.0.35, and the repository below is pinned to that release. The SDK follows the plugin API version, currently 0.0.1. For differences from earlier versions, see [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 - [rustup](https://rustup.rs). The `rust-toolchain.toml` the scaffold writes pins Rust 1.100.0 and the `wasm32-unknown-unknown` target, and rustup installs them for you.
 - Python 3.11 or later. The `python3` that comes with macOS is 3.9 and fails with `No module named 'tomllib'`, so install a newer one (for example `brew install python`).
 - A copy of the iris repository at the same release as this page, to run the scaffold script:
 
   ```bash
-  git clone --branch v0.0.30 --depth 1 https://github.com/Alpenl/iris.git
+  git clone --branch v0.0.35 --depth 1 https://github.com/Alpenl/iris.git
   ```
 
 ## Steps
@@ -121,4 +121,4 @@ If the permissions and network declaration did not grow, hot reload keeps the pl
 
 - What each manifest field means: [manifest and permissions reference](/iris-website/en/reference/manifest/)
 - Share it with others: [Package and publish](/iris-website/en/plugins/publish/)
-- Fuller examples: [`examples/plugins/watch-stats`](https://github.com/Alpenl/iris/tree/v0.0.30/examples/plugins/watch-stats) and [`virtual-audio`](https://github.com/Alpenl/iris/tree/v0.0.30/examples/plugins/virtual-audio) in the iris repository, and the official WebDAV plugin in [`crates/iris-plugin-webdav`](https://github.com/Alpenl/iris/tree/v0.0.30/crates/iris-plugin-webdav).
+- Fuller examples: [`examples/plugins/watch-stats`](https://github.com/Alpenl/iris/tree/v0.0.35/examples/plugins/watch-stats) and [`virtual-audio`](https://github.com/Alpenl/iris/tree/v0.0.35/examples/plugins/virtual-audio) in the iris repository, and the official WebDAV plugin in [`crates/iris-plugin-webdav`](https://github.com/Alpenl/iris/tree/v0.0.35/crates/iris-plugin-webdav).

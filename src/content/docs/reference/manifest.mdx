@@ -1,7 +1,7 @@
 ---
 title: 清单与权限
 description: plugin.json 全部字段、取值限制和 17 项权限的说明。
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import Since from '../../../components/Since.astro';
@@ -64,7 +64,7 @@ import Since from '../../../components/Since.astro';
 
 `subscribe_events` 和 `settings_command_id` 在 Iris v0.0.13 上会导致安装失败；`api_version` 和 `preset` 在 v0.0.26 及更早的版本上会导致安装失败，所以按现在的写法打包的插件需要 Iris v0.0.27 或更新版本，见[兼容性](/iris-website/plugins/overview/#兼容性)。
 
-已经移除的 `chrome` 字段会被拒绝，界面样式改用 `theme.preferred_chrome_style`。
+已经移除的 `chrome` 字段会被拒绝，推荐布局改用 `theme.preferred_chrome_style`。
 
 ### ID 规则
 
@@ -189,4 +189,4 @@ import Since from '../../../components/Since.astro';
 
 不需要任何权限就能做的事：通过 `Log` 命令写日志（宿主限流到每秒 20 条，并统一脱敏）。
 
-多个插件同时往底栏放东西时，宿主限制可见数量：状态徽标最多 2 个，工具栏按钮最多 4 个，多出来的收进溢出菜单。
+提供数据源或链接解析的插件，状态徽标和工具栏按钮只在播放它的内容时显示 <Since v="0.0.31" />。宿主按底栏宽度限制数量：状态徽标显示 2–6 个；工具栏按钮在宽度小于 1120 时显示 2 个，达到 1120、1440、1760 时分别是 4、8、12 个。多出来的收进溢出菜单，底栏太窄时所有按钮都移进「更多」。界面调大后，按放大前的宽度折算。

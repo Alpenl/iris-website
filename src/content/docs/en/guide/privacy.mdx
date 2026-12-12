@@ -1,0 +1,79 @@
+---
+title: Data, privacy and backup
+description: What Iris keeps on your computer, when it uses the network, and how to use privacy mode, clear history and back up settings.
+iris: 0.0.35
+---
+
+import Since from '../../../../components/Since.astro';
+
+Iris has no account, collects no usage data and never uploads what you play. It never changes your media files.
+
+## When Iris uses the network
+
+Only in these cases:
+
+| When | Where | How to stop it |
+|---|---|---|
+| Checking for updates after launch | GitHub Releases | Set the update policy in Settings → About to Notify Only or Off |
+| Opening a link or WebDAV | The address you entered | Don't open it |
+| Browsing the community directory, installing or updating plugins from GitHub | GitHub | Turn off automatic updates on the plugin's page |
+| Using a plugin | The addresses you approved when you installed it | Disable or remove the plugin |
+
+Notify Only still checks for new versions but doesn't download them. With Off, Iris checks only when you click Check Updates.
+
+## Privacy mode
+
+Turn it on with <kbd>⌘</kbd><kbd>⇧</kbd><kbd>N</kbd> / <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>N</kbd> <Since v="0.0.30" />. While it's on, Iris:
+
+- doesn't record recent files or playback positions;
+- hides history on the welcome screen and in the sidebar;
+- clears its entries from the system taskbar and recent documents.
+
+Your earlier records are kept and come back when you turn it off. The queue also returns to what it was before, and temporary changes are dropped <Since v="0.0.35" />.
+
+## Clear history
+
+In Settings → General → Data & Backup:
+
+- **Prune Missing** removes local files that no longer exist.
+- **Clear Recent & Taskbar History** empties the recent list.
+- **Clear Progress** removes every resume position. Favorites stay.
+
+## Back up, or move to another computer
+
+Click Export Backup in Settings → General → Data & Backup, then Import Backup on the other computer. The clipboard works too.
+
+| Included | Not included |
+|---|---|
+| Settings | Passwords and sign-ins |
+| Shortcuts | Plugin secrets |
+| Your presets | History and positions |
+| Bookmarks (optional) | Time markers and the queue |
+
+Importing replaces what you have for those items. If any step fails, Iris puts the original files back and tells you which part didn't work. Backups from v0.0.11 can be imported too; Iris first says what it will skip.
+
+## Where files are
+
+| Platform | Data | Passwords | Log |
+|---|---|---|---|
+| macOS | `~/Library/Application Support/Iris/` | Keychain | `~/Library/Logs/Iris/iris.log` |
+| Windows | `%APPDATA%\Iris\` | Credential Manager | `%LOCALAPPDATA%\Iris\iris.log` |
+
+The main files in the data folder:
+
+| File | Contents |
+|---|---|
+| `settings.conf` | Settings |
+| `presets.json` | Your presets |
+| `keymap.json` | Shortcuts |
+| `locations.json` | Bookmarks |
+| `queue.json` | The play queue |
+| `annotations.json` | Time markers, ratings and color labels |
+| `records.tsv`, `recent.tsv` | Favorites, resume positions and recent items |
+| `plugins-v2/`, `plugin-v2-state/` | Installed plugins and their settings |
+
+Links that carry a user name, a query or a `#` fragment are kept for the current session only and never written to history. Sensitive values are removed before anything is logged.
+
+:::caution
+To remove all of Iris's data, quit Iris and delete the data folder. Favorites, positions and presets go with it and can't be recovered.
+:::

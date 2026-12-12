@@ -1,7 +1,7 @@
 ---
 title: Manifest and permissions
 description: Every plugin.json field, its limits, and the 17 permissions.
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import Since from '../../../../components/Since.astro';
@@ -64,7 +64,7 @@ Every plugin package has a `plugin.json` at its root. It is strictly checked JSO
 
 `subscribe_events` and `settings_command_id` make the install fail on Iris v0.0.13; `api_version` and `preset` make it fail on v0.0.26 and earlier, so a plugin packaged the current way needs Iris v0.0.27 or later. See [Compatibility](/iris-website/en/plugins/overview/#compatibility).
 
-The removed `chrome` field is refused. Use `theme.preferred_chrome_style` for the chrome style instead.
+The removed `chrome` field is refused. Use `theme.preferred_chrome_style` to recommend a layout instead.
 
 ### ID rules
 
@@ -189,4 +189,4 @@ For local network services such as a NAS, the plugin asks the user to confirm th
 
 Writing logs with the `Log` command needs no permission. The host limits it to 20 lines per second and redacts it like all other logs.
 
-When several plugins put things in the dock, the host limits how many are visible: at most 2 status badges and 4 toolbar buttons. The rest go into an overflow menu.
+For plugins that provide sources or resolve links, status badges and toolbar buttons show only while something from that plugin is playing <Since v="0.0.31" />. The host limits how many fit by the width of the dock: 2–6 status badges, and 2 toolbar buttons below 1120, then 4, 8 and 12 from 1120, 1440 and 1760. The rest go into an overflow menu, and in a very narrow dock all buttons move into More. At larger interface sizes the width is scaled back down before counting.

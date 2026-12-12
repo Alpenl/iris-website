@@ -1,7 +1,7 @@
 ---
 title: 插件开发概览
 description: Iris 插件能做什么、怎样运行、受什么限制，以及各 Iris 版本的兼容情况。
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import Since from '../../../components/Since.astro';
@@ -14,7 +14,7 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 |---|---|---|
 | 内容 | 只有 `plugin.json`，`entry` 为 `null`，写 `theme`、`preset` 或两者都写 | `plugin.json` + `plugin.wasm` |
 | 要写代码吗 | 不用 | 用 Rust（或其他能编译到 `wasm32-unknown-unknown` 的语言） |
-| 能做什么 | 配色、尺寸、字体、图标、推荐界面样式；[工作区预设](/iris-website/reference/presets/) | 数据源、侧栏和弹窗、状态和工具栏按钮、画面叠层、命令、网络访问等，也可以在运行时设置主题和预设 |
+| 能做什么 | 配色、尺寸、字体、图标、推荐布局；[工作区预设](/iris-website/reference/presets/) | 数据源、侧栏和弹窗、状态和工具栏按钮、画面叠层、命令、网络访问等，也可以在运行时设置主题和预设 |
 | 从哪开始 | [快速开始：主题](/iris-website/plugins/theme-quickstart/) | [快速开始：Rust 插件](/iris-website/plugins/rust-quickstart/) |
 
 ## 运行方式
@@ -25,7 +25,7 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 - 宿主调用插件是事件驱动的：窗口打开、开始播放、用户点了按钮或命令，宿主都会发一个事件，插件返回一组命令（比如更新状态徽标、弹提示）。网络请求等耗时操作是异步的，结果以事件的形式送回，插件的回调里不能阻塞等待。
 - 一个插件只运行一份实例，所有窗口共用它的内存。Iris 从 v0.0.26 起可以开多个窗口，同时最多四个窗口运行插件，再开的窗口不加载插件。宿主发来的事件会注明来自哪个窗口，用 SDK 里的 `WindowMap` 按窗口分开保存状态。
 
-协议的完整定义在 iris 仓库的 [`crates/iris-api`](https://github.com/Alpenl/iris/tree/v0.0.30/crates/iris-api)，Rust SDK 在 [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/v0.0.30/crates/iris-plugin-sdk)。
+协议的完整定义在 iris 仓库的 [`crates/iris-api`](https://github.com/Alpenl/iris/tree/v0.0.35/crates/iris-api)，Rust SDK 在 [`crates/iris-plugin-sdk`](https://github.com/Alpenl/iris/tree/v0.0.35/crates/iris-plugin-sdk)。
 
 ## 权限
 
@@ -37,7 +37,7 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 插件改不了下面这些，保证用户总能把界面恢复过来：
 
-- 用户在设置里手动选的界面样式，优先于主题的推荐。
+- 窗口和控制栏的样式始终由用户决定，主题只能推荐 <Since v="0.0.31" />。
 - <kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>R</kbd> / <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd> 恢复默认外观。
 - 权限审核框等安全相关的对话框，始终用宿主自己的样式。
 - 主题的窗口背景色 `window_bg` 总是被强制为不透明。
@@ -68,8 +68,8 @@ Iris 插件是一个 `.irisplugin` 包（ZIP 格式），根目录有一个 `plu
 
 还有几处行为变化会影响已有的插件：
 
+- **v0.0.31** 起，主题的 `preferred_chrome_style` 和 `shell` 里的布局字段只作推荐，用户点「应用」才生效；提供数据源或链接解析的插件，工具栏按钮和状态徽标只在播放它的内容时显示。
 - **v0.0.29** 起侧栏改为「播放列表」「浏览」两页，插件接口没变，已发布的插件不用重新编译，只是显示位置变了，见[侧栏](/iris-website/plugins/sidebar/)。
-
 - **v0.0.25** 起，主题不写 `shell.fit_window_to_video` 时，`minimal` 样式也不再贴合视频。需要贴合就明确写 `true`。
 - **v0.0.24** 修好了 v0.0.23 上几个影响预设的问题：显示较长的中文预设描述时可能崩溃，切换媒体后 `SetPresets` 可能被丢弃。
 

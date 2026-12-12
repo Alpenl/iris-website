@@ -1,7 +1,7 @@
 ---
 title: 快速开始：Rust 插件
 description: 用脚手架生成一个 Rust Wasm 插件，构建、测试、打包并装进 Iris。
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -15,13 +15,13 @@ import Since from '../../../components/Since.astro';
 
 ## 准备
 
-- Iris v0.0.27 或更新版本。本页按 v0.0.30 核对，下面的仓库也固定在这一版；SDK 的版本跟随插件接口，目前是 0.0.1。和更早版本的差别见[兼容性](/iris-website/plugins/overview/#兼容性)。
+- Iris v0.0.27 或更新版本。本页按 v0.0.35 核对，下面的仓库也固定在这一版；SDK 的版本跟随插件接口，目前是 0.0.1。和更早版本的差别见[兼容性](/iris-website/plugins/overview/#兼容性)。
 - [rustup](https://rustup.rs)。脚手架生成的 `rust-toolchain.toml` 固定了 Rust 1.100.0 和 `wasm32-unknown-unknown` 目标，rustup 会自动安装。
 - Python 3.11 及以上。macOS 自带的 `python3` 是 3.9，运行脚本会报 `No module named 'tomllib'`，需要另装新版（比如 `brew install python`）。
 - 一份和本页同版本的 iris 仓库，用来运行脚手架脚本：
 
   ```bash
-  git clone --branch v0.0.30 --depth 1 https://github.com/Alpenl/iris.git
+  git clone --branch v0.0.35 --depth 1 https://github.com/Alpenl/iris.git
   ```
 
 ## 步骤
@@ -121,4 +121,4 @@ python3 ../iris/scripts/iris-plugin.py pack . --dev-dir ./dist/dev
 
 - 清单里每个字段的含义：[清单与权限参考](/iris-website/reference/manifest/)
 - 发给别人用：[打包与发布](/iris-website/plugins/publish/)
-- 更完整的例子：iris 仓库里的 [`examples/plugins/watch-stats`](https://github.com/Alpenl/iris/tree/v0.0.30/examples/plugins/watch-stats) 和 [`virtual-audio`](https://github.com/Alpenl/iris/tree/v0.0.30/examples/plugins/virtual-audio)，以及官方 WebDAV 插件 [`crates/iris-plugin-webdav`](https://github.com/Alpenl/iris/tree/v0.0.30/crates/iris-plugin-webdav)。
+- 更完整的例子：iris 仓库里的 [`examples/plugins/watch-stats`](https://github.com/Alpenl/iris/tree/v0.0.35/examples/plugins/watch-stats) 和 [`virtual-audio`](https://github.com/Alpenl/iris/tree/v0.0.35/examples/plugins/virtual-audio)，以及官方 WebDAV 插件 [`crates/iris-plugin-webdav`](https://github.com/Alpenl/iris/tree/v0.0.35/crates/iris-plugin-webdav)。

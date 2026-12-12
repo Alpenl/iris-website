@@ -1,7 +1,7 @@
 ---
 title: 快速开始：主题
 description: 不写代码，只用一个 plugin.json 做一个 Iris 主题，打包并安装。
-iris: 0.0.30
+iris: 0.0.35
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -14,7 +14,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 
 ## 准备
 
-- Iris v0.0.27 或更新版本，本页按 v0.0.30 核对。清单里的 `api_version` 要 v0.0.27 起才认识，差别见[兼容性](/iris-website/plugins/overview/#兼容性)。
+- Iris v0.0.27 或更新版本，本页按 v0.0.35 核对。清单里的 `api_version` 要 v0.0.27 起才认识，差别见[兼容性](/iris-website/plugins/overview/#兼容性)。
 - 一个文本编辑器。
 - 打包工具二选一：Python 3.11 及以上（用 iris 仓库里的 `iris-plugin.py`；macOS 自带的 `python3` 是 3.9，太旧，可以 `brew install python`），或者系统自带的 `zip` 命令。
 
@@ -62,7 +62,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    **方法一：用 `iris-plugin.py`。** 它会先检查清单，再生成确定性的安装包和 `SHA256SUMS`：
 
    ```bash
-   git clone --branch v0.0.30 --depth 1 https://github.com/Alpenl/iris.git
+   git clone --branch v0.0.35 --depth 1 https://github.com/Alpenl/iris.git
    python3 iris/scripts/iris-plugin.py pack ./midnight
    ```
 
@@ -79,7 +79,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 
 3. 安装。打开 Iris 的「设置 → 插件 → 发现」，在「手动安装」里点「本地安装包…」，选刚才生成的文件，在审核框里批准。
 
-4. 选用。打开「设置 → 外观 → 主题与字体」，选择「Midnight」。「界面样式」保持「跟随主题」，就会用上主题推荐的「极简」样式：标题栏隐藏，底栏只在指针移到画面底部时出现，按 <kbd>Tab</kbd> 打开侧栏。
+4. 选用。打开「设置 → 外观 → 主题与字体」，选择「Midnight」。颜色和圆角马上生效。`preferred_chrome_style` 只是推荐，Iris 会在「窗口与控制栏」旁边显示「Midnight 推荐：无边框 · 贴底」，点「应用」才会换布局。
 
 </Steps>
 
@@ -92,6 +92,6 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 ## 参考示例
 
 - [iris-plugins/iris-plugin-slate](https://github.com/iris-plugins/iris-plugin-slate)：一个完整的纯主题仓库，带自动发布流程。
-- iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.30/examples/plugins)：`slate-minimal`、`daylight-studio`、`nordic-glass`、`pot-studio`、`cinema-ui` 五个主题示例，其中有 `shell` 布局和自定义 SVG 图标的写法。
+- iris 仓库的 [`examples/plugins`](https://github.com/Alpenl/iris/tree/v0.0.35/examples/plugins)：`slate-minimal`、`daylight-studio`、`nordic-glass`、`pot-studio`、`cinema-ui` 五个主题示例，其中有 `shell` 布局和自定义 SVG 图标的写法。
 
 准备发给别人用时，见[打包与发布](/iris-website/plugins/publish/)。
